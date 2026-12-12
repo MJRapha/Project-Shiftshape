@@ -1,0 +1,102 @@
+using System;
+using UnityEngine;
+
+namespace Shiftshape
+{
+    /// <summary>
+    /// Player health, damage with knockback + invulnerability frames, and a simple respawn.
+    /// Taking damage cancels an Absorb in progress.
+    /// </summary>
+    [RequireComponent(typeof(PlayerController))]
+    public class PlayerHealth : MonoBehaviour
+    {
+        [SerializeField] int maxHealth = 5;
+        [SerializeField] float invulnerabilityTime = 1f;
+        [SerializeField] Vector2 knockback = new Vector2(8f, 6f);
+        [SerializeField] float knockbackControlLock = 0.25f;
+
+        public int Current { get; private set; }
+        public int Max => maxHealth;
+
+        /// <summary>(current, max)</summary>
+        public event Action<int, int> Changed;
+        public event Action Died;
+
+        PlayerController player;
+        AbsorbInteractor absorb;
+        SpriteRenderer sprite;
+        Vector3 spawnPoint;
+        float invulnTimer;
+
+        void Awake()
+        {
+            player = GetComponent<PlayerController>();
+            absorb = GetComponent<AbsorbInteractor>();
+            sprite = GetComponentInChildren<SpriteRenderer>();
+
+            Current = maxHealth;
+            spawnPoint = transform.position;
+        }
+
+        void Update()
+        {
+            if (invulnTimer <= 0f) return;
+
+            invulnTimer -= Time.deltaTime;
+            if (sprite != null)
+                sprite.enabled = invulnTimer <= 0f || ((int)(invulnTimer * 20f) % 2 == 0);   // blink
+        }
+
+        /// <param name="sourcePosition">Where the hit came from, used for knockback direction.</param>
+        /// <returns>true if the damage was applied.</returns>
+        public bool TakeDamage(int damage, Vector2 sourcePosition)
+        {
+            if (invulnTimer > 0f || Current <= 0) return false;
+
+            Current = Mathf.Max(0, Current - damage);
+            invulnTimer = invulnerabilityTime;
+
+            if (absorb != null) absorb.Cancel();
+
+            float dir = Mathf.Sign(transform.position.x - sourcePosition.x);
+            if (dir == 0f) dir = 1f;
+            player.Context.Velocity = new Vector2(dir * knockback.x, knockback.y);
+            player.Context.LockControl(knockbackControlLock);
+
+            Changed?.Invoke(Current, maxHealth);
+
+            if (Current <= 0) Die();
+            return true;
+        }
+
+        void Die()
+        {
+            Died?.Invoke();
+
+            // Simple respawn. Stolen abilities are kept (it's a Metroidvania).
+            // TODO: respawn at the last bench, reload the room, drop a shade...
+            RespawnAtSpawn();
+            Current = maxHealth;
+            invulnTimer = invulnerabilityTime;
+            Changed?.Invoke(Current, maxHealth);
+        }
+
+        /// <summary>Moves the player back to the spawn point (used by death and by KillZone).</summary>
+        public void RespawnAtSpawn()
+        {
+            transform.position = spawnPoint;
+            player.Context.Velocity = Vector2.zero;
+        }
+
+        public Vector3 SpawnPoint => spawnPoint;
+
+        public void SetSpawnPoint(Vector3 position) => spawnPoint = position;
+
+        /// <summary>Full heal (used by benches).</summary>
+        public void RestoreFull()
+        {
+            Current = maxHealth;
+            Changed?.Invoke(Current, maxHealth);
+        }
+    }
+}

@@ -1,0 +1,54 @@
+using System;
+using UnityEngine;
+
+namespace Shiftshape
+{
+    /// <summary>
+    /// A wall that breaks only when the player dashes into it. This is the "door" for the Dash ability.
+    /// Setup: a block on the Ground layer with a BoxCollider2D (NOT a trigger) + this script.
+    /// Once broken (and saved at a bench / ability steal) it stays broken after loading.
+    ///
+    /// Each wall needs its own unique id (generated automatically). If you duplicate a wall,
+    /// right-click this component's header > "Regenerate Id" on the copy.
+    /// </summary>
+    [RequireComponent(typeof(Collider2D))]
+    public class BreakableWall : MonoBehaviour
+    {
+        [SerializeField] string id;
+
+        bool broken;
+
+        void Start()
+        {
+            var session = GameSession.Instance;
+            if (session != null && session.IsBroken(id)) gameObject.SetActive(false);
+        }
+
+        void OnCollisionEnter2D(Collision2D other) => TryBreak(other);
+        void OnCollisionStay2D(Collision2D other) => TryBreak(other);
+
+        void TryBreak(Collision2D other)
+        {
+            if (broken) return;
+
+            var player = other.collider.GetComponentInParent<PlayerController>();
+            if (player == null || player.Context == null || !player.Context.IsDashing) return;
+
+            broken = true;
+
+            var session = GameSession.Instance;
+            if (session != null) session.MarkBroken(id);
+
+            // TODO: particles / sound / screen shake
+            gameObject.SetActive(false);
+        }
+
+        void OnValidate()
+        {
+            if (string.IsNullOrEmpty(id)) id = Guid.NewGuid().ToString("N");
+        }
+
+        [ContextMenu("Regenerate Id")]
+        void RegenerateId() => id = Guid.NewGuid().ToString("N");
+    }
+}
