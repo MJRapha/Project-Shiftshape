@@ -78,6 +78,12 @@ namespace Shiftshape
             return true;
         }
 
+        /// <summary>Called by AbsorbInteractor when the player is hit mid-absorb: the enemy recovers at once.</summary>
+        public void FailAbsorb()
+        {
+            if (CanBeAbsorbed) CloseWindow(recover: true);
+        }
+
         void OpenWindow()
         {
             CanBeAbsorbed = true;

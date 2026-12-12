@@ -29,11 +29,16 @@ namespace Shiftshape
 
         void TryBreak(Collision2D other)
         {
-            if (broken) return;
-
             var player = other.collider.GetComponentInParent<PlayerController>();
             if (player == null || player.Context == null || !player.Context.IsDashing) return;
 
+            Break();
+        }
+
+        /// <summary>Breaks the wall (called by the Dash ability). Returns false if it was already broken.</summary>
+        public bool Break()
+        {
+            if (broken) return false;
             broken = true;
 
             var session = GameSession.Instance;
@@ -41,6 +46,7 @@ namespace Shiftshape
 
             // TODO: particles / sound / screen shake
             gameObject.SetActive(false);
+            return true;
         }
 
         void OnValidate()

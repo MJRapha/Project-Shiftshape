@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Shiftshape
@@ -38,6 +39,11 @@ namespace Shiftshape
             timer -= dt;
             bool hitWall = ctx.TouchingWall && ctx.WallDirection == dir;
 
+            // A cracked wall in the way breaks and the dash keeps going (GDD: Armored Dash breaks cracked walls).
+            // Done here rather than only in BreakableWall's collision callback, because the dash would
+            // otherwise end on this sensor before the physics contact ever happens.
+            if (hitWall && TryBreakWallAhead(ctx)) hitWall = false;
+
             if (timer <= 0f || hitWall)
             {
                 dashing = false;
@@ -54,6 +60,21 @@ namespace Shiftshape
             ctx.GravityScale = 0f;
             ctx.Velocity = new Vector2(dir * d.dashSpeed, 0f);
             ctx.LockControl(dt * 1.5f);
+        }
+
+        const float WallProbeDistance = 0.15f;
+        static readonly List<RaycastHit2D> probeHits = new List<RaycastHit2D>();
+
+        bool TryBreakWallAhead(PlayerContext ctx)
+        {
+            bool broke = false;
+            int count = ctx.Body.Cast(new Vector2(dir, 0f), probeHits, WallProbeDistance);
+            for (int i = 0; i < count; i++)
+            {
+                var wall = probeHits[i].collider.GetComponentInParent<BreakableWall>();
+                if (wall != null && wall.Break()) broke = true;
+            }
+            return broke;
         }
     }
 }

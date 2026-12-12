@@ -12,10 +12,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4dcc7a78e007e604ba1d856e2a82ec69, type: 3}
   m_Name: Flight Ability
   m_EditorClassIdentifier: Assembly-CSharp::Shiftshape.FlightAbilityData
-  id: Flight Ability
-  displayName: 
+  id: flight
+  displayName: Flight
   icon: {fileID: 0}
-  description: 
+  description: Press Jump in mid-air to flap (3 times before landing). Hold Jump while falling to glide.
   priority: 0
   maxFlaps: 3
   flapVelocity: 11

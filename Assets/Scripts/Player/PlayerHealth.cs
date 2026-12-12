@@ -5,7 +5,7 @@ namespace Shiftshape
 {
     /// <summary>
     /// Player health, damage with knockback + invulnerability frames, and a simple respawn.
-    /// Taking damage cancels an Absorb in progress.
+    /// Taking damage interrupts an Absorb in progress, and the enemy recovers (GDD rule).
     /// </summary>
     [RequireComponent(typeof(PlayerController))]
     public class PlayerHealth : MonoBehaviour
@@ -56,7 +56,7 @@ namespace Shiftshape
             Current = Mathf.Max(0, Current - damage);
             invulnTimer = invulnerabilityTime;
 
-            if (absorb != null) absorb.Cancel();
+            if (absorb != null) absorb.Interrupt();
 
             float dir = Mathf.Sign(transform.position.x - sourcePosition.x);
             if (dir == 0f) dir = 1f;

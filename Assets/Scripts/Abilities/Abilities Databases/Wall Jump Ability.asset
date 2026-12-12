@@ -12,11 +12,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8b8df6a5d52d5da4188c0d45e9538b41, type: 3}
   m_Name: Wall Jump Ability
   m_EditorClassIdentifier: Assembly-CSharp::Shiftshape.WallJumpAbilityData
-  id: Wall jump Ability
-  displayName: 
+  id: wall_jump
+  displayName: Wall Jump
   icon: {fileID: 0}
-  description: 
-  priority: 0
+  description: Hold toward a wall to slide down it slowly. Press Jump to kick off it.
+  priority: 10
   slideSpeed: 2.5
   jumpVelocity: {x: 9, y: 13}
   controlLockTime: 0.15
