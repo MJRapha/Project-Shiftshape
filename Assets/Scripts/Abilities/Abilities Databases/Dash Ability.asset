@@ -12,10 +12,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a0783b83794ae5444ab6198f560bdfcf, type: 3}
   m_Name: Dash Ability
   m_EditorClassIdentifier: Assembly-CSharp::Shiftshape.DashAbilityData
-  id: Dash Ability
-  displayName: 
+  id: dash
+  displayName: Armored Dash
   icon: {fileID: 0}
-  description: 
+  description: Press Shift (L, or RB on a gamepad) to burst forward. Dash into a cracked wall to break it.
   priority: 0
   dashSpeed: 22
   dashDuration: 0.18

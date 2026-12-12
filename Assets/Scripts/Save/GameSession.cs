@@ -39,6 +39,13 @@ namespace Shiftshape
 
         void Start()
         {
+            if (player == null || abilities == null)
+            {
+                Debug.LogError("GameSession: no player (PlayerHealth + AbilityController) found in the scene. Saving is disabled.", this);
+                enabled = false;
+                return;
+            }
+
             if (loaded != null)
             {
                 abilities.RestoreFrom(loaded.abilityIds);
@@ -65,6 +72,7 @@ namespace Shiftshape
 
         public void SaveNow()
         {
+            if (player == null || abilities == null) return;
             SaveSystem.Save(abilities, player.SpawnPoint, brokenIds);
         }
 

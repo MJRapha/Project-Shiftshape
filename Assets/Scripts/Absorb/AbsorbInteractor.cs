@@ -5,7 +5,7 @@ namespace Shiftshape
 {
     /// <summary>
     /// Player-side: hold the Absorb button next to a staggered AbsorbTarget to steal its ability.
-    /// Call Cancel() when the player takes damage so absorbing can be interrupted.
+    /// PlayerHealth calls Interrupt() when the player takes damage: the absorb fails and the enemy recovers.
     /// </summary>
     [RequireComponent(typeof(PlayerInputReader), typeof(AbilityController))]
     public class AbsorbInteractor : MonoBehaviour
@@ -59,6 +59,17 @@ namespace Shiftshape
                 Cancel();
                 target.CompleteAbsorb(abilities);
             }
+        }
+
+        /// <summary>
+        /// The player was hit while absorbing (GDD: the absorb fails and the enemy recovers).
+        /// Unlike Cancel() (button released), this closes the target's Shift Window.
+        /// </summary>
+        public void Interrupt()
+        {
+            var target = current;
+            Cancel();
+            if (target != null) target.FailAbsorb();
         }
 
         public void Cancel()

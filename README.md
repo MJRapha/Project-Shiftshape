@@ -1,0 +1,72 @@
+# Project Shiftshape
+
+A 2D Metroidvania for PC in which every new ability is **stolen from a specific enemy**:
+beat it down until it staggers, hold Absorb to take its power, and open paths that were closed before.
+
+The full design is in the [Game Design Document](docs/Project_Shiftshape_GDD.docx) (Hebrew).
+
+## Tech
+
+- Unity **6000.2.8f1** (Unity 6), 2D URP
+- Input System package (devices read directly in `PlayerInputReader`)
+- Open `Assets/Scenes/Shiftshape-Level1.unity` and press Play
+
+## Controls
+
+| Action | Keyboard | Gamepad |
+|---|---|---|
+| Move | A / D or arrows | Left stick |
+| Jump (hold for higher) | Space | South (A) |
+| Attack | J | West (X) |
+| Absorb (hold 1.2 s, staggered enemy only) | E | East (B) |
+| Dash (once stolen) | Left Shift / L | Right shoulder |
+| Rest at a bench | F | North (Y) |
+
+## Core loop: stealing an ability
+
+1. **Weaken**: hit a donor enemy until it drops below its stagger threshold. It glows and freezes: the *Shift Window* (4 s).
+2. **Absorb**: hold Absorb next to it for 1.2 s. If you are hit while absorbing, the absorb fails and the enemy recovers.
+3. **Receive**: the enemy dissolves, the ability unlocks, a popup explains it and the game saves.
+
+A donor you already stole from just dies normally.
+
+## Abilities implemented
+
+| Donor enemy (script) | Ability | Save id | What it does |
+|---|---|---|---|
+| Grasshopper (scene object `Enemy`, `EnemyController`) | Wall Jump | `wall_jump` | Slide down walls, jump off them |
+| Bat (`BatEnemy`, `BatEnemyController`) | Flight | `flight` | 3 mid-air flaps + glide |
+| Charger / GDD's Beetle (`BullEnemy`, `ChargerEnemyController`) | Armored Dash | `dash` | Burst forward, breaks cracked walls |
+
+## Code layout (`Assets/Scripts`, namespace `Shiftshape`)
+
+| Folder | Contents |
+|---|---|
+| `Player/` | `PlayerController` (run, jump, coyote time, jump buffer), `PlayerHealth`, `PlayerInputReader`, `PlayerMeleeAttack`, `PlayerContext` (shared state abilities read and modify) |
+| `Abilities/` | `AbilityData` (ScriptableObject) + `PlayerAbility` (runtime logic) per ability, `AbilityController`, `AbilityDatabase` (id lookup for saves). Ability assets live in `Abilities Databases/` |
+| `Absorb/` | `AbsorbTarget` (on donor enemies: stagger, Shift Window, reward) and `AbsorbInteractor` (on the player: hold to absorb) |
+| `Enemies/` | Patrol/chase enemy, Charger (telegraph, charge, recover), Bat (figure-eight patrol, dive, retreat) |
+| `World/` | `Bench` (heal, respawn point, save), `BreakableWall` (Dash gate), `KillZone` (pits, spikes) |
+| `Save/` | `SaveSystem` (JSON in `Application.persistentDataPath`) and `GameSession` (load on start, autosave on steal) |
+| `Camera/` | `CameraFollow2D` (smooth follow, look-ahead, level bounds) |
+| `UI/` | Temporary IMGUI: `DebugHUD`, `AbilityPopup` |
+
+### Adding a new ability
+
+1. Create `MyAbilityData : AbilityData` (tuning values + `CreateAbility()`) and `MyAbility : PlayerAbility` (override `Tick` and/or `TryHandleJump`).
+2. Create the asset (Assets > Create > Shiftshape > Abilities), give it a short stable `id`, a display name and a description.
+3. Add it to `Ability Database.asset` and set it as the `Reward` of a donor enemy's `AbsorbTarget`.
+
+No changes to the player code are needed. When several abilities want the same jump press, the one with the higher `priority` wins.
+
+### Scene setup notes
+
+- Layers: `Ground` for level geometry and breakable walls, `Enemy` for enemies. Set the Ground/Enemy masks on the player and enemy components.
+- Testing: right-click the `GameSession` component > **Delete Save** to start fresh.
+
+## Status vs. the GDD
+
+Done (prototype milestone): base movement, melee, the steal loop, three abilities, three donor enemies, benches, save/load, a dash gate.
+
+Not yet: 4-direction attack and down-strike pogo, Essence and healing, Shift Forms (boosted forms), hit stop, map, bosses,
+a real UI, art and audio. The GDD's max jump height is 3.5 units; current values (`jumpVelocity` 14, `gravityScale` 4) give about 2.5.

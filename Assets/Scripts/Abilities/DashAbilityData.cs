@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Shiftshape
 {
-    /// <summary>Stolen from the Charger: a quick burst forward, one per air time.</summary>
+    /// <summary>Armored Dash, stolen from the Charger (the GDD's Beetle): a quick burst forward, one per air time. Breaks cracked walls.</summary>
     [CreateAssetMenu(menuName = "Shiftshape/Abilities/Dash")]
     public class DashAbilityData : AbilityData
     {
