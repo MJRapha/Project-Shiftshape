@@ -10,6 +10,7 @@ namespace Shiftshape
     {
         public Rigidbody2D Body;
         public PlayerInputReader Input;
+        public AbilityController Abilities;   // passed to enemies when an ability hits them (decides if they can be stolen from)
 
         // Sensors (written by PlayerController)
         public bool IsGrounded;

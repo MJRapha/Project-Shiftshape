@@ -34,7 +34,7 @@ A donor you already stole from just dies normally.
 
 | Donor enemy (script) | Ability | Save id | What it does |
 |---|---|---|---|
-| Grasshopper (scene object `Enemy`, `EnemyController`) | Wall Jump | `wall_jump` | Slide down walls, jump off them |
+| Grasshopper (`GrasshopperEnemy`, `GrasshopperEnemyController`) | Wall Jump | `wall_jump` | Slide down walls, jump off them. The push-off is a kick that damages enemies in front of you |
 | Bat (`BatEnemy`, `BatEnemyController`) | Flight | `flight` | 3 mid-air flaps + glide |
 | Charger / GDD's Beetle (`BullEnemy`, `ChargerEnemyController`) | Armored Dash | `dash` | Burst forward, breaks cracked walls |
 
@@ -45,7 +45,7 @@ A donor you already stole from just dies normally.
 | `Player/` | `PlayerController` (run, jump, coyote time, jump buffer), `PlayerHealth`, `PlayerInputReader`, `PlayerMeleeAttack`, `PlayerContext` (shared state abilities read and modify) |
 | `Abilities/` | `AbilityData` (ScriptableObject) + `PlayerAbility` (runtime logic) per ability, `AbilityController`, `AbilityDatabase` (id lookup for saves). Ability assets live in `Abilities Databases/` |
 | `Absorb/` | `AbsorbTarget` (on donor enemies: stagger, Shift Window, reward) and `AbsorbInteractor` (on the player: hold to absorb) |
-| `Enemies/` | Patrol/chase enemy, Charger (telegraph, charge, recover), Bat (figure-eight patrol, dive, retreat) |
+| `Enemies/` | Patrol/chase enemy (for ordinary enemies), Grasshopper (leaps at walls, clings, zig-zags up shafts, kicks off at the player; hops between walls when idle), Charger (telegraph, charge, recover), Bat (figure-eight patrol, dive, retreat) |
 | `World/` | `Bench` (heal, respawn point, save), `BreakableWall` (Dash gate), `KillZone` (pits, spikes) |
 | `Save/` | `SaveSystem` (JSON in `Application.persistentDataPath`) and `GameSession` (load on start, autosave on steal) |
 | `Camera/` | `CameraFollow2D` (smooth follow, look-ahead, level bounds) |

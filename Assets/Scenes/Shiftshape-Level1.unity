@@ -1046,7 +1046,7 @@ GameObject:
   - component: {fileID: 282046555}
   - component: {fileID: 282046554}
   m_Layer: 6
-  m_Name: Enemy
+  m_Name: GrasshopperEnemy
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1061,19 +1061,35 @@ MonoBehaviour:
   m_GameObject: {fileID: 282046553}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 1e4a341b062d93e4c8d28ecca8e99936, type: 3}
+  m_Script: {fileID: 11500000, guid: 5404aee5ae964b9099498bc112edfdc2, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Shiftshape.EnemyController
-  patrolSpeed: 2
-  chaseSpeed: 4.5
+  m_EditorClassIdentifier: Assembly-CSharp::Shiftshape.GrasshopperEnemyController
+  patrolSpeed: 1.5
   gravityScale: 3
   detectRange: 7
-  loseRange: 10
+  requireLineOfSight: 1
+  windupTime: 0.35
+  wallSeekRange: 4
+  wallSeekHeight: 3
+  wallLeapVelocity: {x: 6, y: 13}
+  hopVelocity: {x: 6, y: 10}
+  leapCooldown: 1.2
+  clingTime: 0.3
+  clingSlideSpeed: 1
+  wallJumpVelocity: {x: 8, y: 12}
+  kickVelocity: {x: 10, y: 5}
+  maxWallJumps: 3
+  maxClimbHeight: 6
+  idleDemoInterval: 4
+  idleDemoWallJumps: 2
+  recoverTime: 0.6
   groundMask:
     serializedVersion: 2
     m_Bits: 8
   ledgeCheckDepth: 0.5
   contactDamage: 1
+  sprite: {fileID: 0}
+  windupColor: {r: 0.55, g: 1, b: 0.35, a: 1}
 --- !u!114 &282046555
 MonoBehaviour:
   m_ObjectHideFlags: 0
