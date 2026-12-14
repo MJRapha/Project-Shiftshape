@@ -20,3 +20,9 @@ MonoBehaviour:
   slideSpeed: 2.5
   jumpVelocity: {x: 9, y: 13}
   controlLockTime: 0.15
+  kickDamage: 2
+  kickActiveTime: 0.2
+  kickBoxSize: {x: 1.2, y: 1.4}
+  kickEnemyMask:
+    serializedVersion: 2
+    m_Bits: 64

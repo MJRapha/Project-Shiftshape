@@ -56,7 +56,7 @@ namespace Shiftshape
             // Zero friction, otherwise the player sticks to walls instead of sliding down them
             col.sharedMaterial = new PhysicsMaterial2D("PlayerNoFriction") { friction = 0f, bounciness = 0f };
 
-            Context = new PlayerContext { Body = body, Input = input };
+            Context = new PlayerContext { Body = body, Input = input, Abilities = abilities };
             abilities.Init(Context);
         }
 
