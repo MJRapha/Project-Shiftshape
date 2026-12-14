@@ -5082,7 +5082,7 @@ MonoBehaviour:
   runSpeed: 8
   groundAccel: 90
   airAccel: 60
-  jumpVelocity: 14
+  jumpVelocity: 17
   jumpCutMultiplier: 0.5
   gravityScale: 4
   maxFallSpeed: 20

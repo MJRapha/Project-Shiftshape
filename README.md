@@ -69,4 +69,7 @@ No changes to the player code are needed. When several abilities want the same j
 Done (prototype milestone): base movement, melee, the steal loop, three abilities, three donor enemies, benches, save/load, a dash gate.
 
 Not yet: 4-direction attack and down-strike pogo, Essence and healing, Shift Forms (boosted forms), hit stop, map, bosses,
-a real UI, art and audio. The GDD's max jump height is 3.5 units; current values (`jumpVelocity` 14, `gravityScale` 4) give about 2.5.
+a real UI, art and audio.
+
+Jump: `jumpVelocity` 17 with `gravityScale` 4 reaches the GDD's 3.5 units at full hold (a tap is about 1.1).
+The platform steps up to the Grasshopper's room are about 3 units high, so they are built around this value: lowering it locks the player out.

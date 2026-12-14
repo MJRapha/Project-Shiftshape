@@ -13,7 +13,8 @@ namespace Shiftshape
         [SerializeField] float runSpeed = 8f;
         [SerializeField] float groundAccel = 90f;
         [SerializeField] float airAccel = 60f;
-        [SerializeField] float jumpVelocity = 14f;
+        [Tooltip("17 with Gravity Scale 4 reaches the GDD's max jump height of 3.5 units (simulated at the 0.02 s physics step).")]
+        [SerializeField] float jumpVelocity = 17f;
         [SerializeField, Range(0.1f, 1f)] float jumpCutMultiplier = 0.5f;
         [SerializeField] float gravityScale = 4f;
         [SerializeField] float maxFallSpeed = 20f;
