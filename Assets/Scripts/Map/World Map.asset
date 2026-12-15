@@ -1,0 +1,286 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e061d55148c4745874a048e9ab298c7, type: 3}
+  m_Name: World Map
+  m_EditorClassIdentifier: Assembly-CSharp::Shiftshape.WorldMap
+  zones:
+  - id: dew_fields
+    displayName: Dew Fields
+  rooms:
+  - id: Shiftshape-Level1
+    zoneId: dew_fields
+    scene: Shiftshape-Level1
+    bounds:
+      serializedVersion: 2
+      x: -19.9913
+      y: -9.7997
+      width: 124.1183
+      height: 51.5396
+    solids:
+    - serializedVersion: 2
+      x: -19.911
+      y: 30.4108
+      width: 5.5462
+      height: 0.7784
+    - serializedVersion: 2
+      x: -18.3113
+      y: 16.6002
+      width: 0.7025
+      height: 9.9796
+    - serializedVersion: 2
+      x: -5.7451
+      y: 16.6008
+      width: 10.7102
+      height: 0.7784
+    - serializedVersion: 2
+      x: -9.5312
+      y: 7.4002
+      width: 0.7025
+      height: 9.9796
+    - serializedVersion: 2
+      x: 18.6171
+      y: 5.19
+      width: 2.4658
+      height: 1
+    - serializedVersion: 2
+      x: 29.3387
+      y: 34.7971
+      width: 0.7025
+      height: 3.8458
+    - serializedVersion: 2
+      x: -1.87
+      y: -5.5243
+      width: 1
+      height: 2.7532
+    - serializedVersion: 2
+      x: 18.778
+      y: -0.71
+      width: 2.5639
+      height: 1
+    - serializedVersion: 2
+      x: 23.9787
+      y: 37.8941
+      width: 0.7025
+      height: 3.8458
+    - serializedVersion: 2
+      x: -9.4933
+      y: -5.52
+      width: 8.3519
+      height: 1
+    - serializedVersion: 2
+      x: 24.0535
+      y: 37.8808
+      width: 5.9529
+      height: 0.7784
+    - serializedVersion: 2
+      x: -17.6158
+      y: 16.6008
+      width: 8.7893
+      height: 0.7784
+    - serializedVersion: 2
+      x: 28.3371
+      y: 1.86
+      width: 2.4658
+      height: 1
+    - serializedVersion: 2
+      x: 68.8678
+      y: -9.7997
+      width: 1
+      height: 5.2011
+    - serializedVersion: 2
+      x: 52.5482
+      y: -5.52
+      width: 17.285
+      height: 1
+    - serializedVersion: 2
+      x: 84.9929
+      y: -5.52
+      width: 19.1342
+      height: 1
+    - serializedVersion: 2
+      x: 35.0345
+      y: 34.4257
+      width: 25.071
+      height: 0.7623
+    - serializedVersion: 2
+      x: 6.2134
+      y: 5.5
+      width: 4.8132
+      height: 1
+    - serializedVersion: 2
+      x: -19.9367
+      y: 25.7908
+      width: 2.3621
+      height: 0.7784
+    - serializedVersion: 2
+      x: 51.54
+      y: -5.5428
+      width: 1
+      height: 10.6067
+    - serializedVersion: 2
+      x: 29.1716
+      y: -3.43
+      width: 3.9968
+      height: 1
+    - serializedVersion: 2
+      x: -6.3313
+      y: 10.1302
+      width: 0.7025
+      height: 9.9796
+    - serializedVersion: 2
+      x: -1.1159
+      y: -3.77
+      width: 5.3602
+      height: 1
+    - serializedVersion: 2
+      x: 33.5307
+      y: 24.26
+      width: 25.0986
+      height: 1
+    - serializedVersion: 2
+      x: 93.0678
+      y: -0.38
+      width: 1
+      height: 14.4075
+    - serializedVersion: 2
+      x: -15.026
+      y: 40.4903
+      width: 39.0536
+      height: 1.2394
+    - serializedVersion: 2
+      x: -14.6041
+      y: 19.3308
+      width: 8.9574
+      height: 0.7784
+    - serializedVersion: 2
+      x: 3.2693
+      y: -5.52
+      width: 29.928
+      height: 1
+    - serializedVersion: 2
+      x: 103.1178
+      y: -7.4998
+      width: 1
+      height: 9.9796
+    - serializedVersion: 2
+      x: -19.9913
+      y: 25.8084
+      width: 0.7025
+      height: 5.33
+    - serializedVersion: 2
+      x: -13.9986
+      y: 25.7908
+      width: 18.8844
+      height: 0.7784
+    - serializedVersion: 2
+      x: -14.6212
+      y: 19.3503
+      width: 0.7025
+      height: 7.2232
+    - serializedVersion: 2
+      x: 29.3335
+      y: 34.4308
+      width: 5.9529
+      height: 0.7784
+    - serializedVersion: 2
+      x: 33.1277
+      y: -5.5427
+      width: 3.7446
+      height: 30.7956
+    - serializedVersion: 2
+      x: -9.4935
+      y: 6.45
+      width: 17.4412
+      height: 1
+    - serializedVersion: 2
+      x: 84.9878
+      y: -9.7997
+      width: 1
+      height: 5.2011
+    - serializedVersion: 2
+      x: -9.7
+      y: -5.4785
+      width: 1
+      height: 12.9038
+    - serializedVersion: 2
+      x: 4.3388
+      y: 10.6396
+      width: 0.7025
+      height: 6.7402
+    - serializedVersion: 2
+      x: 3.28
+      y: -5.5243
+      width: 1
+      height: 2.7532
+    - serializedVersion: 2
+      x: -15.0613
+      y: 31.0808
+      width: 0.7025
+      height: 9.4314
+    breakables:
+    - id: c2be4583cfa44a63a69dfdb55751ddf7
+      rect:
+        serializedVersion: 2
+        x: 4.305
+        y: 7.4488
+        width: 0.7529
+        height: 3.1825
+    benches:
+    - {x: 39.11, y: 25.4}
+    - {x: 1.28, y: -2.56}
+  - id: Shiftshape-Room02
+    zoneId: dew_fields
+    scene: Shiftshape-Room02
+    bounds:
+      serializedVersion: 2
+      x: -54.5
+      y: -5.5
+      width: 33.5
+      height: 14
+    solids:
+    - serializedVersion: 2
+      x: -54.5
+      y: -5.5
+      width: 33.5
+      height: 1
+    - serializedVersion: 2
+      x: -54.5
+      y: 7.5
+      width: 33.5
+      height: 1
+    - serializedVersion: 2
+      x: -54.5
+      y: -5.5
+      width: 1
+      height: 14
+    - serializedVersion: 2
+      x: -23.5
+      y: -1.5
+      width: 1
+      height: 10
+    - serializedVersion: 2
+      x: -46.5
+      y: -1.75
+      width: 4
+      height: 0.5
+    - serializedVersion: 2
+      x: -39.5
+      y: 1.25
+      width: 4
+      height: 0.5
+    - serializedVersion: 2
+      x: -32.5
+      y: -1.75
+      width: 4
+      height: 0.5
+    breakables: []
+    benches: []

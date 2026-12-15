@@ -18,6 +18,8 @@ namespace Shiftshape
 
         bool broken;
 
+        public string Id => id;
+
         void Start()
         {
             var session = GameSession.Instance;

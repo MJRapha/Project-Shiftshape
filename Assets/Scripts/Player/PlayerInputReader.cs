@@ -20,6 +20,7 @@ namespace Shiftshape
 
         bool jumpLatch;
         bool attackLatch;
+        bool mapLatch;
 
         // Dash / interact presses expire quickly so a press made long ago (before the ability
         // was unlocked, or far from a bench) never fires later by surprise.
@@ -72,6 +73,10 @@ namespace Shiftshape
             if ((kb != null && kb.jKey.wasPressedThisFrame) || (pad != null && pad.buttonWest.wasPressedThisFrame))
                 attackLatch = true;
 
+            // Map: Tab / gamepad Select (View)
+            if ((kb != null && kb.tabKey.wasPressedThisFrame) || (pad != null && pad.selectButton.wasPressedThisFrame))
+                mapLatch = true;
+
             // Dash: Left Shift / L / gamepad right shoulder
             if ((kb != null && (kb.leftShiftKey.wasPressedThisFrame || kb.lKey.wasPressedThisFrame)) ||
                 (pad != null && pad.rightShoulder.wasPressedThisFrame))
@@ -93,6 +98,13 @@ namespace Shiftshape
         {
             bool r = Time.time - interactPressedTime <= PressWindow;
             interactPressedTime = -10f;
+            return r;
+        }
+
+        public bool ConsumeMap()
+        {
+            bool r = mapLatch;
+            mapLatch = false;
             return r;
         }
 

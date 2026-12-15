@@ -6,7 +6,7 @@ namespace Shiftshape
 {
     /// <summary>
     /// Put ONE of these in the first scene, on an object with PersistentObject (it survives room loads).
-    /// On start it loads the save (abilities, last bench and its room, broken walls, visited rooms),
+    /// On start it loads the save (abilities, last bench and its room, broken walls, visited rooms, found maps),
     /// and it saves automatically whenever a new ability is stolen. Benches call SaveNow().
     ///
     /// While testing: right-click this component's header > "Delete Save" to start fresh,
@@ -21,9 +21,11 @@ namespace Shiftshape
 
         readonly HashSet<string> brokenIds = new HashSet<string>();
         readonly HashSet<string> visitedRooms = new HashSet<string>();
+        readonly HashSet<string> mapZones = new HashSet<string>();
         SaveData loaded;
 
         public IReadOnlyCollection<string> VisitedRooms => visitedRooms;
+        public IReadOnlyCollection<string> MapZones => mapZones;
 
         void Awake()
         {
@@ -38,6 +40,7 @@ namespace Shiftshape
             {
                 if (loaded.brokenIds != null) foreach (var id in loaded.brokenIds) brokenIds.Add(id);
                 if (loaded.visitedRooms != null) foreach (var id in loaded.visitedRooms) visitedRooms.Add(id);
+                if (loaded.mapZones != null) foreach (var id in loaded.mapZones) mapZones.Add(id);
             }
         }
 
@@ -94,10 +97,19 @@ namespace Shiftshape
             if (!string.IsNullOrEmpty(roomId)) visitedRooms.Add(roomId);
         }
 
+        public bool HasMap(string zoneId) => !string.IsNullOrEmpty(zoneId) && mapZones.Contains(zoneId);
+
+        /// <summary>A map was found (MapPiece): show this zone on the map. Saved at once.</summary>
+        public void RevealZone(string zoneId)
+        {
+            if (string.IsNullOrEmpty(zoneId) || !mapZones.Add(zoneId)) return;
+            SaveNow();
+        }
+
         public void SaveNow()
         {
             if (player == null || abilities == null) return;
-            SaveSystem.Save(abilities, player.SpawnPoint, player.SpawnScene, brokenIds, visitedRooms);
+            SaveSystem.Save(abilities, player.SpawnPoint, player.SpawnScene, brokenIds, visitedRooms, mapZones);
         }
 
         [ContextMenu("Delete Save")]

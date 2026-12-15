@@ -19,6 +19,12 @@ namespace Shiftshape
         public event Action<AbilityData> Unlocked;
         public IReadOnlyCollection<string> UnlockedIds => unlockedIds;
 
+        /// <summary>Data of every stolen ability, in the order they run (for menus and the map).</summary>
+        public IEnumerable<AbilityData> UnlockedAbilities
+        {
+            get { foreach (var a in active) yield return a.Data; }
+        }
+
         /// <summary>True while loading a save, so UI (popups) can ignore these unlocks.</summary>
         public bool IsRestoring { get; private set; }
 

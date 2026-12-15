@@ -69,6 +69,7 @@ namespace Shiftshape
 
         void Update()
         {
+            if (Time.timeScale == 0f) return;   // map open
             if (mode == Mode.Interact && playerInside != null && playerInside.ConsumeInteract()) TryGo();
         }
 
