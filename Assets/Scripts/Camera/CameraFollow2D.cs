@@ -58,6 +58,18 @@ namespace Shiftshape
             transform.position = Vector3.SmoothDamp(transform.position, goal, ref velocity, smoothTime);
         }
 
+        /// <summary>Called by RoomTransition when a room loads. Null = no limits.</summary>
+        public void SetBounds(Collider2D bounds) => levelBounds = bounds;
+
+        /// <summary>Jump straight to the player, no smoothing (after a room change).</summary>
+        public void SnapToTarget()
+        {
+            if (target == null) return;
+            lookAhead = Mathf.Sign(target.localScale.x) * lookAheadDistance;
+            velocity = Vector3.zero;
+            transform.position = Clamp(Desired());
+        }
+
         Vector3 Desired()
         {
             return new Vector3(

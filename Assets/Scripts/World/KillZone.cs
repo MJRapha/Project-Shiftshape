@@ -3,7 +3,9 @@ using UnityEngine;
 namespace Shiftshape
 {
     /// <summary>
-    /// Trigger area (pit, spikes, void). Damages the player and sends him back to his spawn point.
+    /// Trigger area (pit, spikes, void). Damages the player and sends them back to where they entered the room.
+    /// If the damage kills them, they go back to the last bench instead (PlayerHealth handles that).
+    /// A down strike on it bounces the player (pogo).
     /// Needs a Collider2D with "Is Trigger" checked.
     /// </summary>
     [RequireComponent(typeof(Collider2D))]
@@ -21,8 +23,10 @@ namespace Shiftshape
             var health = other.GetComponentInParent<PlayerHealth>();
             if (health == null) return;
 
-            health.TakeDamage(damage, transform.position);
-            health.RespawnAtSpawn();
+            int before = health.Current;
+            bool hit = health.TakeDamage(damage, transform.position);
+            bool died = hit && before <= damage;            // then PlayerHealth sends them to the bench
+            if (!died) health.RespawnAtHazardPoint();       // also when invulnerable: never leave them in the pit
         }
     }
 }

@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace Shiftshape
 {
@@ -28,6 +29,8 @@ namespace Shiftshape
         PlayerHeal heal;
         SpriteRenderer sprite;
         Vector3 spawnPoint;
+        string spawnScene;      // room (scene) of the spawn point: the last bench
+        Vector3 hazardPoint;    // where spikes and pits send you back to: where you entered the room
         float invulnTimer;
 
         void Awake()
@@ -39,6 +42,8 @@ namespace Shiftshape
 
             Current = maxHealth;
             spawnPoint = transform.position;
+            spawnScene = SceneManager.GetActiveScene().name;
+            hazardPoint = transform.position;
         }
 
         void Update()
@@ -77,24 +82,44 @@ namespace Shiftshape
         {
             Died?.Invoke();
 
-            // Simple respawn. Stolen abilities are kept (it's a Metroidvania).
-            // TODO: respawn at the last bench, reload the room, drop a shade...
-            RespawnAtSpawn();
+            // Back to the last bench. Its room is (re)loaded, so the enemies there reset.
+            // Stolen abilities are kept (it's a Metroidvania). TODO: drop a shade...
             Current = maxHealth;
             invulnTimer = invulnerabilityTime;
             Changed?.Invoke(Current, maxHealth);
+
+            var transition = RoomTransition.Instance;
+            if (transition != null) transition.LoadAt(spawnScene, spawnPoint);
+            else RespawnAtSpawn();
         }
 
-        /// <summary>Moves the player back to the spawn point (used by death and by KillZone).</summary>
+        /// <summary>Moves the player to the spawn point. Only valid while the spawn point's room is the loaded one.</summary>
         public void RespawnAtSpawn()
         {
             transform.position = spawnPoint;
             player.Context.Velocity = Vector2.zero;
+            hazardPoint = spawnPoint;
+        }
+
+        /// <summary>Back to where the player entered this room (spikes, pits). Keeps the current health.</summary>
+        public void RespawnAtHazardPoint()
+        {
+            transform.position = hazardPoint;
+            player.Context.Velocity = Vector2.zero;
         }
 
         public Vector3 SpawnPoint => spawnPoint;
+        public string SpawnScene => spawnScene;
 
-        public void SetSpawnPoint(Vector3 position) => spawnPoint = position;
+        /// <param name="scene">Room the point is in. Null = the room loaded now.</param>
+        public void SetSpawnPoint(Vector3 position, string scene = null)
+        {
+            spawnPoint = position;
+            spawnScene = string.IsNullOrEmpty(scene) ? SceneManager.GetActiveScene().name : scene;
+        }
+
+        /// <summary>Set by RoomTransition each time the player arrives in a room.</summary>
+        public void SetHazardPoint(Vector3 position) => hazardPoint = position;
 
         /// <summary>Restores up to `amount` hearts. Returns false if already full.</summary>
         public bool Heal(int amount)
