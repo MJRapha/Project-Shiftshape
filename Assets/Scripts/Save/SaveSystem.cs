@@ -15,6 +15,7 @@ namespace Shiftshape
         public string spawnScene;                     // room of the last bench (null in old saves = first scene)
         public string[] brokenIds = new string[0];   // BreakableWall ids
         public string[] visitedRooms = new string[0]; // Room ids, for the map
+        public string[] mapZones = new string[0];     // zones whose map was found
     }
 
     /// <summary>Tiny JSON save. Extend SaveData with defeated bosses, map pieces, etc.</summary>
@@ -23,7 +24,7 @@ namespace Shiftshape
         static string FilePath => Path.Combine(Application.persistentDataPath, "shiftshape_save.json");
 
         public static void Save(AbilityController abilities, Vector2 spawn, string spawnScene,
-                                IEnumerable<string> brokenIds, IEnumerable<string> visitedRooms)
+                                IEnumerable<string> brokenIds, IEnumerable<string> visitedRooms, IEnumerable<string> mapZones)
         {
             var ids = new string[abilities.UnlockedIds.Count];
             int i = 0;
@@ -39,7 +40,8 @@ namespace Shiftshape
                 spawnY = spawn.y,
                 spawnScene = spawnScene,
                 brokenIds = broken.ToArray(),
-                visitedRooms = new List<string>(visitedRooms).ToArray()
+                visitedRooms = new List<string>(visitedRooms).ToArray(),
+                mapZones = new List<string>(mapZones).ToArray()
             };
 
             File.WriteAllText(FilePath, JsonUtility.ToJson(data, true));

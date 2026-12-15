@@ -50,6 +50,7 @@ namespace Shiftshape
         {
             if (messageTimer > 0f) messageTimer -= Time.deltaTime;
 
+            if (Time.timeScale == 0f) return;   // map open
             if (player != null && input != null && input.ConsumeInteract()) Rest();
         }
 

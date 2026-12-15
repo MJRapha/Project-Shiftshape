@@ -12,14 +12,28 @@ namespace Shiftshape
         [Tooltip("Stable id for the save and the map. Empty = the scene's name. Do not rename after release.")]
         [SerializeField] string roomId;
 
-        [Tooltip("Box covering the whole room. The camera never shows outside it.")]
+        [Tooltip("Box covering the whole room. The camera never shows outside it. Also the room's outline on the map.")]
         [SerializeField] Collider2D cameraBounds;
+
+        [Header("Map")]
+        [Tooltip("Zone this room belongs to (e.g. dew_fields). Finding that zone's map reveals the room.")]
+        [SerializeField] string zoneId = "dew_fields";
+        [Tooltip("Moves the room on the map so it sits next to its neighbours (each room scene has its own coordinates). " +
+                 "Run Shiftshape > Rebuild World Map after changing it.")]
+        [SerializeField] Vector2 mapOffset;
 
         public string Id => string.IsNullOrEmpty(roomId) ? gameObject.scene.name : roomId;
         public Collider2D CameraBounds => cameraBounds;
+        public string ZoneId => zoneId;
+        public Vector2 MapOffset => mapOffset;
 
         /// <summary>The room of the scene that is loaded now, or null.</summary>
         public static Room Current => FindFirstObjectByType<Room>();
+
+        void Start()
+        {
+            MapData.RememberIfMissing(this);   // safety net if the World Map asset wasn't rebuilt
+        }
 
         void Reset()
         {

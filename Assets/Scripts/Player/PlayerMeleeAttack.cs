@@ -69,6 +69,7 @@ namespace Shiftshape
             cooldownTimer -= Time.deltaTime;
             UpdateSlash();
 
+            if (Time.timeScale == 0f) return;   // map open or hit stop: keep the press for later
             if (!input.ConsumeAttack() || cooldownTimer > 0f) return;
             if ((absorb != null && absorb.IsAbsorbing) || (heal != null && heal.IsHealing)) return;
 

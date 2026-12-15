@@ -22,6 +22,7 @@ The full design is in the [Game Design Document](docs/Project_Shiftshape_GDD.doc
 | Absorb (hold 1.2 s, staggered enemy only) | E | East (B) |
 | Dash (once stolen) | Left Shift / L | Right shoulder |
 | Rest at a bench / enter a doorway | F | North (Y) |
+| Map (pauses the game) | Tab | Select (View) |
 
 ## Core loop: stealing an ability
 
@@ -50,7 +51,9 @@ A donor you already stole from just dies normally.
 | `Enemies/` | Patrol/chase enemy (for ordinary enemies), Grasshopper (leaps at walls, clings, zig-zags up shafts, kicks off at the player; hops between walls when idle), Charger (telegraph, charge, recover), Bat (figure-eight patrol, dive, retreat) |
 | `World/` | `Bench` (heal, respawn point, save), `BreakableWall` (Dash gate), `KillZone` (pits, spikes: back to where you entered the room) |
 | `Rooms/` | `RoomTransition` (fade, load a room, place the player, camera limits, visited rooms), `RoomDoor` (Touch or Interact), `Room` (room id + camera bounds), `PersistentObject` (keeps Player, camera, GameSession and UI alive across rooms) |
-| `Save/` | `SaveSystem` (JSON in `Application.persistentDataPath`: abilities, last bench and its room, broken walls, visited rooms) and `GameSession` (load on start, continue in the bench's room, autosave on steal) |
+| `Map/` | `WorldMap` (asset with every room's shape), `MapScreen` (the map: zones you have a map of, visited rooms brighter, benches, your position, stolen abilities), `MapPiece` (pickup that reveals a zone), `MapCapture` |
+| `Editor/` | `WorldMapBuilder` (menu **Shiftshape > Rebuild World Map**) |
+| `Save/` | `SaveSystem` (JSON in `Application.persistentDataPath`: abilities, last bench and its room, broken walls, visited rooms, found maps) and `GameSession` (load on start, continue in the bench's room, autosave on steal) |
 | `Camera/` | `CameraFollow2D` (smooth follow, look-ahead, level bounds) |
 | `UI/` | Temporary IMGUI: `DebugHUD`, `AbilityPopup` |
 
@@ -70,6 +73,14 @@ Each room is its own scene (`Assets/Scenes/`). `Shiftshape-Room02` is a small ex
 2. Add an empty object named `Room` on the **Ignore Raycast** layer with a **BoxCollider2D** (Is Trigger) covering the whole room, and the `Room` script. Drag the collider into **Camera Bounds**.
 3. Add doors: an object with a **BoxCollider2D** (Is Trigger) and `RoomDoor`. Give each door an id (`A`, `B`...), the **Target Scene** name and the **Target Door Id** on the other side, and make that door point back. *Touch* = walk into it (room edges), *Interact* = press F (doorways). The orange gizmo shows where the player appears when arriving; for Touch doors keep it outside the trigger.
 4. Add the scene to **File > Build Profiles > Scene List**, otherwise it can't be loaded.
+5. On the `Room`, set its **Zone Id** (e.g. `dew_fields`) and a **Map Offset** that places it next to its neighbours on the map (each scene has its own coordinates; Room02 uses `-54.5, -5.5` to sit left of Level1).
+6. Run **Shiftshape > Rebuild World Map**. Do this again whenever you change walls, add a room or change a Map Offset.
+
+### The map
+
+The map is not revealed automatically (GDD): a zone shows on the map only after its **map piece** is found (`MapPiece`, the parchment-coloured square near the start of Level1).
+Rooms you have been in are brighter than those you haven't. Broken cracked walls disappear from the map. Zone names are set in the `World Map` asset (`Assets/Scripts/Map`).
+Buying maps from a seller is not in yet (the GDD has no currency so far).
 
 Dying reloads the room of your last bench (its enemies reset). Spikes and pits send you back to where you entered the current room.
 
@@ -86,7 +97,9 @@ Done (Vertical Slice, combat): attacks in 4 directions, down-strike pogo, hit st
 
 Done (Vertical Slice, rooms): room-to-room transitions with fades, rooms that carry the player, camera and UI over, per-room camera limits, bench and death respawn across rooms, visited rooms saved.
 
-Not yet: Shift Forms (boosted forms), map, bosses, combat uses of Flight and Dash, a hit flash on enemies,
+Done (Vertical Slice, map): world map asset + rebuild tool, map pieces per zone, map screen with visited rooms, benches, position and stolen abilities.
+
+Not yet: Shift Forms (boosted forms), buying maps, bosses, combat uses of Flight and Dash, a hit flash on enemies,
 fast travel between benches, a real UI, art and audio.
 
 Jump: `jumpVelocity` 17 with `gravityScale` 4 reaches the GDD's 3.5 units at full hold (a tap is about 1.1).
