@@ -16,6 +16,12 @@ namespace Shiftshape.EditorTools
         [MenuItem("Shiftshape/Rebuild World Map")]
         public static void Rebuild()
         {
+            if (EditorApplication.isPlayingOrWillChangePlaymode)
+            {
+                EditorUtility.DisplayDialog("Rebuild World Map", "Stop Play mode first.", "OK");
+                return;
+            }
+
             var guids = AssetDatabase.FindAssets("t:WorldMap");
             if (guids.Length == 0)
             {
@@ -27,6 +33,9 @@ namespace Shiftshape.EditorTools
 
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
 
+            // Open one scene at a time (each room has its own Global Light 2D, and URP complains
+            // when two are loaded together), then put back whatever scenes were open before.
+            var setup = EditorSceneManager.GetSceneManagerSetup();
             var rooms = new List<MapRoom>();
             var problems = new List<string>();
 
@@ -34,9 +43,7 @@ namespace Shiftshape.EditorTools
             {
                 if (!entry.enabled) continue;
 
-                Scene scene = SceneManager.GetSceneByPath(entry.path);
-                bool openedHere = !scene.isLoaded;
-                if (openedHere) scene = EditorSceneManager.OpenScene(entry.path, OpenSceneMode.Additive);
+                Scene scene = EditorSceneManager.OpenScene(entry.path, OpenSceneMode.Single);
 
                 Room room = null;
                 foreach (var root in scene.GetRootGameObjects())
@@ -47,9 +54,9 @@ namespace Shiftshape.EditorTools
 
                 if (room == null) problems.Add($"{entry.path}: no Room object, skipped");
                 else rooms.Add(MapCapture.Capture(room));
-
-                if (openedHere) EditorSceneManager.CloseScene(scene, true);
             }
+
+            if (setup.Length > 0) EditorSceneManager.RestoreSceneManagerSetup(setup);
 
             Undo.RecordObject(map, "Rebuild World Map");
             map.rooms = rooms;
