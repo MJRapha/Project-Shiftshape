@@ -66,6 +66,7 @@ namespace Shiftshape
                 chasing = false;
                 return;
             }
+            if (target.IsKnockedBack) return;   // let the hit push it
 
             float dir = facing;
             float speed = patrolSpeed;

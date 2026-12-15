@@ -91,6 +91,7 @@ namespace Shiftshape
                 body.gravityScale = 0f;
                 state = State.Patrol;
             }
+            if (target.IsKnockedBack) return;   // let the hit push it
 
             float dist = player != null ? Vector2.Distance(player.position, transform.position) : float.MaxValue;
 

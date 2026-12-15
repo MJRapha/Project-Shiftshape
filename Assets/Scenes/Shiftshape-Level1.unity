@@ -4901,6 +4901,8 @@ GameObject:
   - component: {fileID: 1576055051}
   - component: {fileID: 1576055050}
   - component: {fileID: 1576055044}
+  - component: {fileID: 1576055060}
+  - component: {fileID: 1576055061}
   - component: {fileID: 1576055049}
   - component: {fileID: 1576055048}
   - component: {fileID: 1576055047}
@@ -4930,6 +4932,36 @@ Transform:
   - {fileID: 1565493950}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1576055060
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1576055042}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ff3cef791bb54b12b60f22227305be9d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Shiftshape.PlayerEssence
+  max: 9
+  startAmount: 0
+--- !u!114 &1576055061
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1576055042}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7d88bf0a8bdf48c58cca83d293052d6d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Shiftshape.PlayerHeal
+  essenceCost: 3
+  heartsPerHeal: 1
+  holdTime: 1
+  groundedOnly: 1
 --- !u!114 &1576055044
 MonoBehaviour:
   m_ObjectHideFlags: 0

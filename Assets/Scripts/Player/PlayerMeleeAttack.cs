@@ -1,51 +1,217 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Shiftshape
 {
     /// <summary>
-    /// Minimal melee so you can test the steal loop right away. Press J.
-    /// Replace with your real combat (directional attacks, pogo, IDamageable...) later.
+    /// Melee attack in four directions (GDD base abilities). Press Attack (J / gamepad X):
+    ///  - forward by default, up while holding Up, down while holding Down in the air.
+    ///  - Down strike (pogo): hitting an enemy or a hazard (KillZone) below bounces the player up.
+    ///  - Each enemy hit gives Essence, pushes the enemy back a little and freezes the game for a moment (hit stop).
+    ///  - A forward hit pushes the player back slightly (recoil).
+    /// Until there are attack animations, a white rectangle flashes where the hit lands.
     /// </summary>
-    [RequireComponent(typeof(PlayerInputReader), typeof(AbilityController))]
+    [RequireComponent(typeof(PlayerInputReader), typeof(AbilityController), typeof(PlayerController))]
     public class PlayerMeleeAttack : MonoBehaviour
     {
+        public enum Direction { Forward, Up, Down }
+
         [SerializeField] int damage = 2;
         [SerializeField] float cooldown = 0.35f;
-        [SerializeField] Vector2 hitOffset = new Vector2(0.9f, 0f);
-        [SerializeField] float hitRadius = 0.7f;
         [SerializeField] LayerMask enemyMask;
+
+        [Header("Hit areas (relative to the player)")]
+        [Tooltip("Centre of the forward hit. X is flipped to the side the player faces.")]
+        [SerializeField] Vector2 hitOffset = new Vector2(0.9f, 0f);
+        [SerializeField] Vector2 upOffset = new Vector2(0f, 1.1f);
+        [SerializeField] Vector2 downOffset = new Vector2(0f, -1.1f);
+        [SerializeField] float hitRadius = 0.7f;
+
+        [Header("Feel")]
+        [Tooltip("The game freezes this long when a hit lands (GDD: 0.05 s).")]
+        [SerializeField] float hitStop = 0.05f;
+        [Tooltip("Upward speed after a down strike hits an enemy or a hazard. 14 bounces about 2.5 units.")]
+        [SerializeField] float pogoVelocity = 14f;
+        [Tooltip("Speed the player is pushed back after a forward hit lands. 0 = none.")]
+        [SerializeField] float recoilSpeed = 4f;
+
+        [Header("Essence")]
+        [Tooltip("Essence gained for each enemy a swing hits.")]
+        [SerializeField] int essencePerHit = 1;
+
+        [Header("Temporary visual (until there are attack animations)")]
+        [SerializeField] bool showSlash = true;
+        [SerializeField] Color slashColor = new Color(1f, 1f, 1f, 0.6f);
+        [SerializeField] float slashTime = 0.08f;
 
         PlayerInputReader input;
         AbilityController abilities;
+        PlayerController player;
+        PlayerEssence essence;        // optional
+        AbsorbInteractor absorb;      // optional
+        PlayerHeal heal;              // optional
         float cooldownTimer;
+
+        static readonly HashSet<AbsorbTarget> hitThisSwing = new HashSet<AbsorbTarget>();
 
         void Awake()
         {
             input = GetComponent<PlayerInputReader>();
             abilities = GetComponent<AbilityController>();
+            player = GetComponent<PlayerController>();
+            essence = GetComponent<PlayerEssence>();
+            absorb = GetComponent<AbsorbInteractor>();
+            heal = GetComponent<PlayerHeal>();
         }
 
         void Update()
         {
             cooldownTimer -= Time.deltaTime;
+            UpdateSlash();
+
             if (!input.ConsumeAttack() || cooldownTimer > 0f) return;
+            if ((absorb != null && absorb.IsAbsorbing) || (heal != null && heal.IsHealing)) return;
 
             cooldownTimer = cooldown;
+            Attack(ChooseDirection());
+        }
 
-            // localScale.x is flipped by PlayerController, so the offset follows the facing automatically
-            Vector2 center = transform.TransformPoint(hitOffset);
-            var hits = Physics2D.OverlapCircleAll(center, hitRadius, enemyMask);
+        Direction ChooseDirection()
+        {
+            if (input.Vertical > 0.5f) return Direction.Up;
+            if (input.Vertical < -0.5f && !player.Context.IsGrounded) return Direction.Down;   // down only in the air
+            return Direction.Forward;
+        }
+
+        void Attack(Direction dir)
+        {
+            var ctx = player.Context;
+            Vector2 center = (Vector2)transform.position + Offset(dir, ctx.Facing);
+
+            bool landed = false;
+            bool pogo = false;
+            hitThisSwing.Clear();
+
+            // All layers: enemies are filtered by enemyMask, hazards are found by their KillZone component
+            var hits = Physics2D.OverlapCircleAll(center, hitRadius);
             foreach (var h in hits)
             {
-                var target = h.GetComponentInParent<AbsorbTarget>();
-                if (target != null) target.TakeHit(damage, abilities);
+                if (((1 << h.gameObject.layer) & enemyMask.value) != 0)
+                {
+                    var target = h.GetComponentInParent<AbsorbTarget>();
+                    if (target == null || !hitThisSwing.Add(target)) continue;
+
+                    if (target.TakeHit(damage, abilities, Knockback(dir, ctx.Facing)))
+                    {
+                        landed = true;
+                        if (essence != null) essence.Add(essencePerHit);
+                    }
+                    if (dir == Direction.Down) pogo = true;   // bounce even off a staggered (invulnerable) enemy
+                }
+                else if (dir == Direction.Down && h.GetComponentInParent<KillZone>() != null)
+                {
+                    pogo = true;
+                }
             }
+
+            if (landed) HitStop.Trigger(hitStop);
+
+            if (pogo)
+            {
+                var v = ctx.Velocity;
+                v.y = pogoVelocity;
+                ctx.Velocity = v;
+            }
+            else if (landed && dir == Direction.Forward && recoilSpeed > 0f)
+            {
+                var v = ctx.Velocity;
+                v.x = -ctx.Facing * recoilSpeed;
+                ctx.Velocity = v;
+                ctx.LockControl(0.06f);
+            }
+
+            ShowSlash(center, dir);
+        }
+
+        Vector2 Offset(Direction dir, int facing)
+        {
+            switch (dir)
+            {
+                case Direction.Up: return upOffset;
+                case Direction.Down: return downOffset;
+                default: return new Vector2(hitOffset.x * facing, hitOffset.y);
+            }
+        }
+
+        static Vector2 Knockback(Direction dir, int facing)
+        {
+            switch (dir)
+            {
+                case Direction.Up: return Vector2.up;
+                case Direction.Down: return Vector2.zero;   // the player bounces instead
+                default: return new Vector2(facing, 0f);
+            }
+        }
+
+        // ---------------------------------------------------------------- temporary slash visual
+
+        static Sprite whiteSprite;
+        GameObject slash;
+        SpriteRenderer slashRenderer;
+        Vector2 slashOffset;
+        float slashHideAt;
+
+        void ShowSlash(Vector2 center, Direction dir)
+        {
+            if (!showSlash) return;
+
+            if (slash == null)
+            {
+                slash = new GameObject("Attack Slash (temporary)");
+                slashRenderer = slash.AddComponent<SpriteRenderer>();
+                slashRenderer.sprite = WhiteSprite();
+                slashRenderer.sortingOrder = 100;
+            }
+
+            float d = hitRadius * 2f;
+            slash.transform.localScale = dir == Direction.Forward ? new Vector3(d * 0.5f, d, 1f) : new Vector3(d, d * 0.5f, 1f);
+            slashRenderer.color = slashColor;
+            slashOffset = center - (Vector2)transform.position;
+            slash.transform.position = center;
+            slash.SetActive(true);
+            slashHideAt = Time.unscaledTime + slashTime;   // unscaled: stays visible through the hit stop
+        }
+
+        void UpdateSlash()
+        {
+            if (slash == null || !slash.activeSelf) return;
+            slash.transform.position = (Vector2)transform.position + slashOffset;   // follow the player
+            if (Time.unscaledTime >= slashHideAt) slash.SetActive(false);
+        }
+
+        static Sprite WhiteSprite()
+        {
+            if (whiteSprite != null) return whiteSprite;
+            var tex = new Texture2D(1, 1);
+            tex.SetPixel(0, 0, Color.white);
+            tex.Apply();
+            whiteSprite = Sprite.Create(tex, new Rect(0f, 0f, 1f, 1f), new Vector2(0.5f, 0.5f), 1f);
+            return whiteSprite;
+        }
+
+        void OnDestroy()
+        {
+            if (slash != null) Destroy(slash);
         }
 
         void OnDrawGizmosSelected()
         {
+            int facing = Application.isPlaying && player != null && player.Context != null ? player.Context.Facing : 1;
             Gizmos.color = Color.red;
-            Gizmos.DrawWireSphere(transform.TransformPoint(hitOffset), hitRadius);
+            Gizmos.DrawWireSphere(transform.position + (Vector3)Offset(Direction.Forward, facing), hitRadius);
+            Gizmos.color = new Color(1f, 0.5f, 0f);
+            Gizmos.DrawWireSphere(transform.position + (Vector3)upOffset, hitRadius);
+            Gizmos.DrawWireSphere(transform.position + (Vector3)downOffset, hitRadius);
         }
     }
 }

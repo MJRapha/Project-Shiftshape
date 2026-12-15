@@ -56,7 +56,7 @@ namespace Shiftshape
             foreach (var h in hits)
             {
                 var t = h.GetComponentInParent<AbsorbTarget>();
-                if (t != null && kicked.Add(t)) t.TakeHit(d.kickDamage, ctx.Abilities);
+                if (t != null && kicked.Add(t)) t.TakeHit(d.kickDamage, ctx.Abilities, new Vector2(kickDir, 0f));
             }
         }
     }

@@ -6,11 +6,15 @@ namespace Shiftshape
     /// <summary>
     /// Reads keyboard/gamepad directly via the Input System package (no .inputactions asset needed).
     /// Replace with your own action-based reader later; the rest of the code only uses this class's API.
-    /// Keys: A/D or arrows = move, Space = jump, J = attack, E (hold) = absorb.
+    /// Keys: A/D or arrows = move, W/S or arrows = aim attacks up/down, Space = jump, J = attack,
+    /// K (hold) = heal, E (hold) = absorb.
     /// </summary>
     public class PlayerInputReader : MonoBehaviour
     {
         public float Move { get; private set; }
+        /// <summary>-1 (down) .. 1 (up). Aims attacks.</summary>
+        public float Vertical { get; private set; }
+        public bool HealHeld { get; private set; }
         public bool JumpHeld { get; private set; }
         public bool AbsorbHeld { get; private set; }
 
@@ -40,6 +44,24 @@ namespace Shiftshape
                 if (Mathf.Abs(stick) > 0.2f) x = stick;
             }
             Move = Mathf.Clamp(x, -1f, 1f);
+
+            float y = 0f;
+            if (kb != null)
+            {
+                if (kb.wKey.isPressed || kb.upArrowKey.isPressed) y += 1f;
+                if (kb.sKey.isPressed || kb.downArrowKey.isPressed) y -= 1f;
+            }
+            if (pad != null)
+            {
+                // High threshold so running diagonally on the stick doesn't aim every attack up or down
+                float stick = pad.leftStick.y.ReadValue();
+                if (Mathf.Abs(stick) > 0.5f) y = stick;
+                if (pad.dpad.up.isPressed) y = 1f;
+                if (pad.dpad.down.isPressed) y = -1f;
+            }
+            Vertical = Mathf.Clamp(y, -1f, 1f);
+
+            HealHeld = (kb != null && kb.kKey.isPressed) || (pad != null && pad.leftShoulder.isPressed);
 
             JumpHeld = (kb != null && kb.spaceKey.isPressed) || (pad != null && pad.buttonSouth.isPressed);
             AbsorbHeld = (kb != null && kb.eKey.isPressed) || (pad != null && pad.buttonEast.isPressed);
