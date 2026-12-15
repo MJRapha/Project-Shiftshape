@@ -9,7 +9,7 @@ The full design is in the [Game Design Document](docs/Project_Shiftshape_GDD.doc
 
 - Unity **6000.2.8f1** (Unity 6), 2D URP
 - Input System package (devices read directly in `PlayerInputReader`)
-- Open `Assets/Scenes/Shiftshape-Level1.unity` and press Play
+- Open `Assets/Scenes/Shiftshape-Level1.unity` and press Play. Always start from this scene: it holds the Player, camera, GameSession and UI, which carry over into every other room
 
 ## Controls
 
@@ -21,7 +21,7 @@ The full design is in the [Game Design Document](docs/Project_Shiftshape_GDD.doc
 | Heal (hold 1 s, 3 Essence = 1 heart, on the ground) | K | Left shoulder |
 | Absorb (hold 1.2 s, staggered enemy only) | E | East (B) |
 | Dash (once stolen) | Left Shift / L | Right shoulder |
-| Rest at a bench | F | North (Y) |
+| Rest at a bench / enter a doorway | F | North (Y) |
 
 ## Core loop: stealing an ability
 
@@ -48,8 +48,9 @@ A donor you already stole from just dies normally.
 | `Abilities/` | `AbilityData` (ScriptableObject) + `PlayerAbility` (runtime logic) per ability, `AbilityController`, `AbilityDatabase` (id lookup for saves). Ability assets live in `Abilities Databases/` |
 | `Absorb/` | `AbsorbTarget` (on every enemy: health, knockback, and for donors stagger, Shift Window, reward) and `AbsorbInteractor` (on the player: hold to absorb) |
 | `Enemies/` | Patrol/chase enemy (for ordinary enemies), Grasshopper (leaps at walls, clings, zig-zags up shafts, kicks off at the player; hops between walls when idle), Charger (telegraph, charge, recover), Bat (figure-eight patrol, dive, retreat) |
-| `World/` | `Bench` (heal, respawn point, save), `BreakableWall` (Dash gate), `KillZone` (pits, spikes) |
-| `Save/` | `SaveSystem` (JSON in `Application.persistentDataPath`) and `GameSession` (load on start, autosave on steal) |
+| `World/` | `Bench` (heal, respawn point, save), `BreakableWall` (Dash gate), `KillZone` (pits, spikes: back to where you entered the room) |
+| `Rooms/` | `RoomTransition` (fade, load a room, place the player, camera limits, visited rooms), `RoomDoor` (Touch or Interact), `Room` (room id + camera bounds), `PersistentObject` (keeps Player, camera, GameSession and UI alive across rooms) |
+| `Save/` | `SaveSystem` (JSON in `Application.persistentDataPath`: abilities, last bench and its room, broken walls, visited rooms) and `GameSession` (load on start, continue in the bench's room, autosave on steal) |
 | `Camera/` | `CameraFollow2D` (smooth follow, look-ahead, level bounds) |
 | `UI/` | Temporary IMGUI: `DebugHUD`, `AbilityPopup` |
 
@@ -60,6 +61,17 @@ A donor you already stole from just dies normally.
 3. Add it to `Ability Database.asset` and set it as the `Reward` of a donor enemy's `AbsorbTarget`.
 
 No changes to the player code are needed. When several abilities want the same jump press, the one with the higher `priority` wins.
+
+### Adding a new room
+
+Each room is its own scene (`Assets/Scenes/`). `Shiftshape-Room02` is a small example.
+
+1. Create the scene and add a **Global Light 2D** (otherwise the sprites render black). Do not add a Player, camera or GameSession: they come from Level1.
+2. Add an empty object named `Room` on the **Ignore Raycast** layer with a **BoxCollider2D** (Is Trigger) covering the whole room, and the `Room` script. Drag the collider into **Camera Bounds**.
+3. Add doors: an object with a **BoxCollider2D** (Is Trigger) and `RoomDoor`. Give each door an id (`A`, `B`...), the **Target Scene** name and the **Target Door Id** on the other side, and make that door point back. *Touch* = walk into it (room edges), *Interact* = press F (doorways). The orange gizmo shows where the player appears when arriving; for Touch doors keep it outside the trigger.
+4. Add the scene to **File > Build Profiles > Scene List**, otherwise it can't be loaded.
+
+Dying reloads the room of your last bench (its enemies reset). Spikes and pits send you back to where you entered the current room.
 
 ### Scene setup notes
 
@@ -72,8 +84,10 @@ Done (prototype milestone): base movement, the steal loop, three abilities, thre
 
 Done (Vertical Slice, combat): attacks in 4 directions, down-strike pogo, hit stop (0.05 s), enemy knockback, Essence and healing (3 Essence = 1 heart), the Grasshopper demonstrating Wall Jump, the wall kick.
 
+Done (Vertical Slice, rooms): room-to-room transitions with fades, rooms that carry the player, camera and UI over, per-room camera limits, bench and death respawn across rooms, visited rooms saved.
+
 Not yet: Shift Forms (boosted forms), map, bosses, combat uses of Flight and Dash, a hit flash on enemies,
-room transitions, a real UI, art and audio.
+fast travel between benches, a real UI, art and audio.
 
 Jump: `jumpVelocity` 17 with `gravityScale` 4 reaches the GDD's 3.5 units at full hold (a tap is about 1.1).
 The platform steps up to the Grasshopper's room are about 3 units high, so they are built around this value: lowering it locks the player out.

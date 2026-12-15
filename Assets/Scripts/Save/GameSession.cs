@@ -1,10 +1,12 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace Shiftshape
 {
     /// <summary>
-    /// Put ONE of these in the scene. On start it loads the save (abilities, last bench, broken walls),
+    /// Put ONE of these in the first scene, on an object with PersistentObject (it survives room loads).
+    /// On start it loads the save (abilities, last bench and its room, broken walls, visited rooms),
     /// and it saves automatically whenever a new ability is stolen. Benches call SaveNow().
     ///
     /// While testing: right-click this component's header > "Delete Save" to start fresh,
@@ -18,18 +20,25 @@ namespace Shiftshape
         [SerializeField] AbilityController abilities;
 
         readonly HashSet<string> brokenIds = new HashSet<string>();
+        readonly HashSet<string> visitedRooms = new HashSet<string>();
         SaveData loaded;
+
+        public IReadOnlyCollection<string> VisitedRooms => visitedRooms;
 
         void Awake()
         {
+            if (Instance != null && Instance != this) return;   // a copy from a reloaded scene: PersistentObject removes it
             Instance = this;
 
             if (player == null) player = FindFirstObjectByType<PlayerHealth>();
             if (abilities == null) abilities = FindFirstObjectByType<AbilityController>();
 
             // Read the file early (Awake) so objects like BreakableWall can query it in their own Start
-            if (SaveSystem.TryLoad(out loaded) && loaded.brokenIds != null)
-                foreach (var id in loaded.brokenIds) brokenIds.Add(id);
+            if (SaveSystem.TryLoad(out loaded))
+            {
+                if (loaded.brokenIds != null) foreach (var id in loaded.brokenIds) brokenIds.Add(id);
+                if (loaded.visitedRooms != null) foreach (var id in loaded.visitedRooms) visitedRooms.Add(id);
+            }
         }
 
         void OnDestroy()
@@ -39,6 +48,8 @@ namespace Shiftshape
 
         void Start()
         {
+            if (Instance != this) return;
+
             if (player == null || abilities == null)
             {
                 Debug.LogError("GameSession: no player (PlayerHealth + AbilityController) found in the scene. Saving is disabled.", this);
@@ -53,8 +64,13 @@ namespace Shiftshape
                 if (loaded.hasSpawn)
                 {
                     var pos = new Vector3(loaded.spawnX, loaded.spawnY, player.transform.position.z);
-                    player.SetSpawnPoint(pos);
-                    player.RespawnAtSpawn();
+                    string current = SceneManager.GetActiveScene().name;
+                    string scene = string.IsNullOrEmpty(loaded.spawnScene) ? current : loaded.spawnScene;
+                    player.SetSpawnPoint(pos, scene);
+
+                    // Continue at the last bench, loading its room if it isn't this one
+                    if (scene != current && RoomTransition.Instance != null) RoomTransition.Instance.LoadAt(scene, pos);
+                    else player.RespawnAtSpawn();
                 }
             }
 
@@ -70,10 +86,18 @@ namespace Shiftshape
             if (!string.IsNullOrEmpty(id)) brokenIds.Add(id);
         }
 
+        public bool HasVisited(string roomId) => visitedRooms.Contains(roomId);
+
+        /// <summary>Called by RoomTransition on every arrival. Written to disk on the next save.</summary>
+        public void MarkVisited(string roomId)
+        {
+            if (!string.IsNullOrEmpty(roomId)) visitedRooms.Add(roomId);
+        }
+
         public void SaveNow()
         {
             if (player == null || abilities == null) return;
-            SaveSystem.Save(abilities, player.SpawnPoint, brokenIds);
+            SaveSystem.Save(abilities, player.SpawnPoint, player.SpawnScene, brokenIds, visitedRooms);
         }
 
         [ContextMenu("Delete Save")]

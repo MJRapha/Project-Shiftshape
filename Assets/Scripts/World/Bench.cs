@@ -58,7 +58,7 @@ namespace Shiftshape
             Vector3 point = transform.position + (Vector3)respawnOffset;
             point.z = player.transform.position.z;
 
-            player.SetSpawnPoint(point);
+            player.SetSpawnPoint(point, gameObject.scene.name);
             player.RestoreFull();
             if (session != null) session.SaveNow();
 
