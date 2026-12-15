@@ -138,6 +138,18 @@ namespace Shiftshape
                 return;
             }
             if (state == State.Staggered) EnterPatrol();
+            if (target.IsKnockedBack)
+            {
+                // Let the hit push it. A hit while clinging knocks it off the wall (gravity was off there).
+                if (state == State.WallCling)
+                {
+                    state = State.Airborne;
+                    airTime = 0f;
+                    clingsLeft = 0;
+                    body.gravityScale = gravityScale;
+                }
+                return;
+            }
 
             float dt = Time.fixedDeltaTime;
             if (cooldown > 0f) cooldown -= dt;

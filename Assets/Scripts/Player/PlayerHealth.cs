@@ -5,7 +5,7 @@ namespace Shiftshape
 {
     /// <summary>
     /// Player health, damage with knockback + invulnerability frames, and a simple respawn.
-    /// Taking damage interrupts an Absorb in progress, and the enemy recovers (GDD rule).
+    /// Taking damage interrupts an Absorb in progress, and the enemy recovers (GDD rule). It also cancels healing.
     /// </summary>
     [RequireComponent(typeof(PlayerController))]
     public class PlayerHealth : MonoBehaviour
@@ -17,6 +17,7 @@ namespace Shiftshape
 
         public int Current { get; private set; }
         public int Max => maxHealth;
+        public bool IsFull => Current >= maxHealth;
 
         /// <summary>(current, max)</summary>
         public event Action<int, int> Changed;
@@ -24,6 +25,7 @@ namespace Shiftshape
 
         PlayerController player;
         AbsorbInteractor absorb;
+        PlayerHeal heal;
         SpriteRenderer sprite;
         Vector3 spawnPoint;
         float invulnTimer;
@@ -32,6 +34,7 @@ namespace Shiftshape
         {
             player = GetComponent<PlayerController>();
             absorb = GetComponent<AbsorbInteractor>();
+            heal = GetComponent<PlayerHeal>();
             sprite = GetComponentInChildren<SpriteRenderer>();
 
             Current = maxHealth;
@@ -57,6 +60,7 @@ namespace Shiftshape
             invulnTimer = invulnerabilityTime;
 
             if (absorb != null) absorb.Interrupt();
+            if (heal != null) heal.Interrupt();
 
             float dir = Mathf.Sign(transform.position.x - sourcePosition.x);
             if (dir == 0f) dir = 1f;
@@ -91,6 +95,15 @@ namespace Shiftshape
         public Vector3 SpawnPoint => spawnPoint;
 
         public void SetSpawnPoint(Vector3 position) => spawnPoint = position;
+
+        /// <summary>Restores up to `amount` hearts. Returns false if already full.</summary>
+        public bool Heal(int amount)
+        {
+            if (amount <= 0 || IsFull || Current <= 0) return false;
+            Current = Mathf.Min(maxHealth, Current + amount);
+            Changed?.Invoke(Current, maxHealth);
+            return true;
+        }
 
         /// <summary>Full heal (used by benches).</summary>
         public void RestoreFull()

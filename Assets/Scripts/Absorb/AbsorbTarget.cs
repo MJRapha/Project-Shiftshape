@@ -7,6 +7,8 @@ namespace Shiftshape
     /// Put on a donor enemy. When hurt below the threshold, and the player does not own the reward yet,
     /// it staggers and opens a "Shift Window" in which the player can hold Absorb to steal the ability.
     /// If the window expires the enemy recovers. If the player already owns the ability, it dies normally.
+    /// Every enemy has one (ordinary enemies with no Reward), so this is also where enemies take damage and knockback.
+    /// Enemy scripts should leave the velocity alone while IsKnockedBack is true.
     /// </summary>
     public class AbsorbTarget : MonoBehaviour
     {
@@ -16,15 +18,23 @@ namespace Shiftshape
         [SerializeField] float shiftWindowDuration = 4f;
         [SerializeField, Range(0.1f, 1f)] float recoverHealthFraction = 0.5f;
 
+        [Header("Knockback when hit")]
+        [Tooltip("Speed the enemy is pushed away by a hit. 0 = never pushed.")]
+        [SerializeField] float knockbackSpeed = 6f;
+        [SerializeField] float knockbackTime = 0.12f;
+
         [Header("Feedback")]
         [SerializeField] SpriteRenderer sprite;
         [SerializeField] Color staggerColor = new Color(0.6f, 1f, 1f);
 
         int health;
         float windowTimer;
+        float knockbackTimer;
+        Rigidbody2D body;
         Color baseColor = Color.white;
 
         public bool CanBeAbsorbed { get; private set; }
+        public bool IsKnockedBack => knockbackTimer > 0f;
         public AbilityData Reward => reward;
 
         public event Action<AbsorbTarget> WindowOpened;
@@ -35,6 +45,7 @@ namespace Shiftshape
         void Awake()
         {
             health = maxHealth;
+            body = GetComponent<Rigidbody2D>();
             if (sprite == null) sprite = GetComponentInChildren<SpriteRenderer>();
             if (sprite != null) baseColor = sprite.color;
         }
@@ -47,10 +58,17 @@ namespace Shiftshape
             if (windowTimer <= 0f) CloseWindow(recover: true);
         }
 
-        /// <summary>Call from your attack code. Replace with your own IDamageable later.</summary>
-        public void TakeHit(int damage, AbilityController attacker)
+        void FixedUpdate()
         {
-            if (CanBeAbsorbed) return;   // invulnerable while staggered
+            if (knockbackTimer > 0f) knockbackTimer -= Time.fixedDeltaTime;
+        }
+
+        /// <summary>Call from attack code.</summary>
+        /// <param name="knockbackDirection">Push direction (normalized here). Zero = no push.</param>
+        /// <returns>true if the hit landed (false while staggered: invulnerable).</returns>
+        public bool TakeHit(int damage, AbilityController attacker, Vector2 knockbackDirection = default)
+        {
+            if (CanBeAbsorbed) return false;   // invulnerable while staggered
 
             health = Mathf.Max(0, health - damage);
             bool stealable = reward != null && attacker != null && !attacker.Has(reward);
@@ -65,6 +83,12 @@ namespace Shiftshape
                 Died?.Invoke(this);
                 Destroy(gameObject);
             }
+            else if (body != null && knockbackSpeed > 0f && knockbackDirection != Vector2.zero)
+            {
+                body.linearVelocity = knockbackDirection.normalized * knockbackSpeed;
+                knockbackTimer = knockbackTime;
+            }
+            return true;
         }
 
         /// <summary>Called by AbsorbInteractor when the hold completes.</summary>

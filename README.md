@@ -17,7 +17,8 @@ The full design is in the [Game Design Document](docs/Project_Shiftshape_GDD.doc
 |---|---|---|
 | Move | A / D or arrows | Left stick |
 | Jump (hold for higher) | Space | South (A) |
-| Attack | J | West (X) |
+| Attack (hold Up to hit up, Down in the air to hit down and bounce) | J (+ W / S or arrows) | West (X) (+ stick / D-pad) |
+| Heal (hold 1 s, 3 Essence = 1 heart, on the ground) | K | Left shoulder |
 | Absorb (hold 1.2 s, staggered enemy only) | E | East (B) |
 | Dash (once stolen) | Left Shift / L | Right shoulder |
 | Rest at a bench | F | North (Y) |
@@ -42,9 +43,10 @@ A donor you already stole from just dies normally.
 
 | Folder | Contents |
 |---|---|
-| `Player/` | `PlayerController` (run, jump, coyote time, jump buffer), `PlayerHealth`, `PlayerInputReader`, `PlayerMeleeAttack`, `PlayerContext` (shared state abilities read and modify) |
+| `Player/` | `PlayerController` (run, jump, coyote time, jump buffer), `PlayerHealth`, `PlayerInputReader`, `PlayerMeleeAttack` (4-direction attack, down-strike pogo, recoil, temporary slash flash), `PlayerEssence` (gained by hits), `PlayerHeal` (hold to heal), `PlayerContext` (shared state abilities read and modify) |
+| `Combat/` | `HitStop` (freezes the game for a moment when a hit lands) |
 | `Abilities/` | `AbilityData` (ScriptableObject) + `PlayerAbility` (runtime logic) per ability, `AbilityController`, `AbilityDatabase` (id lookup for saves). Ability assets live in `Abilities Databases/` |
-| `Absorb/` | `AbsorbTarget` (on donor enemies: stagger, Shift Window, reward) and `AbsorbInteractor` (on the player: hold to absorb) |
+| `Absorb/` | `AbsorbTarget` (on every enemy: health, knockback, and for donors stagger, Shift Window, reward) and `AbsorbInteractor` (on the player: hold to absorb) |
 | `Enemies/` | Patrol/chase enemy (for ordinary enemies), Grasshopper (leaps at walls, clings, zig-zags up shafts, kicks off at the player; hops between walls when idle), Charger (telegraph, charge, recover), Bat (figure-eight patrol, dive, retreat) |
 | `World/` | `Bench` (heal, respawn point, save), `BreakableWall` (Dash gate), `KillZone` (pits, spikes) |
 | `Save/` | `SaveSystem` (JSON in `Application.persistentDataPath`) and `GameSession` (load on start, autosave on steal) |
@@ -66,10 +68,12 @@ No changes to the player code are needed. When several abilities want the same j
 
 ## Status vs. the GDD
 
-Done (prototype milestone): base movement, melee, the steal loop, three abilities, three donor enemies, benches, save/load, a dash gate.
+Done (prototype milestone): base movement, the steal loop, three abilities, three donor enemies, benches, save/load, a dash gate.
 
-Not yet: 4-direction attack and down-strike pogo, Essence and healing, Shift Forms (boosted forms), hit stop, map, bosses,
-a real UI, art and audio.
+Done (Vertical Slice, combat): attacks in 4 directions, down-strike pogo, hit stop (0.05 s), enemy knockback, Essence and healing (3 Essence = 1 heart), the Grasshopper demonstrating Wall Jump, the wall kick.
+
+Not yet: Shift Forms (boosted forms), map, bosses, combat uses of Flight and Dash, a hit flash on enemies,
+room transitions, a real UI, art and audio.
 
 Jump: `jumpVelocity` 17 with `gravityScale` 4 reaches the GDD's 3.5 units at full hold (a tap is about 1.1).
 The platform steps up to the Grasshopper's room are about 3 units high, so they are built around this value: lowering it locks the player out.

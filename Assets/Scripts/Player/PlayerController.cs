@@ -38,6 +38,7 @@ namespace Shiftshape
         PlayerInputReader input;
         AbilityController abilities;
         AbsorbInteractor absorb;   // optional
+        PlayerHeal heal;           // optional
 
         float coyoteTimer;
         float jumpBufferTimer;
@@ -50,6 +51,7 @@ namespace Shiftshape
             input = GetComponent<PlayerInputReader>();
             abilities = GetComponent<AbilityController>();
             absorb = GetComponent<AbsorbInteractor>();
+            heal = GetComponent<PlayerHeal>();
 
             body.freezeRotation = true;
             body.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
@@ -154,8 +156,9 @@ namespace Shiftshape
         {
             if (Context.ControlLockTimer > 0f) return;
 
-            bool absorbing = absorb != null && absorb.IsAbsorbing;
-            float move = absorbing ? 0f : input.Move;
+            // Standing still while absorbing or healing (both are "hold a button" moments)
+            bool busy = (absorb != null && absorb.IsAbsorbing) || (heal != null && heal.IsHealing);
+            float move = busy ? 0f : input.Move;
 
             float target = move * runSpeed;
             float accel = Context.IsGrounded ? groundAccel : airAccel;

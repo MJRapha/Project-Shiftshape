@@ -78,6 +78,7 @@ namespace Shiftshape
                 return;
             }
             if (state == State.Staggered) EnterPatrol();
+            if (target.IsKnockedBack) return;   // let the hit push it
 
             float dt = Time.fixedDeltaTime;
 
