@@ -62,11 +62,12 @@ namespace Shiftshape
         {
             canvas = UIKit.CreateCanvas(transform, "Pause Canvas", 100);
 
-            UIKit.AddImage(UIKit.Stretch(canvas.transform, "Dim"), UIKit.Square, new Color(0.01f, 0.02f, 0.04f, 0.78f));
+            UIKit.AddImage(UIKit.Stretch(canvas.transform, "Dim"), UIKit.Square, new Color(0.01f, 0.02f, 0.04f, 0.6f));
 
             // ---- main list
-            mainPanel = UIKit.Node(canvas.transform, "Main", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(600f, 520f));
-            UIKit.AddText(mainPanel, "Title", new Vector2(0.5f, 1f), Vector2.zero, new Vector2(600f, 90f),
+            mainPanel = UIKit.Node(canvas.transform, "Main", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(900f, 460f));
+            Panel(mainPanel);
+            UIKit.AddText(mainPanel, "Title", new Vector2(0.5f, 1f), Vector2.zero, new Vector2(900f, 90f),
                           "Paused", 64, TextAnchor.MiddleCenter, Color.white);
 
             highlight = UIKit.Node(mainPanel, "Highlight", new Vector2(0.5f, 1f), Vector2.zero, new Vector2(380f, 64f));
@@ -80,7 +81,7 @@ namespace Shiftshape
                 itemTexts[i] = UIKit.AddText(itemRects[i], Items[i], 36, TextAnchor.MiddleCenter, itemColor);
             }
 
-            UIKit.AddText(mainPanel, "Hint", new Vector2(0.5f, 0f), new Vector2(0f, -40f), new Vector2(900f, 30f),
+            UIKit.AddText(mainPanel, "Hint", new Vector2(0.5f, 0f), new Vector2(0f, 10f), new Vector2(860f, 30f),
                           "W/S, arrows or D-pad to choose  -  Enter / Space / A to select  -  Esc / B to resume",
                           20, TextAnchor.MiddleCenter, new Color(1f, 1f, 1f, 0.55f));
 
@@ -88,6 +89,7 @@ namespace Shiftshape
             int rows = ControlsList.GetLength(0);
             controlsPanel = UIKit.Node(canvas.transform, "Controls", new Vector2(0.5f, 0.5f), Vector2.zero,
                                        new Vector2(1100f, 170f + rows * 52f));
+            Panel(controlsPanel);
             UIKit.AddText(controlsPanel, "Title", new Vector2(0.5f, 1f), Vector2.zero, new Vector2(1100f, 80f),
                           "Controls", 54, TextAnchor.MiddleCenter, Color.white);
 
@@ -113,6 +115,20 @@ namespace Shiftshape
 
             UIKit.AddText(controlsPanel, "Back", new Vector2(0.5f, 0f), new Vector2(0f, 0f), new Vector2(900f, 40f),
                           "Esc / B / Enter: back", 22, TextAnchor.MiddleCenter, new Color(1f, 1f, 1f, 0.55f));
+        }
+
+        /// <summary>A solid dark card behind a page, so the level behind never makes the text hard to read.</summary>
+        static void Panel(RectTransform page)
+        {
+            var back = UIKit.Stretch(page, "Panel");
+            back.offsetMin = new Vector2(-30f, -30f);
+            back.offsetMax = new Vector2(30f, 20f);
+            UIKit.AddImage(back, UIKit.Square, new Color(0.03f, 0.04f, 0.07f, 0.95f));
+            var line = UIKit.Stretch(back, "Top Line");   // accent line along the top edge
+            line.anchorMin = new Vector2(0f, 1f);
+            line.pivot = new Vector2(0.5f, 1f);
+            line.sizeDelta = new Vector2(0f, 3f);
+            UIKit.AddImage(line, UIKit.Square, new Color(0.45f, 0.95f, 0.85f, 0.8f));
         }
 
         // ================================================================ open / close

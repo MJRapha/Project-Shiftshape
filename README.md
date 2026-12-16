@@ -80,7 +80,7 @@ Each room is its own scene (`Assets/Scenes/`). `Shiftshape-Room02` is a small ex
 ### The map
 
 The map is not revealed automatically (GDD): a zone shows on the map only after its **map piece** is found (`MapPiece`, the parchment-coloured square near the start of Level1).
-Rooms you have been in are brighter than those you haven't. Broken cracked walls disappear from the map. Zone names are set in the `World Map` asset (`Assets/Scripts/Map`).
+Rooms you have been in are brighter than those you haven't. Broken cracked walls disappear from the map. The side panel shows your maps, stolen abilities and a legend; colors are on the `MapScreen` component. Zone names are set in the `World Map` asset (`Assets/Scripts/Map`).
 Buying maps from a seller is not in yet (the GDD has no currency so far).
 
 Dying reloads the room of your last bench (its enemies reset). Spikes and pits send you back to where you entered the current room.
