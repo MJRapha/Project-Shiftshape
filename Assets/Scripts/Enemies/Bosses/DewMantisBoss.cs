@@ -88,6 +88,8 @@ namespace Shiftshape
         int slamsLeft;
         bool dashReturned;
         float flashTimer;
+        float blockTimer;   // a refused hit: brief steel-grey flash so the player sees it didn't land
+        static readonly Color blockColor = new Color(0.55f, 0.6f, 0.68f, 1f);
         Color baseColor = Color.white;
         Vector3 baseScale;
         Vector2 leapFrom, leapTo;
@@ -113,6 +115,7 @@ namespace Shiftshape
 
             BuildLook();
             target.Hit += _ => flashTimer = 0.08f;
+            target.Blocked += () => blockTimer = 0.1f;
             target.Died += _ => StartDying();
 
             if (groundMask.value == 0)
@@ -133,10 +136,10 @@ namespace Shiftshape
             if (sprite == null) return;
             head = Part("Head", new Vector3(0.32f, 0.62f, 0f), new Vector3(0.5f, 0.36f, 1f), baseColor * new Color(0.85f, 0.95f, 0.85f, 1f));
             blade = Part("Blade", new Vector3(0.62f, 0.12f, 0f), new Vector3(0.55f, 0.12f, 1f), new Color(0.9f, 0.95f, 0.8f, 1f));
-            Part("Eye", new Vector3(0.48f, 0.68f, 0f), new Vector3(0.1f, 0.1f, 1f), new Color(1f, 0.25f, 0.2f, 1f));
+            Part("Eye", new Vector3(0.48f, 0.68f, 0f), new Vector3(0.1f, 0.1f, 1f), new Color(1f, 0.25f, 0.2f, 1f), 2);   // above the head
         }
 
-        Transform Part(string name, Vector3 localPos, Vector3 localScale, Color color)
+        Transform Part(string name, Vector3 localPos, Vector3 localScale, Color color, int orderOffset = 1)
         {
             var go = new GameObject(name);
             go.transform.SetParent(transform, false);
@@ -145,7 +148,7 @@ namespace Shiftshape
             var sr = go.AddComponent<SpriteRenderer>();
             sr.sprite = sprite.sprite;
             sr.color = color;
-            sr.sortingOrder = sprite.sortingOrder + 1;
+            sr.sortingOrder = sprite.sortingOrder + orderOffset;
             return go.transform;
         }
 
@@ -433,14 +436,56 @@ namespace Shiftshape
         {
             state = State.Dead;
             SetVisible(false);
+            StartCoroutine(DeathBurst(transform.position));
             Defeated?.Invoke();
         }
 
         // ================================================================ helpers
 
+        /// <summary>Scatter a handful of body-coloured bits so the boss bursts instead of just vanishing.</summary>
+        System.Collections.IEnumerator DeathBurst(Vector3 center)
+        {
+            if (sprite == null) yield break;
+            const int count = 14;
+            var bits = new Transform[count];
+            var vel = new Vector2[count];
+            var size = new float[count];
+            for (int i = 0; i < count; i++)
+            {
+                var go = new GameObject("DeathBit");
+                go.transform.position = center + new Vector3(UnityEngine.Random.Range(-0.6f, 0.6f), UnityEngine.Random.Range(-0.4f, 0.8f), 0f);
+                size[i] = UnityEngine.Random.Range(0.18f, 0.38f);
+                go.transform.localScale = Vector3.one * size[i];
+                var sr = go.AddComponent<SpriteRenderer>();
+                sr.sprite = sprite.sprite;
+                sr.color = i % 3 == 0 ? Color.white : baseColor;
+                sr.sortingOrder = sprite.sortingOrder + 3;
+                bits[i] = go.transform;
+                float a = UnityEngine.Random.Range(0.15f, Mathf.PI - 0.15f);
+                vel[i] = new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * UnityEngine.Random.Range(5f, 11f);
+            }
+            for (float t = 0f; t < 0.9f; t += Time.deltaTime)
+            {
+                float k = 1f - t / 0.9f;
+                for (int i = 0; i < count; i++)
+                {
+                    vel[i].y -= 25f * Time.deltaTime;
+                    bits[i].position += (Vector3)(vel[i] * Time.deltaTime);
+                    bits[i].localScale = Vector3.one * (size[i] * k);
+                }
+                yield return null;
+            }
+            for (int i = 0; i < count; i++) Destroy(bits[i].gameObject);
+        }
+
         void OnHealthCheck()
         {
-            if (phase == 1 && !enragePending && target.Health <= Mathf.CeilToInt(target.MaxHealth * phase2At)) enragePending = true;
+            if (phase == 1 && !enragePending && target.Health <= Mathf.CeilToInt(target.MaxHealth * phase2At))
+            {
+                enragePending = true;
+                target.Invulnerable = true;   // no free damage between crossing 50% and the roar
+                if (state == State.Idle || state == State.Recover) NextAttack();   // roar right away
+            }
         }
 
         bool Grounded()
@@ -472,6 +517,7 @@ namespace Shiftshape
             OnHealthCheck();
 
             if (flashTimer > 0f) flashTimer -= Time.deltaTime;
+            if (blockTimer > 0f) blockTimer -= Time.deltaTime;
 
             bool blink = (int)(Time.time * 14f) % 2 == 0;
             Color c = baseColor;
@@ -496,6 +542,7 @@ namespace Shiftshape
                     break;
             }
             if (flashTimer > 0f) c = Color.white;
+            else if (blockTimer > 0f) c = blockColor;
             sprite.color = c;
 
             // Blade: raised and long when about to strike or striking

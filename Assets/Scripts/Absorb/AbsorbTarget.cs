@@ -52,6 +52,8 @@ namespace Shiftshape
         public event Action<AbsorbTarget> Died;
         /// <summary>A hit landed (after damage was applied). Argument: the damage.</summary>
         public event Action<int> Hit;
+        /// <summary>A hit was refused because the target is <see cref="Invulnerable"/> (e.g. a roaring boss).</summary>
+        public event Action Blocked;
 
         void Awake()
         {
@@ -79,6 +81,7 @@ namespace Shiftshape
         /// <returns>true if the hit landed (false while staggered: invulnerable).</returns>
         public bool TakeHit(int damage, AbilityController attacker, Vector2 knockbackDirection = default)
         {
+            if (Invulnerable && health > 0 && !CanBeAbsorbed) Blocked?.Invoke();
             if (CanBeAbsorbed || Invulnerable || health <= 0) return false;   // staggered, protected or already dead
 
             health = Mathf.Max(0, health - damage);
