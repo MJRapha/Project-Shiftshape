@@ -22,6 +22,7 @@ namespace Shiftshape
         readonly HashSet<string> brokenIds = new HashSet<string>();
         readonly HashSet<string> visitedRooms = new HashSet<string>();
         readonly HashSet<string> mapZones = new HashSet<string>();
+        readonly HashSet<string> flags = new HashSet<string>();
         SaveData loaded;
 
         public IReadOnlyCollection<string> VisitedRooms => visitedRooms;
@@ -41,6 +42,7 @@ namespace Shiftshape
                 if (loaded.brokenIds != null) foreach (var id in loaded.brokenIds) brokenIds.Add(id);
                 if (loaded.visitedRooms != null) foreach (var id in loaded.visitedRooms) visitedRooms.Add(id);
                 if (loaded.mapZones != null) foreach (var id in loaded.mapZones) mapZones.Add(id);
+                if (loaded.flags != null) foreach (var id in loaded.flags) flags.Add(id);
             }
         }
 
@@ -63,6 +65,7 @@ namespace Shiftshape
             if (loaded != null)
             {
                 abilities.RestoreFrom(loaded.abilityIds);
+                if (loaded.bonusHearts > 0) player.AddMaxHealth(loaded.bonusHearts);
 
                 if (loaded.hasSpawn)
                 {
@@ -106,10 +109,21 @@ namespace Shiftshape
             SaveNow();
         }
 
+        /// <summary>One-time events: a boss beaten ("boss:dew_mantis"), an item taken ("item:...").</summary>
+        public bool HasFlag(string flag) => !string.IsNullOrEmpty(flag) && flags.Contains(flag);
+
+        /// <summary>Remembers a one-time event and saves at once.</summary>
+        public void SetFlag(string flag)
+        {
+            if (string.IsNullOrEmpty(flag) || !flags.Add(flag)) return;
+            SaveNow();
+        }
+
         public void SaveNow()
         {
             if (player == null || abilities == null) return;
-            SaveSystem.Save(abilities, player.SpawnPoint, player.SpawnScene, brokenIds, visitedRooms, mapZones);
+            SaveSystem.Save(abilities, player.SpawnPoint, player.SpawnScene, brokenIds, visitedRooms, mapZones,
+                            flags, player.BonusHearts);
         }
 
         [ContextMenu("Delete Save")]

@@ -16,15 +16,18 @@ namespace Shiftshape
         public string[] brokenIds = new string[0];   // BreakableWall ids
         public string[] visitedRooms = new string[0]; // Room ids, for the map
         public string[] mapZones = new string[0];     // zones whose map was found
+        public string[] flags = new string[0];        // one-time events: "boss:dew_mantis", "item:<id>"...
+        public int bonusHearts;                       // extra max health from heart upgrades
     }
 
-    /// <summary>Tiny JSON save. Extend SaveData with defeated bosses, map pieces, etc.</summary>
+    /// <summary>Tiny JSON save. One-time events (bosses beaten, items taken) go in `flags`.</summary>
     public static class SaveSystem
     {
         static string FilePath => Path.Combine(Application.persistentDataPath, "shiftshape_save.json");
 
         public static void Save(AbilityController abilities, Vector2 spawn, string spawnScene,
-                                IEnumerable<string> brokenIds, IEnumerable<string> visitedRooms, IEnumerable<string> mapZones)
+                                IEnumerable<string> brokenIds, IEnumerable<string> visitedRooms, IEnumerable<string> mapZones,
+                                IEnumerable<string> flags, int bonusHearts)
         {
             var ids = new string[abilities.UnlockedIds.Count];
             int i = 0;
@@ -41,7 +44,9 @@ namespace Shiftshape
                 spawnScene = spawnScene,
                 brokenIds = broken.ToArray(),
                 visitedRooms = new List<string>(visitedRooms).ToArray(),
-                mapZones = new List<string>(mapZones).ToArray()
+                mapZones = new List<string>(mapZones).ToArray(),
+                flags = new List<string>(flags).ToArray(),
+                bonusHearts = bonusHearts
             };
 
             File.WriteAllText(FilePath, JsonUtility.ToJson(data, true));

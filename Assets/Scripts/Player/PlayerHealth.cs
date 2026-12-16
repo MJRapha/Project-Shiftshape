@@ -17,8 +17,10 @@ namespace Shiftshape
         [SerializeField] float knockbackControlLock = 0.25f;
 
         public int Current { get; private set; }
-        public int Max => maxHealth;
-        public bool IsFull => Current >= maxHealth;
+        public int Max => maxHealth + BonusHearts;
+        /// <summary>Extra hearts from upgrades (saved).</summary>
+        public int BonusHearts { get; private set; }
+        public bool IsFull => Current >= Max;
 
         /// <summary>(current, max)</summary>
         public event Action<int, int> Changed;
@@ -40,7 +42,7 @@ namespace Shiftshape
             heal = GetComponent<PlayerHeal>();
             sprite = GetComponentInChildren<SpriteRenderer>();
 
-            Current = maxHealth;
+            Current = Max;
             spawnPoint = transform.position;
             spawnScene = SceneManager.GetActiveScene().name;
             hazardPoint = transform.position;
@@ -72,7 +74,7 @@ namespace Shiftshape
             player.Context.Velocity = new Vector2(dir * knockback.x, knockback.y);
             player.Context.LockControl(knockbackControlLock);
 
-            Changed?.Invoke(Current, maxHealth);
+            Changed?.Invoke(Current, Max);
 
             if (Current <= 0) Die();
             return true;
@@ -84,9 +86,9 @@ namespace Shiftshape
 
             // Back to the last bench. Its room is (re)loaded, so the enemies there reset.
             // Stolen abilities are kept (it's a Metroidvania). TODO: drop a shade...
-            Current = maxHealth;
+            Current = Max;
             invulnTimer = invulnerabilityTime;
-            Changed?.Invoke(Current, maxHealth);
+            Changed?.Invoke(Current, Max);
 
             var transition = RoomTransition.Instance;
             if (transition != null) transition.LoadAt(spawnScene, spawnPoint);
@@ -125,16 +127,25 @@ namespace Shiftshape
         public bool Heal(int amount)
         {
             if (amount <= 0 || IsFull || Current <= 0) return false;
-            Current = Mathf.Min(maxHealth, Current + amount);
-            Changed?.Invoke(Current, maxHealth);
+            Current = Mathf.Min(Max, Current + amount);
+            Changed?.Invoke(Current, Max);
             return true;
+        }
+
+        /// <summary>Adds hearts to the maximum and fills them (heart upgrades, loading a save).</summary>
+        public void AddMaxHealth(int hearts)
+        {
+            if (hearts <= 0) return;
+            BonusHearts += hearts;
+            Current = Max;
+            Changed?.Invoke(Current, Max);
         }
 
         /// <summary>Full heal (used by benches).</summary>
         public void RestoreFull()
         {
-            Current = maxHealth;
-            Changed?.Invoke(Current, maxHealth);
+            Current = Max;
+            Changed?.Invoke(Current, Max);
         }
     }
 }

@@ -283,4 +283,47 @@ MonoBehaviour:
       width: 4
       height: 0.5
     breakables: []
+    benches:
+    - {x: -28.5, y: -4.25}
+  - id: Shiftshape-BossArena
+    zoneId: dew_fields
+    scene: Shiftshape-BossArena
+    bounds:
+      serializedVersion: 2
+      x: -54
+      y: 9.5
+      width: 32
+      height: 16
+    solids:
+    - serializedVersion: 2
+      x: -54
+      y: 9.5
+      width: 32
+      height: 1
+    - serializedVersion: 2
+      x: -54
+      y: 24.5
+      width: 32
+      height: 1
+    - serializedVersion: 2
+      x: -54
+      y: 9.5
+      width: 1
+      height: 16
+    - serializedVersion: 2
+      x: -23
+      y: 9.5
+      width: 1
+      height: 16
+    - serializedVersion: 2
+      x: -50
+      y: 13.15
+      width: 4
+      height: 0.5
+    - serializedVersion: 2
+      x: -35
+      y: 13.15
+      width: 4
+      height: 0.5
+    breakables: []
     benches: []

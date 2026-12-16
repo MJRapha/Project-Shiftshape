@@ -23,6 +23,10 @@ namespace Shiftshape
         [SerializeField] float knockbackSpeed = 6f;
         [SerializeField] float knockbackTime = 0.12f;
 
+        [Header("Death")]
+        [Tooltip("Off for bosses: they play their own death and hide themselves.")]
+        [SerializeField] bool destroyOnDeath = true;
+
         [Header("Feedback")]
         [SerializeField] SpriteRenderer sprite;
         [SerializeField] Color staggerColor = new Color(0.6f, 1f, 1f);
@@ -34,6 +38,11 @@ namespace Shiftshape
         Color baseColor = Color.white;
 
         public bool CanBeAbsorbed { get; private set; }
+        /// <summary>Set by scripts (e.g. a boss during its intro or death): hits don't land.</summary>
+        public bool Invulnerable { get; set; }
+        public bool IsDead => health <= 0;
+        public int Health => health;
+        public int MaxHealth => maxHealth;
         public bool IsKnockedBack => knockbackTimer > 0f;
         public AbilityData Reward => reward;
 
@@ -41,6 +50,8 @@ namespace Shiftshape
         public event Action<AbsorbTarget> WindowClosed;
         public event Action<AbsorbTarget> Absorbed;
         public event Action<AbsorbTarget> Died;
+        /// <summary>A hit landed (after damage was applied). Argument: the damage.</summary>
+        public event Action<int> Hit;
 
         void Awake()
         {
@@ -68,9 +79,10 @@ namespace Shiftshape
         /// <returns>true if the hit landed (false while staggered: invulnerable).</returns>
         public bool TakeHit(int damage, AbilityController attacker, Vector2 knockbackDirection = default)
         {
-            if (CanBeAbsorbed) return false;   // invulnerable while staggered
+            if (CanBeAbsorbed || Invulnerable || health <= 0) return false;   // staggered, protected or already dead
 
             health = Mathf.Max(0, health - damage);
+            Hit?.Invoke(damage);
             bool stealable = reward != null && attacker != null && !attacker.Has(reward);
 
             if (stealable && health <= Mathf.CeilToInt(maxHealth * staggerThreshold))
@@ -81,7 +93,7 @@ namespace Shiftshape
             else if (health <= 0)
             {
                 Died?.Invoke(this);
-                Destroy(gameObject);
+                if (destroyOnDeath) Destroy(gameObject);
             }
             else if (body != null && knockbackSpeed > 0f && knockbackDirection != Vector2.zero)
             {
