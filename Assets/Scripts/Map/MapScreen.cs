@@ -8,7 +8,7 @@ namespace Shiftshape
     /// GDD rule: the map is not revealed automatically. A zone appears only once its map has been found (MapPiece).
     /// Then all its rooms show, brighter where you have been, with benches and your position.
     /// A side panel lists your maps and stolen abilities (with the ability's icon if it has one).
-    /// Temporary IMGUI drawing: the data and rules stay when this is replaced by real UI.
+    /// Drawn with IMGUI (on top of the HUD, which hides while the map is open).
     /// Put it on a UI object that survives room loads (UIForNow), with the World Map asset assigned.
     /// </summary>
     public class MapScreen : MonoBehaviour
@@ -33,6 +33,11 @@ namespace Shiftshape
         /// <summary>Short message at the top of the screen (e.g. "Found the map of ...").</summary>
         public static void Notify(string text)
         {
+            if (GameHUD.Instance != null)
+            {
+                GameHUD.Instance.Message(text);
+                return;
+            }
             toast = text;
             toastUntil = Time.unscaledTime + 3f;
         }
@@ -115,7 +120,7 @@ namespace Shiftshape
                 centerStyle = new GUIStyle(GUI.skin.label) { fontSize = 16, alignment = TextAnchor.MiddleCenter, wordWrap = true };
             }
 
-            if (!IsOpen && toast != null && Time.unscaledTime < toastUntil)
+            if (!IsOpen && !PauseMenu.IsOpen && toast != null && Time.unscaledTime < toastUntil)
             {
                 float w = 520f;
                 Fill(new Rect((Screen.width - w) / 2f, 20f, w, 32f), new Color(0f, 0f, 0f, 0.7f));
@@ -123,7 +128,7 @@ namespace Shiftshape
             }
             if (!IsOpen) return;
 
-            Fill(new Rect(0f, 0f, Screen.width, Screen.height), new Color(0.02f, 0.03f, 0.05f, 0.92f));
+            Fill(new Rect(0f, 0f, Screen.width, Screen.height), new Color(0.02f, 0.03f, 0.05f, 1f));
             GUI.Label(new Rect(30f, 14f, 400f, 32f), "Map", titleStyle);
             GUI.Label(new Rect(30f, Screen.height - 34f, 400f, 24f), "Tab / Select: close");
 

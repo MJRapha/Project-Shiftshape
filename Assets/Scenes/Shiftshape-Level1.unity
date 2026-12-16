@@ -3109,6 +3109,7 @@ GameObject:
   - component: {fileID: 869885402}
   - component: {fileID: 1016295355}
   - component: {fileID: 1926878950}
+  - component: {fileID: 1710601351}
   m_Layer: 0
   m_Name: UIForNow
   m_TagString: Untagged
@@ -3125,9 +3126,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 869885401}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 53e714e68c6f4d8428c202155b36c014, type: 3}
+  m_Script: {fileID: 11500000, guid: 37cab2c7754740919fab8119c5d02ed6, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Shiftshape.DebugHUD
+  m_EditorClassIdentifier: Assembly-CSharp::Shiftshape.GameHUD
 --- !u!4 &869885403
 Transform:
   m_ObjectHideFlags: 0
@@ -8081,6 +8082,18 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Shiftshape.MapPiece
   zoneId: dew_fields
+--- !u!114 &1710601351
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 869885401}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e0d5f5dcdbc244619c9ab94b81996621, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Shiftshape.PauseMenu
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

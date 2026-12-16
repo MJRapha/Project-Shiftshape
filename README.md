@@ -23,6 +23,7 @@ The full design is in the [Game Design Document](docs/Project_Shiftshape_GDD.doc
 | Dash (once stolen) | Left Shift / L | Right shoulder |
 | Rest at a bench / enter a doorway | F | North (Y) |
 | Map (pauses the game) | Tab | Select (View) |
+| Pause menu (Resume, Controls, Quit Game) | Esc or P | Start (Menu) |
 
 ## Core loop: stealing an ability
 
@@ -55,7 +56,7 @@ A donor you already stole from just dies normally.
 | `Editor/` | `WorldMapBuilder` (menu **Shiftshape > Rebuild World Map**) |
 | `Save/` | `SaveSystem` (JSON in `Application.persistentDataPath`: abilities, last bench and its room, broken walls, visited rooms, found maps) and `GameSession` (load on start, continue in the bench's room, autosave on steal) |
 | `Camera/` | `CameraFollow2D` (smooth follow, look-ahead, level bounds) |
-| `UI/` | Temporary IMGUI: `DebugHUD`, `AbilityPopup` |
+| `UI/` | `GameHUD` (hearts, Essence orbs, stolen abilities, Absorb bar, prompts, messages, new-ability banner), `PauseMenu`, `UIKit` (builds UI from code, generated shapes). `AbilityPopup` sends to the HUD banner. `DebugHUD` is the old text HUD, no longer in the scene |
 
 ### Adding a new ability
 
@@ -84,6 +85,14 @@ Buying maps from a seller is not in yet (the GDD has no currency so far).
 
 Dying reloads the room of your last bench (its enemies reset). Spikes and pits send you back to where you entered the current room.
 
+### The HUD
+
+`GameHUD` and `PauseMenu` sit on the `UIForNow` object in Level1 and build their own Canvas when the game starts, so there is nothing to lay out in the scene.
+- Hearts at the top left. Under them, Essence orbs: each orb holds 3 Essence, one heal. While you heal, a ring fills around the orb being spent.
+- Stolen abilities at the bottom left (the ability asset's `Icon`, or its first letter).
+- To use your own art, fill the Sprite fields on `GameHUD` (heart, empty heart slot, orb, orb ring). Colors and sizes are there too.
+- Prompts ("Press F to rest") go through `GameHUD.Prompt(text)`, called every frame while it applies; short messages through `GameHUD.Instance.Message(text)`.
+
 ### Scene setup notes
 
 - Layers: `Ground` for level geometry and breakable walls, `Enemy` for enemies. Set the Ground/Enemy masks on the player and enemy components.
@@ -99,8 +108,10 @@ Done (Vertical Slice, rooms): room-to-room transitions with fades, rooms that ca
 
 Done (Vertical Slice, map): world map asset + rebuild tool, map pieces per zone, map screen with visited rooms, benches, position and stolen abilities.
 
+Done (Vertical Slice, UI): HUD with hearts, Essence orbs and stolen abilities, prompts and messages, new-ability banner, pause menu with the controls list.
+
 Not yet: Shift Forms (boosted forms), buying maps, bosses, combat uses of Flight and Dash, a hit flash on enemies,
-fast travel between benches, a real UI, art and audio.
+fast travel between benches, a title screen (New Game / Continue), art and audio.
 
 Jump: `jumpVelocity` 17 with `gravityScale` 4 reaches the GDD's 3.5 units at full hold (a tap is about 1.1).
 The platform steps up to the Grasshopper's room are about 3 units high, so they are built around this value: lowering it locks the player out.

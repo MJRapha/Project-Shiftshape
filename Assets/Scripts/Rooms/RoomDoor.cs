@@ -69,7 +69,13 @@ namespace Shiftshape
 
         void Update()
         {
-            if (Time.timeScale == 0f) return;   // map open
+            if (mode == Mode.Interact && playerInside != null)
+            {
+                var transition = RoomTransition.Instance;
+                if (transition == null || !transition.IsBusy) GameHUD.Prompt("Press F to enter");
+            }
+
+            if (Time.timeScale == 0f) return;   // map or pause menu open
             if (mode == Mode.Interact && playerInside != null && playerInside.ConsumeInteract()) TryGo();
         }
 
@@ -84,17 +90,6 @@ namespace Shiftshape
             if (transition.IsBusy || Time.time - transition.LastArrivalTime < ArrivalGrace) return;
 
             transition.GoThroughDoor(targetScene, targetDoorId);
-        }
-
-        // Throw-away prompt, replace with real UI later
-        void OnGUI()
-        {
-            if (mode != Mode.Interact || playerInside == null) return;
-            var transition = RoomTransition.Instance;
-            if (transition != null && transition.IsBusy) return;
-
-            float w = 220f;
-            GUI.Label(new Rect((Screen.width - w) / 2f, Screen.height - 60f, w, 24f), "Press F to enter");
         }
 
         void OnDrawGizmos()
