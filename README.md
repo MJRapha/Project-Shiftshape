@@ -93,6 +93,20 @@ Dying reloads the room of your last bench (its enemies reset). Spikes and pits s
 - To use your own art, fill the Sprite fields on `GameHUD` (heart, empty heart slot, orb, orb ring). Colors and sizes are there too.
 - Prompts ("Press F to rest") go through `GameHUD.Prompt(text)`, called every frame while it applies; short messages through `GameHUD.Instance.Message(text)`.
 
+### The boss: Dew Mantis
+
+From Room02, climb to the top platform and go through the dark doorway (there is a bench in Room02 to rest before the fight).
+In `Shiftshape-BossArena`, walking onto the open floor closes the gate behind you and the Mantis drops in.
+- Phase 1: **Leap Slam** (jumps to you, shockwaves run along the floor: jump them or use a ledge) and **Scythe Dash** (flashes red, then charges: jump over it).
+- Phase 2 (half health, after a roar): faster, the slam comes twice, the dash comes back, and the **Wall Dive** (clings to a wall, then dives at you).
+- After each attack it stops for a moment, dull green: hit it then. Hitting it gives Essence, so you can heal mid-fight.
+- Beaten: the gate opens and the **Heart of Dew** appears (+1 max heart). Both are saved; the boss does not come back.
+- Dying sends you to your last bench and the fight starts over.
+
+Tuning is on the `DewMantis` object: health on `AbsorbTarget` (48 = 24 hits), timings and speeds on `DewMantisBoss` (each pair is phase 1 / phase 2).
+The GDD gives zone bosses a Shift Form upgrade as their reward; the heart stands in until Shift Forms are decided.
+A room's `Room` component now has `Camera Size` (the arena uses 8 to show the whole fight).
+
 ### Scene setup notes
 
 - Layers: `Ground` for level geometry and breakable walls, `Enemy` for enemies. Set the Ground/Enemy masks on the player and enemy components.
@@ -108,9 +122,11 @@ Done (Vertical Slice, rooms): room-to-room transitions with fades, rooms that ca
 
 Done (Vertical Slice, map): world map asset + rebuild tool, map pieces per zone, map screen with visited rooms, benches, position and stolen abilities.
 
+Done (Vertical Slice, boss): the Dew Mantis with its own arena, two phases, gate, boss bar, heart reward, saved defeat.
+
 Done (Vertical Slice, UI): HUD with hearts, Essence orbs and stolen abilities, prompts and messages, new-ability banner, pause menu with the controls list.
 
-Not yet: Shift Forms (boosted forms), buying maps, bosses, combat uses of Flight and Dash, a hit flash on enemies,
+Not yet: Shift Forms (boosted forms), buying maps, more bosses, combat uses of Flight and Dash, a hit flash on enemies,
 fast travel between benches, a title screen (New Game / Continue), art and audio.
 
 Jump: `jumpVelocity` 17 with `gravityScale` 4 reaches the GDD's 3.5 units at full hold (a tap is about 1.1).

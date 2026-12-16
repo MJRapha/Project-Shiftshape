@@ -28,10 +28,39 @@ namespace Shiftshape
         Camera cam;
         Vector3 velocity;
         float lookAhead;
+        Vector3 smoothPos;      // where the camera is without shake
+        float defaultSize;      // orthographic size set in the scene
+        float targetSize;
+        float shakeAmount, shakeTime, shakeTimer;
+
+        static CameraFollow2D instance;
 
         void Awake()
         {
             cam = GetComponent<Camera>();
+            instance = this;
+            defaultSize = targetSize = cam.orthographicSize;
+        }
+
+        void OnDestroy()
+        {
+            if (instance == this) instance = null;
+        }
+
+        /// <summary>Shakes the camera (landings, big hits). Overlapping shakes keep the stronger one.</summary>
+        public static void Shake(float amount, float seconds)
+        {
+            if (instance == null || seconds <= 0f) return;
+            if (instance.shakeTimer > 0f && instance.shakeAmount * (instance.shakeTimer / instance.shakeTime) > amount) return;
+            instance.shakeAmount = amount;
+            instance.shakeTime = instance.shakeTimer = seconds;
+        }
+
+        /// <summary>Zoom for this room (orthographic size). 0 = the size set in the scene.</summary>
+        public void SetSize(float size, bool instant)
+        {
+            targetSize = size > 0f ? size : defaultSize;
+            if (instant) cam.orthographicSize = targetSize;
         }
 
         void Start()
@@ -44,6 +73,7 @@ namespace Shiftshape
 
             // Start exactly on the player, no swoop at the beginning
             if (target != null) transform.position = Clamp(Desired());
+            smoothPos = transform.position;
         }
 
         void LateUpdate()
@@ -54,8 +84,20 @@ namespace Shiftshape
             float facing = Mathf.Sign(target.localScale.x);
             lookAhead = Mathf.MoveTowards(lookAhead, facing * lookAheadDistance, lookAheadSpeed * Time.deltaTime);
 
+            if (!Mathf.Approximately(cam.orthographicSize, targetSize))
+                cam.orthographicSize = Mathf.MoveTowards(cam.orthographicSize, targetSize, 6f * Time.unscaledDeltaTime);
+
             Vector3 goal = Clamp(Desired());
-            transform.position = Vector3.SmoothDamp(transform.position, goal, ref velocity, smoothTime);
+            smoothPos = Vector3.SmoothDamp(smoothPos, goal, ref velocity, smoothTime);
+
+            Vector3 shake = Vector3.zero;
+            if (shakeTimer > 0f)
+            {
+                shakeTimer -= Time.unscaledDeltaTime;
+                float k = shakeAmount * Mathf.Max(0f, shakeTimer) / shakeTime;
+                shake = new Vector3(Random.Range(-k, k), Random.Range(-k, k), 0f);
+            }
+            transform.position = smoothPos + shake;
         }
 
         /// <summary>Called by RoomTransition when a room loads. Null = no limits.</summary>
@@ -67,7 +109,7 @@ namespace Shiftshape
             if (target == null) return;
             lookAhead = Mathf.Sign(target.localScale.x) * lookAheadDistance;
             velocity = Vector3.zero;
-            transform.position = Clamp(Desired());
+            transform.position = smoothPos = Clamp(Desired());
         }
 
         Vector3 Desired()

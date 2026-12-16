@@ -15,6 +15,9 @@ namespace Shiftshape
         [Tooltip("Box covering the whole room. The camera never shows outside it. Also the room's outline on the map.")]
         [SerializeField] Collider2D cameraBounds;
 
+        [Tooltip("Camera zoom in this room (orthographic size, e.g. 8 to see a whole boss arena). 0 = the normal zoom.")]
+        [SerializeField] float cameraSize;
+
         [Header("Map")]
         [Tooltip("Zone this room belongs to (e.g. dew_fields). Finding that zone's map reveals the room.")]
         [SerializeField] string zoneId = "dew_fields";
@@ -24,6 +27,7 @@ namespace Shiftshape
 
         public string Id => string.IsNullOrEmpty(roomId) ? gameObject.scene.name : roomId;
         public Collider2D CameraBounds => cameraBounds;
+        public float CameraSize => cameraSize;
         public string ZoneId => zoneId;
         public Vector2 MapOffset => mapOffset;
 

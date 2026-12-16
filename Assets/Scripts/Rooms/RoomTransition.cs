@@ -116,6 +116,7 @@ namespace Shiftshape
             if (cameraFollow != null)
             {
                 cameraFollow.SetBounds(room != null ? room.CameraBounds : null);
+                cameraFollow.SetSize(room != null ? room.CameraSize : 0f, instant: true);
                 cameraFollow.SnapToTarget();
             }
             if (health != null) health.SetHazardPoint(health.transform.position);   // spikes/pits send you back here

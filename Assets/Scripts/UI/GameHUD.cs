@@ -65,6 +65,10 @@ namespace Shiftshape
         Text messageText;
         CanvasGroup bannerGroup;
         Text bannerTitle, bannerBody;
+        RectTransform bossBar;
+        Image bossFill, bossTrail;
+        Text bossName;
+        CanvasGroup bossGroup;
 
         // ---- state
         int shownHealth = -1;
@@ -75,6 +79,10 @@ namespace Shiftshape
         string prompt;
         int promptFrame = -10;
         float messageUntil, bannerUntil, bannerDuration;
+        AbsorbTarget boss;
+        bool bossShown;
+        float bossTrailDelay;
+        int bossLastHealth;
 
         class HeartSlot
         {
@@ -134,6 +142,49 @@ namespace Shiftshape
             bannerUntil = Time.unscaledTime + bannerDuration;
         }
 
+        /// <summary>Shows a boss's name and health at the bottom of the screen until HideBossBar (or the boss is gone).</summary>
+        public void ShowBossBar(string name, AbsorbTarget target)
+        {
+            boss = target;
+            bossShown = target != null;
+            bossName.text = name;
+            bossLastHealth = target != null ? target.Health : 0;
+            float f = target != null && target.MaxHealth > 0 ? target.Health / (float)target.MaxHealth : 0f;
+            bossFill.fillAmount = bossTrail.fillAmount = f;
+            bossGroup.alpha = 0f;
+            bossBar.gameObject.SetActive(bossShown);
+        }
+
+        public void HideBossBar()
+        {
+            bossShown = false;
+            boss = null;
+            bossBar.gameObject.SetActive(false);
+        }
+
+        void UpdateBossBar(float dt)
+        {
+            if (!bossShown) return;
+            if (boss == null)   // boss object gone (room changed)
+            {
+                HideBossBar();
+                return;
+            }
+
+            bossGroup.alpha = Mathf.MoveTowards(bossGroup.alpha, 1f, dt * 2f);   // fades in with the intro
+            float f = boss.MaxHealth > 0 ? boss.Health / (float)boss.MaxHealth : 0f;
+            bossFill.fillAmount = f;
+
+            // The pale trail shows the damage just done, then catches up
+            if (boss.Health != bossLastHealth)
+            {
+                bossLastHealth = boss.Health;
+                bossTrailDelay = 0.45f;
+            }
+            if (bossTrailDelay > 0f) bossTrailDelay -= dt;
+            else bossTrail.fillAmount = Mathf.MoveTowards(bossTrail.fillAmount, f, dt * 0.8f);
+        }
+
         // ================================================================ building
 
         void Build()
@@ -190,6 +241,26 @@ namespace Shiftshape
             bannerBody = UIKit.AddText(banner, "Body", new Vector2(0.5f, 1f), new Vector2(0f, -90f), new Vector2(820f, 70f),
                                        "", 24, TextAnchor.UpperCenter, new Color(0.85f, 0.88f, 0.9f, 1f));
             banner.gameObject.SetActive(false);
+
+            // Boss bar (bottom centre)
+            bossBar = UIKit.Node(canvas.transform, "Boss Bar", new Vector2(0.5f, 0f), new Vector2(0f, 46f), new Vector2(1000f, 22f));
+            bossGroup = bossBar.gameObject.AddComponent<CanvasGroup>();
+            UIKit.AddImage(UIKit.Stretch(bossBar, "Back"), UIKit.Square, new Color(0f, 0f, 0f, 0.75f));
+            var trailRt = UIKit.Stretch(bossBar, "Trail");
+            trailRt.offsetMin = new Vector2(3f, 3f);
+            trailRt.offsetMax = new Vector2(-3f, -3f);
+            bossTrail = UIKit.AddImage(trailRt, UIKit.Square, new Color(1f, 0.95f, 0.8f, 0.85f));
+            bossTrail.type = Image.Type.Filled;
+            bossTrail.fillMethod = Image.FillMethod.Horizontal;
+            var bossFillRt = UIKit.Stretch(bossBar, "Fill");
+            bossFillRt.offsetMin = new Vector2(3f, 3f);
+            bossFillRt.offsetMax = new Vector2(-3f, -3f);
+            bossFill = UIKit.AddImage(bossFillRt, UIKit.Square, new Color(0.85f, 0.25f, 0.25f, 1f));
+            bossFill.type = Image.Type.Filled;
+            bossFill.fillMethod = Image.FillMethod.Horizontal;
+            bossName = UIKit.AddText(bossBar, "Name", new Vector2(0.5f, 1f), new Vector2(0f, 40f), new Vector2(1000f, 36f),
+                                     "", 28, TextAnchor.MiddleCenter, Color.white);
+            bossBar.gameObject.SetActive(false);
         }
 
         void BuildHearts(int max)
@@ -361,6 +432,7 @@ namespace Shiftshape
             UpdateOrbs(dt);
             UpdateAbsorbBar();
             UpdateTexts();
+            UpdateBossBar(dt);
         }
 
         void UpdateHearts(float dt)
