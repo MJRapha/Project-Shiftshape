@@ -16,7 +16,6 @@ namespace Shiftshape
         GameSession session;
         PlayerHealth player;
         PlayerInputReader input;
-        float messageTimer;
 
         void Reset()
         {
@@ -48,9 +47,9 @@ namespace Shiftshape
 
         void Update()
         {
-            if (messageTimer > 0f) messageTimer -= Time.deltaTime;
+            if (player != null) GameHUD.Prompt("Press F to rest");
 
-            if (Time.timeScale == 0f) return;   // map open
+            if (Time.timeScale == 0f) return;   // map or pause menu open
             if (player != null && input != null && input.ConsumeInteract()) Rest();
         }
 
@@ -63,17 +62,7 @@ namespace Shiftshape
             player.RestoreFull();
             if (session != null) session.SaveNow();
 
-            messageTimer = 1.5f;
-        }
-
-        // Throw-away prompt, replace with real UI later
-        void OnGUI()
-        {
-            float w = 220f;
-            var rect = new Rect((Screen.width - w) / 2f, Screen.height - 60f, w, 24f);
-
-            if (messageTimer > 0f) GUI.Label(rect, "Rested. Game saved.");
-            else if (player != null) GUI.Label(rect, "Press F to rest");
+            if (GameHUD.Instance != null) GameHUD.Instance.Message("Rested. Game saved.", 2f);
         }
 
         void OnDrawGizmosSelected()

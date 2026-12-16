@@ -5,7 +5,7 @@ namespace Shiftshape
     /// <summary>
     /// Shows "New ability: X" for a few seconds when the player steals an ability.
     /// Add to any GameObject in the scene. Fill Display Name and Description in each ability asset.
-    /// Throw-away IMGUI, replace with real UI later.
+    /// Uses the GameHUD banner; falls back to a plain box when there is no HUD.
     /// </summary>
     public class AbilityPopup : MonoBehaviour
     {
@@ -30,6 +30,13 @@ namespace Shiftshape
         void OnUnlocked(AbilityData data)
         {
             if (abilities.IsRestoring) return;   // loading a save is not a new discovery
+
+            string title = string.IsNullOrEmpty(data.displayName) ? data.name : data.displayName;
+            if (GameHUD.Instance != null)
+            {
+                GameHUD.Instance.Banner("New ability: " + title, data.description, duration);
+                return;
+            }
 
             current = data;
             timer = duration;

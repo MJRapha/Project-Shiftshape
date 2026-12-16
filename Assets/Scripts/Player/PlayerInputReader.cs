@@ -18,6 +18,14 @@ namespace Shiftshape
         public bool JumpHeld { get; private set; }
         public bool AbsorbHeld { get; private set; }
 
+        static int suppressThroughFrame = -1;
+
+        /// <summary>
+        /// Drop jump / attack / dash / interact presses for this frame and the next.
+        /// Menus call it when they close, so the key that closed them doesn't also act in the game.
+        /// </summary>
+        public static void SuppressPresses() => suppressThroughFrame = Time.frameCount + 1;
+
         bool jumpLatch;
         bool attackLatch;
         bool mapLatch;
@@ -85,6 +93,15 @@ namespace Shiftshape
             // Interact (rest at a bench): F / gamepad North
             if ((kb != null && kb.fKey.wasPressedThisFrame) || (pad != null && pad.buttonNorth.wasPressedThisFrame))
                 interactPressedTime = Time.time;
+
+            // While the map or the pause menu is open (and just after), presses belong to them, not to the game
+            if (MapScreen.IsOpen || PauseMenu.IsOpen || Time.frameCount <= suppressThroughFrame)
+            {
+                jumpLatch = false;
+                attackLatch = false;
+                dashPressedTime = -10f;
+                interactPressedTime = -10f;
+            }
         }
 
         public bool ConsumeDash()

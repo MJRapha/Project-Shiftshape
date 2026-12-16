@@ -27,6 +27,8 @@ namespace Shiftshape
         bool waitForRelease;
 
         public bool IsHealing { get; private set; }
+        /// <summary>Essence spent per heal (the HUD draws one orb per heal).</summary>
+        public int EssenceCost => essenceCost;
 
         /// <summary>0..1 progress of the current heal, for a UI ring.</summary>
         public event Action<float> ProgressChanged;
