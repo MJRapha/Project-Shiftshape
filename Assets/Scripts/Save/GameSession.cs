@@ -18,6 +18,7 @@ namespace Shiftshape
 
         [SerializeField] PlayerHealth player;
         [SerializeField] AbilityController abilities;
+        PlayerEssence essence;
 
         readonly HashSet<string> brokenIds = new HashSet<string>();
         readonly HashSet<string> visitedRooms = new HashSet<string>();
@@ -35,6 +36,7 @@ namespace Shiftshape
 
             if (player == null) player = FindFirstObjectByType<PlayerHealth>();
             if (abilities == null) abilities = FindFirstObjectByType<AbilityController>();
+            if (player != null) essence = player.GetComponent<PlayerEssence>();
 
             // Read the file early (Awake) so objects like BreakableWall can query it in their own Start
             if (SaveSystem.TryLoad(out loaded))
@@ -66,6 +68,7 @@ namespace Shiftshape
             {
                 abilities.RestoreFrom(loaded.abilityIds);
                 if (loaded.bonusHearts > 0) player.AddMaxHealth(loaded.bonusHearts);
+                if (loaded.bonusEssence > 0 && essence != null) essence.AddMax(loaded.bonusEssence);
 
                 if (loaded.hasSpawn)
                 {
@@ -123,7 +126,7 @@ namespace Shiftshape
         {
             if (player == null || abilities == null) return;
             SaveSystem.Save(abilities, player.SpawnPoint, player.SpawnScene, brokenIds, visitedRooms, mapZones,
-                            flags, player.BonusHearts);
+                            flags, player.BonusHearts, essence != null ? essence.BonusMax : 0);
         }
 
         [ContextMenu("Delete Save")]

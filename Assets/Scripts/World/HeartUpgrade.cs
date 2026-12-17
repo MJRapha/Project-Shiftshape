@@ -3,17 +3,23 @@ using UnityEngine;
 namespace Shiftshape
 {
     /// <summary>
-    /// Touch to gain an extra heart (max health +1, fully healed). Taken once per save.
+    /// Touch to take a permanent upgrade. Taken once per save.
+    /// - Heart: max health +1 (fully healed). The Dew Mantis reward for now; the GDD gives zone bosses
+    ///   a Shift Form upgrade instead, which can replace this once Shift Forms are in.
+    /// - Essence Vessel: holds 3 more Essence, one more heal orb.
     /// Setup: a small sprite with a Collider2D (Is Trigger) + this script, with a unique Item Id.
-    /// Used as the Dew Mantis reward for now. The GDD gives zone bosses a Shift Form upgrade instead,
-    /// which can replace this once Shift Forms are in.
     /// </summary>
     [RequireComponent(typeof(Collider2D))]
     public class HeartUpgrade : MonoBehaviour
     {
         [Tooltip("Unique per pickup. Saved once taken.")]
         [SerializeField] string itemId = "heart_dew_mantis";
+        public enum Kind { Heart, EssenceVessel }
+        [SerializeField] Kind kind = Kind.Heart;
+        [Tooltip("Heart: extra hearts.")]
         [SerializeField] int hearts = 1;
+        [Tooltip("Essence Vessel: extra Essence (3 = one heal orb).")]
+        [SerializeField] int essence = 3;
         [SerializeField] string title = "Heart of Dew";
         [SerializeField] string description = "Your health grows by one heart.";
 
@@ -64,12 +70,18 @@ namespace Shiftshape
             var health = other.GetComponentInParent<PlayerHealth>();
             if (taken || health == null) return;
 
-            health.AddMaxHealth(hearts);
+            if (kind == Kind.Heart) health.AddMaxHealth(hearts);
+            else
+            {
+                var pool = health.GetComponent<PlayerEssence>();
+                if (pool == null) return;
+                pool.AddMax(essence);
+            }
             var hud = GameHUD.Instance;
             if (hud != null) hud.Banner(title, description, 3.5f);
 
             var session = GameSession.Instance;
-            if (session != null) session.SetFlag(Flag);   // also saves the new max health
+            if (session != null) session.SetFlag(Flag);   // also saves the new max health / Essence
             Hide();
         }
     }

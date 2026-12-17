@@ -50,7 +50,7 @@ A donor you already stole from just dies normally.
 | `Abilities/` | `AbilityData` (ScriptableObject) + `PlayerAbility` (runtime logic) per ability, `AbilityController`, `AbilityDatabase` (id lookup for saves). Ability assets live in `Abilities Databases/` |
 | `Absorb/` | `AbsorbTarget` (on every enemy: health, knockback, and for donors stagger, Shift Window, reward) and `AbsorbInteractor` (on the player: hold to absorb) |
 | `Enemies/` | Patrol/chase enemy (for ordinary enemies), Grasshopper (leaps at walls, clings, zig-zags up shafts, kicks off at the player; hops between walls when idle), Charger (telegraph, charge, recover), Bat (figure-eight patrol, dive, retreat) |
-| `World/` | `Bench` (heal, respawn point, save), `BreakableWall` (Dash gate), `KillZone` (pits, spikes: back to where you entered the room) |
+| `World/` | `Bench` (heal, respawn point, save), `BreakableWall` (Dash gate), `KillZone` (pits, spikes, dew pools: back to where you entered the room), `ShortcutGate` (one-way shortcut, lever on one side), `HeartUpgrade` (Heart or Essence Vessel pickup) |
 | `Rooms/` | `RoomTransition` (fade, load a room, place the player, camera limits, visited rooms), `RoomDoor` (Touch or Interact), `Room` (room id + camera bounds), `PersistentObject` (keeps Player, camera, GameSession and UI alive across rooms) |
 | `Map/` | `WorldMap` (asset with every room's shape), `MapScreen` (the map: zones you have a map of, visited rooms brighter, benches, your position, stolen abilities), `MapPiece` (pickup that reveals a zone), `MapCapture` |
 | `Editor/` | `WorldMapBuilder` (menu **Shiftshape > Rebuild World Map**) |
@@ -107,6 +107,29 @@ Tuning is on the `DewMantis` object: health on `AbsorbTarget` (48 = 24 hits), ti
 The GDD gives zone bosses a Shift Form upgrade as their reward; the heart stands in until Shift Forms are decided.
 A room's `Room` component now has `Camera Size` (the arena uses 8 to show the whole fight).
 
+### Zone 1: Dew Fields
+
+Room02's left side now opens west into the rest of the zone (map coordinates in brackets are the Room's Map Offset):
+
+| Room (scene) | What's there |
+|---|---|
+| Dew Meadow (`Shiftshape-DewMeadow`, -102.5, -5.5) | Rolling floor with two **dew pools** (hazards: jump them), a hill, Dew Slugs and a Mist Bat. A mossy ledge high up under a log in the ceiling: the Canopy shortcut |
+| Mossy Well (`Shiftshape-MossyWell`, -122.5, -5.5) | **Bench** at the bottom. A smooth shaft that only **Wall Jump** can climb, up to the Canopy. Bottom left: a **cracked wall** |
+| Canopy Walk (`Shiftshape-CanopyWalk`, -102.5, 14.5) | Treetop branches over a drop (falling sends you back to the entrance). A high branch holds an **Essence Vessel**. At the far end, a **lever** opens the log over a hole: a shortcut down into the Meadow, next to Room02's bench |
+| Dew Hollow (`Shiftshape-DewHollow`, -142.5, -5.5) | Secret room behind the cracked wall: the **Hidden Heart** (+1 max heart) |
+
+Future locks (GDD: at least three per zone, seen before they can be reached):
+1. **Dash**: the cracked wall in the Mossy Well, hiding the Dew Hollow.
+2. **Flight**: the mossy ledge and the hole in the Meadow's ceiling (going up to the Canopy from below, once the shortcut is open).
+3. **Flight**: the Essence Vessel on the high branch in the Canopy.
+
+The Mossy Well itself needs Wall Jump, so the zone's own stolen ability opens the way up.
+
+New pieces:
+- `ShortcutGate` (World): a shortcut that opens from one side only. The lever (trigger + this script, press F) removes its Barrier for good (saved as `gate:<id>`). In the other room, a ShortcutGate with the same Gate Id and *Has Lever* off shows the same shortcut closed until the lever was pulled.
+- `HeartUpgrade` now has a **Kind**: *Heart* (+1 max heart) or *Essence Vessel* (+3 Essence capacity = one more heal orb). Both are saved.
+- Ordinary enemies: **Dew Slug** (`EnemyController`, patrols its platform, chases when close) and **Mist Bat** (`BatEnemyController` with no reward). Neither gives an ability.
+
 ### Scene setup notes
 
 - Layers: `Ground` for level geometry and breakable walls, `Enemy` for enemies. Set the Ground/Enemy masks on the player and enemy components.
@@ -123,6 +146,8 @@ Done (Vertical Slice, rooms): room-to-room transitions with fades, rooms that ca
 Done (Vertical Slice, map): world map asset + rebuild tool, map pieces per zone, map screen with visited rooms, benches, position and stolen abilities.
 
 Done (Vertical Slice, boss): the Dew Mantis with its own arena, two phases, gate, boss bar, heart reward, saved defeat.
+
+Done (Vertical Slice, zone): Dew Fields rooms (Meadow, Mossy Well, Canopy Walk, Dew Hollow), three future locks, a one-way shortcut, a second bench, the Hidden Heart and an Essence Vessel.
 
 Done (Vertical Slice, UI): HUD with hearts, Essence orbs and stolen abilities, prompts and messages, new-ability banner, pause menu with the controls list.
 
