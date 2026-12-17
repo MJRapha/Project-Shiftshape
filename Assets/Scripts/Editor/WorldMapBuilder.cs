@@ -29,7 +29,7 @@ namespace Shiftshape.EditorTools
                     "No World Map asset found. Create one with Assets > Create > Shiftshape > World Map.", "OK");
                 return;
             }
-            var map = AssetDatabase.LoadAssetAtPath<WorldMap>(AssetDatabase.GUIDToAssetPath(guids[0]));
+            string mapPath = AssetDatabase.GUIDToAssetPath(guids[0]);
 
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
 
@@ -57,6 +57,15 @@ namespace Shiftshape.EditorTools
             }
 
             if (setup.Length > 0) EditorSceneManager.RestoreSceneManagerSetup(setup);
+
+            // Load the asset only now: opening scenes in Single mode unloads unused assets,
+            // which would destroy a copy loaded before the loop.
+            var map = AssetDatabase.LoadAssetAtPath<WorldMap>(mapPath);
+            if (map == null)
+            {
+                Debug.LogError("World Map: could not load " + mapPath);
+                return;
+            }
 
             Undo.RecordObject(map, "Rebuild World Map");
             map.rooms = rooms;

@@ -19,6 +19,15 @@ namespace Shiftshape
         [SerializeField] PlayerHealth player;
         [SerializeField] AbilityController abilities;
 
+        [Header("New game")]
+        [Tooltip("Room a new game starts in, and the door (an Arrival door) the player appears at.")]
+        [SerializeField] string startScene = "Shiftshape-DewfallGlade";
+        [SerializeField] string startDoorId = "S";
+        [Tooltip("Testing: a new game stays in the scene you pressed Play in (e.g. the Level1 training area) " +
+                 "instead of going to the start room. Saved games always continue at their bench.")]
+        [SerializeField] bool startInTraining;
+        PlayerEssence essence;
+
         readonly HashSet<string> brokenIds = new HashSet<string>();
         readonly HashSet<string> visitedRooms = new HashSet<string>();
         readonly HashSet<string> mapZones = new HashSet<string>();
@@ -35,6 +44,7 @@ namespace Shiftshape
 
             if (player == null) player = FindFirstObjectByType<PlayerHealth>();
             if (abilities == null) abilities = FindFirstObjectByType<AbilityController>();
+            if (player != null) essence = player.GetComponent<PlayerEssence>();
 
             // Read the file early (Awake) so objects like BreakableWall can query it in their own Start
             if (SaveSystem.TryLoad(out loaded))
@@ -66,22 +76,42 @@ namespace Shiftshape
             {
                 abilities.RestoreFrom(loaded.abilityIds);
                 if (loaded.bonusHearts > 0) player.AddMaxHealth(loaded.bonusHearts);
+                if (loaded.bonusEssence > 0 && essence != null) essence.AddMax(loaded.bonusEssence);
+            }
 
-                if (loaded.hasSpawn)
-                {
-                    var pos = new Vector3(loaded.spawnX, loaded.spawnY, player.transform.position.z);
-                    string current = SceneManager.GetActiveScene().name;
-                    string scene = string.IsNullOrEmpty(loaded.spawnScene) ? current : loaded.spawnScene;
-                    player.SetSpawnPoint(pos, scene);
+            // Where to continue. A save whose spot is in the scene Play was pressed in (the Level1 training area,
+            // e.g. after taking its map piece) doesn't count: unless Start In Training is on, go to the start room.
+            string current = SceneManager.GetActiveScene().name;
+            string savedScene = loaded == null || !loaded.hasSpawn ? null
+                              : string.IsNullOrEmpty(loaded.spawnScene) ? current : loaded.spawnScene;
+            bool goToStart = !startInTraining && !string.IsNullOrEmpty(startScene) && current != startScene &&
+                             RoomTransition.Instance != null && (savedScene == null || savedScene == current);
 
-                    // Continue at the last bench, loading its room if it isn't this one
-                    if (scene != current && RoomTransition.Instance != null) RoomTransition.Instance.LoadAt(scene, pos);
-                    else player.RespawnAtSpawn();
-                }
+            if (goToStart)
+            {
+                StartCoroutine(GoToStart());
+            }
+            else if (savedScene != null)
+            {
+                var pos = new Vector3(loaded.spawnX, loaded.spawnY, player.transform.position.z);
+                player.SetSpawnPoint(pos, savedScene);
+
+                // Continue at the last bench, loading its room if it isn't this one
+                if (savedScene != current && RoomTransition.Instance != null) RoomTransition.Instance.LoadAt(savedScene, pos);
+                else player.RespawnAtSpawn();
             }
 
             // Subscribe AFTER restoring, so loading doesn't trigger a save
             abilities.Unlocked += _ => SaveNow();
+        }
+
+        System.Collections.IEnumerator GoToStart()
+        {
+            var transition = RoomTransition.Instance;
+            transition.StartAt(startScene, startDoorId);
+            while (transition != null && transition.IsBusy) yield return null;
+            // Dying before the first bench brings you back here, not to the scene Play was pressed in
+            if (player != null) player.SetSpawnPoint(player.transform.position, startScene);
         }
 
         public bool IsBroken(string id) => brokenIds.Contains(id);
@@ -123,7 +153,7 @@ namespace Shiftshape
         {
             if (player == null || abilities == null) return;
             SaveSystem.Save(abilities, player.SpawnPoint, player.SpawnScene, brokenIds, visitedRooms, mapZones,
-                            flags, player.BonusHearts);
+                            flags, player.BonusHearts, essence != null ? essence.BonusMax : 0);
         }
 
         [ContextMenu("Delete Save")]

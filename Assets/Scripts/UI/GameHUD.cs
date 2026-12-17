@@ -410,6 +410,10 @@ namespace Shiftshape
             // Essence is only spent on healing for now: once it goes down, the player knows how to heal.
             if (current < lastEssence) hasHealed = true;
             lastEssence = current;
+
+            // An Essence Vessel adds an orb
+            int count = Mathf.CeilToInt(max / (float)HealCost);
+            if (count != orbs.Count) BuildOrbs(count);
         }
 
         static void StartAnim(HeartSlot slot, bool breaking)
@@ -482,6 +486,8 @@ namespace Shiftshape
                 h.fill.rectTransform.localScale = Vector3.one;
             }
         }
+
+        int HealCost => heal != null ? heal.EssenceCost : 3;
 
         void UpdateOrbs(float dt)
         {
