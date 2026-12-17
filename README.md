@@ -120,15 +120,15 @@ The way through the zone, east to west (map coordinates in brackets are the Room
 | Room02 (`Shiftshape-Room02`, -54.5, -5.5) | **Bench**. Links the Glade (east) and the Meadow (west) |
 | Grasshopper Grove (`Shiftshape-GrasshopperGrove`, -128.5, -5.5) | The **Grasshopper**, hopping between two hanging walls (walk under them). Steal **Wall Jump** from it |
 | Dew Meadow (`Shiftshape-DewMeadow`, -102.5, -5.5) | Rolling floor with two **dew pools** (hazards: jump them), a hill, Dew Slugs and a Mist Bat. A mossy ledge high up under a log in the ceiling: the Canopy shortcut |
-| Mossy Well (`Shiftshape-MossyWell`, -148.5, -5.5) | **Bench** at the bottom. A smooth shaft that only **Wall Jump** can climb, up to the Canopy. Bottom left: a **cracked wall** |
-| Canopy Walk (`Shiftshape-CanopyWalk`, -102.5, 14.5) | Treetop branches over a drop (falling sends you back to the entrance). A high branch holds an **Essence Vessel**. At the far end, a **lever** opens the log over a hole: a shortcut down into the Meadow. Next to it, the **doorway to the Dew Mantis** |
-| Dew Mantis arena (`Shiftshape-BossArena`, -54, 9.5) | Entered on its left side from the Canopy; the gate closes behind you |
-| Dew Hollow (`Shiftshape-DewHollow`, -168.5, -5.5) | Secret room behind the cracked wall: the **Hidden Heart** (+1 max heart) |
+| Mossy Well (`Shiftshape-MossyWell`, -148.5, -5.5) | **Bench** at the bottom. A smooth shaft that only **Wall Jump** can climb, up to the Canopy. Bottom left: the way into the Dew Hollow |
+| Canopy Walk (`Shiftshape-CanopyWalk`, -128.5, 14.5) | Treetop branches over a drop (falling sends you back to the entrance). A high branch holds an **Essence Vessel**. At the far end, a **lever** opens the log over a hole: a shortcut down into the Meadow. Next to it, the **doorway to the Dew Mantis** |
+| Dew Mantis arena (`Shiftshape-BossArena`, -80, 14.5) | Entered on its left side from the Canopy; the gate closes behind you |
+| Dew Hollow (`Shiftshape-DewHollow`, -168.5, -5.5) | Side room: the **Hidden Heart** (+1 max heart). It gets a cracked wall (Dash lock) once the Bull's area, where Dash is stolen, is built |
 
 Future locks (GDD: at least three per zone, seen before they can be reached):
-1. **Dash**: the cracked wall in the Mossy Well, hiding the Dew Hollow.
-2. **Flight**: the mossy ledge and the hole in the Meadow's ceiling (going up to the Canopy from below, once the shortcut is open).
-3. **Flight**: the Essence Vessel on the high branch in the Canopy.
+1. **Flight**: the mossy ledge and the hole in the Meadow's ceiling (going up to the Canopy from below, once the shortcut is open).
+2. **Flight**: the Essence Vessel on the high branch in the Canopy.
+3. Planned: **Dash**, a cracked wall in front of the Dew Hollow, added with the Bull's area (no Dash in the Dew Fields yet).
 
 The Mossy Well itself needs Wall Jump, stolen next door in the Grasshopper Grove, so the zone's own ability opens the way up to the boss.
 

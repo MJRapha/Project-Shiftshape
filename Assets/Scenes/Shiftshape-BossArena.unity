@@ -1257,7 +1257,7 @@ MonoBehaviour:
   cameraBounds: {fileID: 2040205662}
   cameraSize: 8
   zoneId: dew_fields
-  mapOffset: {x: -54, y: 9.5}
+  mapOffset: {x: -80, y: 14.5}
 --- !u!1 &992160298
 GameObject:
   m_ObjectHideFlags: 0
