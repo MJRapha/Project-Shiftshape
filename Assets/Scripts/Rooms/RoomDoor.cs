@@ -13,7 +13,8 @@ namespace Shiftshape
     [RequireComponent(typeof(Collider2D))]
     public class RoomDoor : MonoBehaviour
     {
-        public enum Mode { Touch, Interact }
+        /// <summary>Arrival: only a place to arrive at (the start point, the training area's way in). It never leads anywhere.</summary>
+        public enum Mode { Touch, Interact, Arrival }
 
         [Tooltip("This door's id, unique within its scene.")]
         [SerializeField] string doorId = "A";

@@ -26,6 +26,12 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Shiftshape-DewHollow.unity
     guid: abdd55b971c64e01a0d4a68107cccbdb
+  - enabled: 1
+    path: Assets/Scenes/Shiftshape-DewfallGlade.unity
+    guid: f058156074a44cc790b4b741eeb6c794
+  - enabled: 1
+    path: Assets/Scenes/Shiftshape-GrasshopperGrove.unity
+    guid: 36b8508fddae4e01a6933c5c29d5f942
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
   m_UseUCBPForAssetBundles: 0

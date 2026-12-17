@@ -7753,7 +7753,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Shiftshape.Room
   roomId: 
   cameraBounds: {fileID: 469317697}
-  zoneId: dew_fields
+  zoneId: training
   mapOffset: {x: 0, y: 0}
 --- !u!1 &1824843257
 GameObject:
@@ -7906,8 +7906,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Shiftshape.RoomDoor
   doorId: A
-  targetScene: Shiftshape-Room02
-  targetDoorId: A
+  targetScene: Shiftshape-DewfallGlade
+  targetDoorId: T
   mode: 1
   spawnOffset: {x: 0, y: -0.4}
   arrivalVelocity: {x: 0, y: 0}

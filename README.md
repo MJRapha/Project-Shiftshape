@@ -10,6 +10,7 @@ The full design is in the [Game Design Document](docs/Project_Shiftshape_GDD.doc
 - Unity **6000.2.8f1** (Unity 6), 2D URP
 - Input System package (devices read directly in `PlayerInputReader`)
 - Open `Assets/Scenes/Shiftshape-Level1.unity` and press Play. Always start from this scene: it holds the Player, camera, GameSession and UI, which carry over into every other room
+- A new game (no save) then moves straight to the **Dewfall Glade**, the real start of the game. Level1 itself is the **training area** (all three donor enemies, for testing): tick **Start In Training** on the `GameSession` component to stay there. A saved game always continues at its last bench
 
 ## Controls
 
@@ -51,7 +52,7 @@ A donor you already stole from just dies normally.
 | `Absorb/` | `AbsorbTarget` (on every enemy: health, knockback, and for donors stagger, Shift Window, reward) and `AbsorbInteractor` (on the player: hold to absorb) |
 | `Enemies/` | Patrol/chase enemy (for ordinary enemies), Grasshopper (leaps at walls, clings, zig-zags up shafts, kicks off at the player; hops between walls when idle), Charger (telegraph, charge, recover), Bat (figure-eight patrol, dive, retreat) |
 | `World/` | `Bench` (heal, respawn point, save), `BreakableWall` (Dash gate), `KillZone` (pits, spikes, dew pools: back to where you entered the room), `ShortcutGate` (one-way shortcut, lever on one side), `HeartUpgrade` (Heart or Essence Vessel pickup) |
-| `Rooms/` | `RoomTransition` (fade, load a room, place the player, camera limits, visited rooms), `RoomDoor` (Touch or Interact), `Room` (room id + camera bounds), `PersistentObject` (keeps Player, camera, GameSession and UI alive across rooms) |
+| `Rooms/` | `RoomTransition` (fade, load a room, place the player, camera limits, visited rooms), `RoomDoor` (Touch, Interact, or Arrival: only a place to arrive at, like the start point), `Room` (room id + camera bounds), `PersistentObject` (keeps Player, camera, GameSession and UI alive across rooms) |
 | `Map/` | `WorldMap` (asset with every room's shape), `MapScreen` (the map: zones you have a map of, visited rooms brighter, benches, your position, stolen abilities), `MapPiece` (pickup that reveals a zone), `MapCapture` |
 | `Editor/` | `WorldMapBuilder` (menu **Shiftshape > Rebuild World Map**) |
 | `Save/` | `SaveSystem` (JSON in `Application.persistentDataPath`: abilities, last bench and its room, broken walls, visited rooms, found maps) and `GameSession` (load on start, continue in the bench's room, autosave on steal) |
@@ -74,12 +75,12 @@ Each room is its own scene (`Assets/Scenes/`). `Shiftshape-Room02` is a small ex
 2. Add an empty object named `Room` on the **Ignore Raycast** layer with a **BoxCollider2D** (Is Trigger) covering the whole room, and the `Room` script. Drag the collider into **Camera Bounds**.
 3. Add doors: an object with a **BoxCollider2D** (Is Trigger) and `RoomDoor`. Give each door an id (`A`, `B`...), the **Target Scene** name and the **Target Door Id** on the other side, and make that door point back. *Touch* = walk into it (room edges), *Interact* = press F (doorways). The orange gizmo shows where the player appears when arriving; for Touch doors keep it outside the trigger.
 4. Add the scene to **File > Build Profiles > Scene List**, otherwise it can't be loaded.
-5. On the `Room`, set its **Zone Id** (e.g. `dew_fields`) and a **Map Offset** that places it next to its neighbours on the map (each scene has its own coordinates; Room02 uses `-54.5, -5.5` to sit left of Level1).
+5. On the `Room`, set its **Zone Id** (e.g. `dew_fields`) and a **Map Offset** that places it next to its neighbours on the map (each scene has its own coordinates; Room02 uses `-54.5, -5.5`).
 6. Run **Shiftshape > Rebuild World Map**. Do this again whenever you change walls, add a room or change a Map Offset.
 
 ### The map
 
-The map is not revealed automatically (GDD): a zone shows on the map only after its **map piece** is found (`MapPiece`, the parchment-coloured square near the start of Level1).
+The map is not revealed automatically (GDD): a zone shows on the map only after its **map piece** is found (`MapPiece`, the parchment-coloured square on the low ledge in the Dewfall Glade; Level1 has one too). Level1 belongs to its own `training` zone, so it is not drawn on the Dew Fields map.
 Rooms you have been in are brighter than those you haven't. Broken cracked walls disappear from the map. The side panel shows your maps, stolen abilities and a legend; colors are on the `MapScreen` component. Zone names are set in the `World Map` asset (`Assets/Scripts/Map`).
 Buying maps from a seller is not in yet (the GDD has no currency so far).
 
@@ -95,7 +96,7 @@ Dying reloads the room of your last bench (its enemies reset). Spikes and pits s
 
 ### The boss: Dew Mantis
 
-From Room02, climb to the top platform and go through the dark doorway (there is a bench in Room02 to rest before the fight).
+At the far end of the Canopy Walk, go through the dark doorway (the bench at the bottom of the Mossy Well is the closest; once the Canopy lever is pulled, the shortcut makes the way back quicker).
 In `Shiftshape-BossArena`, walking onto the open floor closes the gate behind you and the Mantis drops in.
 - Phase 1: **Leap Slam** (jumps to you, shockwaves run along the floor: jump them or use a ledge) and **Scythe Dash** (flashes red, then charges: jump over it).
 - Phase 2 (half health, after a roar): faster, the slam comes twice, the dash comes back, and the **Wall Dive** (clings to a wall, then dives at you).
@@ -109,21 +110,27 @@ A room's `Room` component now has `Camera Size` (the arena uses 8 to show the wh
 
 ### Zone 1: Dew Fields
 
-Room02's left side now opens west into the rest of the zone (map coordinates in brackets are the Room's Map Offset):
+The way through the zone, east to west (map coordinates in brackets are the Room's Map Offset):
+
+**Dewfall Glade → Room02 → Dew Meadow → Grasshopper Grove → Mossy Well → Canopy Walk → Dew Mantis**
 
 | Room (scene) | What's there |
 |---|---|
+| Dewfall Glade (`Shiftshape-DewfallGlade`, -21, -5.5) | **Where a new game starts** (the `Start` Arrival door). A Dew Slug to learn the attack on, the **Dew Fields map** on a low ledge. Level1's door arrives here too (`Training Arrival`) |
+| Room02 (`Shiftshape-Room02`, -54.5, -5.5) | **Bench**. Links the Glade (east) and the Meadow (west) |
+| Grasshopper Grove (`Shiftshape-GrasshopperGrove`, -128.5, -5.5) | The **Grasshopper**, hopping between two hanging walls (walk under them). Steal **Wall Jump** from it |
 | Dew Meadow (`Shiftshape-DewMeadow`, -102.5, -5.5) | Rolling floor with two **dew pools** (hazards: jump them), a hill, Dew Slugs and a Mist Bat. A mossy ledge high up under a log in the ceiling: the Canopy shortcut |
-| Mossy Well (`Shiftshape-MossyWell`, -122.5, -5.5) | **Bench** at the bottom. A smooth shaft that only **Wall Jump** can climb, up to the Canopy. Bottom left: a **cracked wall** |
-| Canopy Walk (`Shiftshape-CanopyWalk`, -102.5, 14.5) | Treetop branches over a drop (falling sends you back to the entrance). A high branch holds an **Essence Vessel**. At the far end, a **lever** opens the log over a hole: a shortcut down into the Meadow, next to Room02's bench |
-| Dew Hollow (`Shiftshape-DewHollow`, -142.5, -5.5) | Secret room behind the cracked wall: the **Hidden Heart** (+1 max heart) |
+| Mossy Well (`Shiftshape-MossyWell`, -148.5, -5.5) | **Bench** at the bottom. A smooth shaft that only **Wall Jump** can climb, up to the Canopy. Bottom left: a **cracked wall** |
+| Canopy Walk (`Shiftshape-CanopyWalk`, -102.5, 14.5) | Treetop branches over a drop (falling sends you back to the entrance). A high branch holds an **Essence Vessel**. At the far end, a **lever** opens the log over a hole: a shortcut down into the Meadow. Next to it, the **doorway to the Dew Mantis** |
+| Dew Mantis arena (`Shiftshape-BossArena`, -54, 9.5) | Entered on its left side from the Canopy; the gate closes behind you |
+| Dew Hollow (`Shiftshape-DewHollow`, -168.5, -5.5) | Secret room behind the cracked wall: the **Hidden Heart** (+1 max heart) |
 
 Future locks (GDD: at least three per zone, seen before they can be reached):
 1. **Dash**: the cracked wall in the Mossy Well, hiding the Dew Hollow.
 2. **Flight**: the mossy ledge and the hole in the Meadow's ceiling (going up to the Canopy from below, once the shortcut is open).
 3. **Flight**: the Essence Vessel on the high branch in the Canopy.
 
-The Mossy Well itself needs Wall Jump, so the zone's own stolen ability opens the way up.
+The Mossy Well itself needs Wall Jump, stolen next door in the Grasshopper Grove, so the zone's own ability opens the way up to the boss.
 
 New pieces:
 - `ShortcutGate` (World): a shortcut that opens from one side only. The lever (trigger + this script, press F) removes its Barrier for good (saved as `gate:<id>`). In the other room, a ShortcutGate with the same Gate Id and *Has Lever* off shows the same shortcut closed until the lever was pulled.

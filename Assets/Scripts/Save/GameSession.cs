@@ -18,6 +18,14 @@ namespace Shiftshape
 
         [SerializeField] PlayerHealth player;
         [SerializeField] AbilityController abilities;
+
+        [Header("New game")]
+        [Tooltip("Room a new game starts in, and the door (an Arrival door) the player appears at.")]
+        [SerializeField] string startScene = "Shiftshape-DewfallGlade";
+        [SerializeField] string startDoorId = "S";
+        [Tooltip("Testing: a new game stays in the scene you pressed Play in (e.g. the Level1 training area) " +
+                 "instead of going to the start room. Saved games always continue at their bench.")]
+        [SerializeField] bool startInTraining;
         PlayerEssence essence;
 
         readonly HashSet<string> brokenIds = new HashSet<string>();
@@ -83,8 +91,22 @@ namespace Shiftshape
                 }
             }
 
+            bool newGame = loaded == null || !loaded.hasSpawn;
+            if (newGame && !startInTraining && !string.IsNullOrEmpty(startScene) &&
+                SceneManager.GetActiveScene().name != startScene && RoomTransition.Instance != null)
+                StartCoroutine(GoToStart());
+
             // Subscribe AFTER restoring, so loading doesn't trigger a save
             abilities.Unlocked += _ => SaveNow();
+        }
+
+        System.Collections.IEnumerator GoToStart()
+        {
+            var transition = RoomTransition.Instance;
+            transition.StartAt(startScene, startDoorId);
+            while (transition != null && transition.IsBusy) yield return null;
+            // Dying before the first bench brings you back here, not to the scene Play was pressed in
+            if (player != null) player.SetSpawnPoint(player.transform.position, startScene);
         }
 
         public bool IsBroken(string id) => brokenIds.Contains(id);

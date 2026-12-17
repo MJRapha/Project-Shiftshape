@@ -53,6 +53,14 @@ namespace Shiftshape
             if (!IsBusy) StartCoroutine(Run(scene, doorId, null));
         }
 
+        /// <summary>New game: cover the screen at once (the first scene is never seen) and go to the start room.</summary>
+        public void StartAt(string scene, string doorId)
+        {
+            if (IsBusy) return;
+            fade = 1f;
+            StartCoroutine(Run(scene, doorId, null));
+        }
+
         /// <summary>Load a room (or reload this one) and place the player at a position. Used for benches and death.</summary>
         public void LoadAt(string scene, Vector2 position)
         {
