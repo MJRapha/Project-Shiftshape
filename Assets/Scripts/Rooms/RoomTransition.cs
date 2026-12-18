@@ -61,6 +61,14 @@ namespace Shiftshape
             StartCoroutine(Run(scene, doorId, null));
         }
 
+        /// <summary>Like StartAt, but to a position (continuing at a bench, entering the training area).</summary>
+        public void StartAt(string scene, Vector2 position)
+        {
+            if (IsBusy) return;
+            fade = 1f;
+            StartCoroutine(Run(scene, null, position));
+        }
+
         /// <summary>Load a room (or reload this one) and place the player at a position. Used for benches and death.</summary>
         public void LoadAt(string scene, Vector2 position)
         {

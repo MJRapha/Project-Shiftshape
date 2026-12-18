@@ -162,7 +162,7 @@ namespace Shiftshape
 
         bool CanOpen()
         {
-            if (MapScreen.IsOpen) return false;
+            if (MapScreen.IsOpen || TitleScreen.IsOpen) return false;
             var transition = RoomTransition.Instance;
             if (transition != null && transition.IsBusy) return false;
             return Time.timeScale > 0f;   // 0 = a hit stop: open right after it
@@ -227,14 +227,7 @@ namespace Shiftshape
             }
         }
 
-        static void Quit()
-        {
-#if UNITY_EDITOR
-            UnityEditor.EditorApplication.isPlaying = false;
-#else
-            Application.Quit();
-#endif
-        }
+        static void Quit() => MenuInput.QuitGame();
 
         void RefreshSelection()
         {
