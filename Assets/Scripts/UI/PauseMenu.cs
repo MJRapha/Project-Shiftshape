@@ -5,10 +5,10 @@ using UnityEngine.UI;
 namespace Shiftshape
 {
     /// <summary>
-    /// Pause menu: Esc or P / gamepad Start. Resume, Controls (the key list), Quit Game.
+    /// Pause menu: Esc or P / gamepad Start. Resume, Controls (the key list), Main Menu (back to the title screen), Quit Game.
     /// Keyboard (W/S or arrows, Enter or Space), gamepad (stick or D-pad, A to choose, B to go back) and mouse all work.
     /// The game stops while it is open. Built from code; put it on the UI object that survives room loads (UIForNow).
-    /// Progress is saved at benches only, so Quit Game loses what happened since the last bench.
+    /// Progress is saved at benches only, so Main Menu and Quit Game lose what happened since the last bench.
     /// </summary>
     public class PauseMenu : MonoBehaviour
     {
@@ -16,8 +16,10 @@ namespace Shiftshape
 
         [SerializeField] Color selectedColor = Color.white;
         [SerializeField] Color itemColor = new Color(0.62f, 0.66f, 0.72f, 1f);
+        [Tooltip("Scene with the title screen (and the Player, camera and UI): Main Menu reloads it.")]
+        [SerializeField] string titleScene = "Shiftshape-Level1";
 
-        static readonly string[] Items = { "Resume", "Controls", "Quit Game" };
+        static readonly string[] Items = { "Resume", "Controls", "Main Menu", "Quit Game" };
 
         static readonly string[,] ControlsList =
         {
@@ -65,7 +67,7 @@ namespace Shiftshape
             UIKit.AddImage(UIKit.Stretch(canvas.transform, "Dim"), UIKit.Square, new Color(0.01f, 0.02f, 0.04f, 0.6f));
 
             // ---- main list
-            mainPanel = UIKit.Node(canvas.transform, "Main", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(900f, 460f));
+            mainPanel = UIKit.Node(canvas.transform, "Main", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(900f, 540f));
             Panel(mainPanel);
             UIKit.AddText(mainPanel, "Title", new Vector2(0.5f, 1f), Vector2.zero, new Vector2(900f, 90f),
                           "Paused", 64, TextAnchor.MiddleCenter, Color.white);
@@ -223,11 +225,21 @@ namespace Shiftshape
             {
                 case 0: Close(); break;
                 case 1: ShowControls(true); break;
-                case 2: Quit(); break;
+                case 2: ReturnToTitle(); break;
+                case 3: Quit(); break;
             }
         }
 
         static void Quit() => MenuInput.QuitGame();
+
+        /// <summary>Back to the title screen: drop the kept objects and reload the first scene fresh.</summary>
+        void ReturnToTitle()
+        {
+            Close();
+            Time.timeScale = 1f;
+            PersistentObject.DestroyAll();
+            UnityEngine.SceneManagement.SceneManager.LoadScene(titleScene);
+        }
 
         void RefreshSelection()
         {
