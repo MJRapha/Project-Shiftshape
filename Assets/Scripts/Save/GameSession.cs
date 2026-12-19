@@ -23,10 +23,16 @@ namespace Shiftshape
         [Tooltip("Room a new game starts in, and the door (an Arrival door) the player appears at.")]
         [SerializeField] string startScene = "Shiftshape-DewfallGlade";
         [SerializeField] string startDoorId = "S";
-        [Tooltip("Testing: a new game stays in the scene you pressed Play in (e.g. the Level1 training area) " +
-                 "instead of going to the start room. Saved games always continue at their bench.")]
-        [SerializeField] bool startInTraining;
         PlayerEssence essence;
+
+        /// <summary>How the title screen started this run.</summary>
+        public enum StartMode { Continue, NewGame, Training }
+
+        /// <summary>True in the training area (title screen > Training Area): nothing is saved.</summary>
+        public bool Training { get; private set; }
+        /// <summary>A save file was found (the title screen offers Continue).</summary>
+        public bool HasSave => loaded != null;
+        bool begun;
 
         readonly HashSet<string> brokenIds = new HashSet<string>();
         readonly HashSet<string> visitedRooms = new HashSet<string>();
@@ -72,6 +78,40 @@ namespace Shiftshape
                 return;
             }
 
+            // The title screen chooses how to start (Begin). Without one, continue straight away.
+            if (!TitleScreen.IsOpen) Begin(StartMode.Continue);
+        }
+
+        /// <summary>Starts the run: continue the save, start a new game, or enter the training area.</summary>
+        public void Begin(StartMode mode)
+        {
+            if (begun || player == null || abilities == null) return;
+            begun = true;
+            string current = SceneManager.GetActiveScene().name;
+            var transition = RoomTransition.Instance;
+
+            if (mode != StartMode.Continue)
+            {
+                // Start from nothing. New Game also erases the file; the training area just never writes it.
+                if (mode == StartMode.NewGame) SaveSystem.Delete();
+                loaded = null;
+                brokenIds.Clear();
+                visitedRooms.Clear();
+                mapZones.Clear();
+                flags.Clear();
+            }
+
+            if (mode == StartMode.Training)
+            {
+                Training = true;
+                // Reload this scene so walls, pickups and enemies come back as they were before any save
+                Vector2 here = player.transform.position;
+                player.SetSpawnPoint(here, current);
+                if (transition != null) transition.StartAt(current, here);
+                if (GameHUD.Instance != null) GameHUD.Instance.Message("Training Area: nothing is saved here", 3f);
+                return;
+            }
+
             if (loaded != null)
             {
                 abilities.RestoreFrom(loaded.abilityIds);
@@ -80,12 +120,11 @@ namespace Shiftshape
             }
 
             // Where to continue. A save whose spot is in the scene Play was pressed in (the Level1 training area,
-            // e.g. after taking its map piece) doesn't count: unless Start In Training is on, go to the start room.
-            string current = SceneManager.GetActiveScene().name;
+            // from before the title screen) doesn't count: go to the start room.
             string savedScene = loaded == null || !loaded.hasSpawn ? null
                               : string.IsNullOrEmpty(loaded.spawnScene) ? current : loaded.spawnScene;
-            bool goToStart = !startInTraining && !string.IsNullOrEmpty(startScene) && current != startScene &&
-                             RoomTransition.Instance != null && (savedScene == null || savedScene == current);
+            bool goToStart = !string.IsNullOrEmpty(startScene) && current != startScene &&
+                             transition != null && (savedScene == null || savedScene == current);
 
             if (goToStart)
             {
@@ -96,8 +135,8 @@ namespace Shiftshape
                 var pos = new Vector3(loaded.spawnX, loaded.spawnY, player.transform.position.z);
                 player.SetSpawnPoint(pos, savedScene);
 
-                // Continue at the last bench, loading its room if it isn't this one
-                if (savedScene != current && RoomTransition.Instance != null) RoomTransition.Instance.LoadAt(savedScene, pos);
+                // Continue at the last bench, loading its room
+                if (transition != null) transition.StartAt(savedScene, pos);
                 else player.RespawnAtSpawn();
             }
 
@@ -151,7 +190,7 @@ namespace Shiftshape
 
         public void SaveNow()
         {
-            if (player == null || abilities == null) return;
+            if (player == null || abilities == null || Training || !begun) return;
             SaveSystem.Save(abilities, player.SpawnPoint, player.SpawnScene, brokenIds, visitedRooms, mapZones,
                             flags, player.BonusHearts, essence != null ? essence.BonusMax : 0);
         }

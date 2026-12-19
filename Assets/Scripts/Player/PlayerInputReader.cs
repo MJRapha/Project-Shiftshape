@@ -94,8 +94,8 @@ namespace Shiftshape
             if ((kb != null && kb.fKey.wasPressedThisFrame) || (pad != null && pad.buttonNorth.wasPressedThisFrame))
                 interactPressedTime = Time.time;
 
-            // While the map or the pause menu is open (and just after), presses belong to them, not to the game
-            if (MapScreen.IsOpen || PauseMenu.IsOpen || Time.frameCount <= suppressThroughFrame)
+            // While the map, the pause menu or the title screen is open (and just after), presses belong to them, not to the game
+            if (MapScreen.IsOpen || PauseMenu.IsOpen || TitleScreen.IsOpen || Time.frameCount <= suppressThroughFrame)
             {
                 jumpLatch = false;
                 attackLatch = false;

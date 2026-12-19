@@ -3110,6 +3110,7 @@ GameObject:
   - component: {fileID: 1016295355}
   - component: {fileID: 1926878950}
   - component: {fileID: 1710601351}
+  - component: {fileID: 1389865072}
   m_Layer: 0
   m_Name: UIForNow
   m_TagString: Untagged
@@ -8094,6 +8095,21 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e0d5f5dcdbc244619c9ab94b81996621, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Shiftshape.PauseMenu
+--- !u!114 &1389865072
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 869885401}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4a04fade337641e5973be3bf12c6f04f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Shiftshape.TitleScreen
+  gameTitle: SHIFTSHAPE
+  kicker: PROJECT
+  tagline: Every power you have, you took from something else.
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

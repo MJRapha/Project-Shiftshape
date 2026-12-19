@@ -10,7 +10,7 @@ The full design is in the [Game Design Document](docs/Project_Shiftshape_GDD.doc
 - Unity **6000.2.8f1** (Unity 6), 2D URP
 - Input System package (devices read directly in `PlayerInputReader`)
 - Open `Assets/Scenes/Shiftshape-Level1.unity` and press Play. Always start from this scene: it holds the Player, camera, GameSession and UI, which carry over into every other room
-- A new game (no save) then moves straight to the **Dewfall Glade**, the real start of the game. Level1 itself is the **training area** (all three donor enemies, for testing): tick **Start In Training** on the `GameSession` component to stay there. A saved game always continues at its last bench
+- The **title screen** comes up first: **Continue** (only when there is a save: back to your last bench), **New Game** (starts in the **Dewfall Glade**, the real start of the game; asks before erasing an existing save), **Training Area** (Level1 itself: all three donor enemies, from scratch, and nothing is saved there) and **Quit**
 
 ## Controls
 
@@ -24,7 +24,7 @@ The full design is in the [Game Design Document](docs/Project_Shiftshape_GDD.doc
 | Dash (once stolen) | Left Shift / L | Right shoulder |
 | Rest at a bench / enter a doorway | F | North (Y) |
 | Map (pauses the game) | Tab | Select (View) |
-| Pause menu (Resume, Controls, Quit Game) | Esc or P | Start (Menu) |
+| Pause menu (Resume, Controls, Main Menu, Quit Game) | Esc or P | Start (Menu) |
 
 ## Core loop: stealing an ability
 
@@ -85,6 +85,13 @@ Rooms you have been in are brighter than those you haven't. Broken cracked walls
 Buying maps from a seller is not in yet (the GDD has no currency so far).
 
 Dying reloads the room of your last bench (its enemies reset). Spikes and pits send you back to where you entered the current room.
+
+### The title screen
+
+`TitleScreen` sits on `UIForNow` in Level1 next to `PauseMenu` and builds its own Canvas. The game is stopped while it is open, and `GameSession` waits for the choice (`GameSession.Begin`). Keyboard, gamepad and mouse all work (shared with the pause menu through `MenuInput`). The title text, tagline and colors are on the component.
+- **Training Area** reloads Level1 from scratch and turns saving off for the whole run (`GameSession.Training`), so testing never touches your real save. Level1's door still leads into the Dewfall Glade.
+- Without a `TitleScreen` in the scene, the game continues the save straight away.
+- **Main Menu** in the pause menu goes back here: it removes the kept objects (`PersistentObject.DestroyAll`) and reloads Level1 fresh. Like Quit Game, it loses what happened since the last bench.
 
 ### The HUD
 
@@ -156,10 +163,10 @@ Done (Vertical Slice, boss): the Dew Mantis with its own arena, two phases, gate
 
 Done (Vertical Slice, zone): Dew Fields rooms (Meadow, Mossy Well, Canopy Walk, Dew Hollow), three future locks, a one-way shortcut, a second bench, the Hidden Heart and an Essence Vessel.
 
-Done (Vertical Slice, UI): HUD with hearts, Essence orbs and stolen abilities, prompts and messages, new-ability banner, pause menu with the controls list.
+Done (Vertical Slice, UI): HUD with hearts, Essence orbs and stolen abilities, prompts and messages, new-ability banner, pause menu with the controls list, title screen (Continue / New Game / Training Area / Quit).
 
 Not yet: Shift Forms (boosted forms), buying maps, more bosses, combat uses of Flight and Dash, a hit flash on enemies,
-fast travel between benches, a title screen (New Game / Continue), art and audio.
+fast travel between benches, art and audio.
 
 Jump: `jumpVelocity` 17 with `gravityScale` 4 reaches the GDD's 3.5 units at full hold (a tap is about 1.1).
 The platform steps up to the Grasshopper's room are about 3 units high, so they are built around this value: lowering it locks the player out.

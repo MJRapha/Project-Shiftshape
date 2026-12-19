@@ -36,6 +36,23 @@ namespace Shiftshape
             DontDestroyOnLoad(gameObject);
         }
 
+        /// <summary>
+        /// Removes every kept object (Player, camera, GameSession, UI), e.g. before reloading the first scene to show
+        /// the title screen again. The reloaded scene then brings fresh copies.
+        /// </summary>
+        public static void DestroyAll()
+        {
+            var all = new List<PersistentObject>(alive.Values);
+            alive.Clear();   // right away: the reloaded scene's copies must not see these as alive
+            foreach (var p in all)
+            {
+                if (p == null) continue;
+                p.resolvedKey = null;
+                p.gameObject.SetActive(false);
+                Destroy(p.gameObject);
+            }
+        }
+
         void OnDestroy()
         {
             if (resolvedKey != null && alive.TryGetValue(resolvedKey, out var current) && current == this)
