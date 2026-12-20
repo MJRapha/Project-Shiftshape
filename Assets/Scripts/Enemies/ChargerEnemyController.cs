@@ -6,6 +6,7 @@ namespace Shiftshape
     /// Ground enemy that teaches the Dash (donor of Dash): it patrols, and when the player is in front of it
     /// it freezes and flashes (telegraph), then charges in a straight line, then is briefly exposed (recover).
     /// While staggered by the Shift Window it freezes completely and is harmless.
+    /// Hit from behind, it turns to face the attacker (and charges if the player is in range).
     /// Same setup as EnemyController: layer Enemy, Rigidbody2D Dynamic, BoxCollider2D, AbsorbTarget (Reward = Dash).
     /// </summary>
     [RequireComponent(typeof(Rigidbody2D), typeof(Collider2D), typeof(AbsorbTarget))]
@@ -66,6 +67,22 @@ namespace Shiftshape
         {
             var p = FindFirstObjectByType<PlayerHealth>();
             if (p != null) player = p.transform;
+            target.Hit += OnHit;
+        }
+
+        void OnDestroy()
+        {
+            if (target != null) target.Hit -= OnHit;
+        }
+
+        /// <summary>Attacked: turn toward the player. While patrolling it then sees them and winds up a charge;
+        /// while recovering it stays open (the punish window) but faces them for its next charge.</summary>
+        void OnHit(int damage)
+        {
+            if (player == null || target.CanBeAbsorbed) return;
+            if (state != State.Patrol && state != State.Recover) return;   // mid wind-up or charge: keep going
+            float dx = player.position.x - transform.position.x;
+            if (Mathf.Abs(dx) > 0.05f) Face(dx > 0f ? 1 : -1);
         }
 
         void FixedUpdate()
