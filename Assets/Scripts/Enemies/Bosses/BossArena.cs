@@ -15,7 +15,7 @@ namespace Shiftshape
     {
         [Tooltip("Saved when the boss is beaten. Don't change it after release.")]
         [SerializeField] string bossId = "dew_mantis";
-        [SerializeField] DewMantisBoss boss;
+        [SerializeField] BossBase boss;
         [SerializeField] string bossName = "Dew Mantis";
         [SerializeField] string bossTitle = "Warden of the Dew Fields";
 
