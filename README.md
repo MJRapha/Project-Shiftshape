@@ -81,6 +81,7 @@ Each room is its own scene (`Assets/Scenes/`). `Shiftshape-Room02` is a small ex
 ### The map
 
 The map is not revealed automatically (GDD): a zone shows on the map only after its **map piece** is found (`MapPiece`, the parchment-coloured square on the low ledge in the Dewfall Glade; Level1 has one too). Level1 belongs to its own `training` zone, so it is not drawn on the Dew Fields map.
+The map opens on **the zone you are in** (if you have its map); rooms of the other zones you have maps of show faded around it. **Q / gamepad Y** switches to the **whole map** (with each zone's name) and back. **Zoom**: mouse wheel, `+` / `-`, gamepad LB / RB. **Move** the map: WASD / arrows, left stick / d-pad, or drag with the mouse. **C / right stick click** centres it on you. How far you can zoom, the zoom step and the move speed are on `MapScreen`.
 Rooms you have been in are brighter than those you haven't. Broken cracked walls disappear from the map. The side panel shows your maps, stolen abilities and a legend; colors are on the `MapScreen` component. Zone names are set in the `World Map` asset (`Assets/Scripts/Map`).
 Buying maps from a seller is not in yet (the GDD has no currency so far).
 
@@ -142,7 +143,7 @@ The Mossy Well itself needs Wall Jump, stolen next door in the Grasshopper Grove
 New pieces:
 - `ShortcutGate` (World): a shortcut that opens from one side only. The lever (trigger + this script, press F) removes its Barrier for good (saved as `gate:<id>`). In the other room, a ShortcutGate with the same Gate Id and *Has Lever* off shows the same shortcut closed until the lever was pulled.
 - `HeartUpgrade` now has a **Kind**: *Heart* (+1 max heart) or *Essence Vessel* (+3 Essence capacity = one more heal orb). Both are saved.
-- Ordinary enemies: **Dew Slug** (`EnemyController`, patrols its platform, chases when close) and **Mist Bat** (`BatEnemyController` with no reward). Neither gives an ability.
+- Ordinary enemies: **Dew Slug** (`EnemyController`, patrols its platform, chases when close) and **Mist Bat** (`BatEnemyController` with no reward). Neither gives an ability. A bat whose loop is blocked by a platform turns around, and if it is stuck both ways it starts its loop again from where it is.
 
 ### Zone 3 (start): Porcelain Quarry, the Bull's area
 

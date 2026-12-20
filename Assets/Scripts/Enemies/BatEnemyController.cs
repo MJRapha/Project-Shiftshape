@@ -8,6 +8,8 @@ namespace Shiftshape
     ///  - Chase: dives at the player when he gets close (and the bat can see him).
     ///  - Retreat: after hitting the player it backs off for a moment, so it isn't unfair.
     ///  - Staggered: when the Shift Window opens it stops flapping and drops, so the player can reach and absorb it.
+    ///  - If a platform blocks its patrol (or its way back after a chase), it turns around, and if that is blocked too
+    ///    it starts its pattern again from where it is, so it never stays pressed against a platform.
     /// Set up like the ground enemy (layer Enemy, AbsorbTarget with Reward = Flight), but use THIS
     /// script instead of EnemyController. Its Rigidbody2D gravity is controlled by the script.
     /// </summary>
@@ -48,6 +50,10 @@ namespace Shiftshape
 
         Vector2 home;
         float patrolTime;
+        float patrolDirection = 1f;
+        Vector2 lastPosition;
+        float blockedTime;
+        int turnsWhileBlocked;
         float retreatTimer;
         State state = State.Patrol;
 
@@ -114,8 +120,8 @@ namespace Shiftshape
             switch (state)
             {
                 case State.Patrol: DoPatrol(); break;
-                case State.Chase: DoChase(); break;
-                case State.Retreat: DoRetreat(); break;
+                case State.Chase: DoChase(); lastPatrolSpeed = 0f; break;
+                case State.Retreat: DoRetreat(); lastPatrolSpeed = 0f; break;
             }
 
             FaceVelocity();
@@ -125,17 +131,56 @@ namespace Shiftshape
 
         void DoPatrol()
         {
-            patrolTime += Time.fixedDeltaTime;
+            CheckBlocked();
+            patrolTime += Time.fixedDeltaTime * patrolDirection;
 
             // Lissajous / figure-eight around home: x at frequency f, y at 2f
-            Vector2 pattern = home + new Vector2(
-                Mathf.Sin(patrolTime * patrolFrequency) * patrolRadius.x,
-                Mathf.Sin(patrolTime * patrolFrequency * 2f) * patrolRadius.y);
+            Vector2 pattern = home + PatternOffset(patrolTime);
 
             // Follow the pattern; if far from it (after a chase) this flies back at a capped speed
             Vector2 toPattern = pattern - body.position;
-            SetVelocity(Vector2.ClampMagnitude(toPattern / Time.fixedDeltaTime, patrolMaxSpeed));
+            Vector2 v = Vector2.ClampMagnitude(toPattern / Time.fixedDeltaTime, patrolMaxSpeed);
+            SetVelocity(v);
+            lastPatrolSpeed = v.magnitude;
         }
+
+        /// <summary>
+        /// Moved much less than it asked to last step: something solid is in the way. Turn around along the
+        /// pattern; if it is still stuck after that, take the current spot as the pattern's new home.
+        /// </summary>
+        void CheckBlocked()
+        {
+            float wanted = lastPatrolSpeed * Time.fixedDeltaTime;
+            float moved = Vector2.Distance(body.position, lastPosition);
+            lastPosition = body.position;
+            if (wanted < 0.02f || moved > wanted * 0.35f)
+            {
+                blockedTime = 0f;
+                if (moved > 0.5f * wanted) turnsWhileBlocked = 0;
+                return;
+            }
+
+            blockedTime += Time.fixedDeltaTime;
+            if (blockedTime < 0.25f) return;
+            blockedTime = 0f;
+
+            if (turnsWhileBlocked == 0)
+            {
+                patrolDirection = -patrolDirection;
+                turnsWhileBlocked = 1;
+            }
+            else
+            {
+                home = body.position - PatternOffset(patrolTime);
+                turnsWhileBlocked = 0;
+            }
+        }
+
+        float lastPatrolSpeed;
+
+        Vector2 PatternOffset(float t) => new Vector2(
+            Mathf.Sin(t * patrolFrequency) * patrolRadius.x,
+            Mathf.Sin(t * patrolFrequency * 2f) * patrolRadius.y);
 
         void DoChase()
         {

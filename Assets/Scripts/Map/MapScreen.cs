@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 namespace Shiftshape
@@ -10,6 +11,9 @@ namespace Shiftshape
     /// Then all its rooms show, brighter where you have been, with benches, cracked walls and your position.
     /// A side panel lists your maps, your stolen abilities (with the ability's icon if it has one) and a legend.
     /// Built from code in the same style as the HUD (which hides while the map is open).
+    /// It opens on the zone you are in (if you have its map). Q / gamepad Y switches to the whole map and back.
+    /// Zoom: mouse wheel, + / -, gamepad LB / RB. Move: WASD / arrows, left stick / d-pad, or drag with the mouse.
+    /// C / gamepad right stick click centres on you.
     /// Put it on a UI object that survives room loads (UIForNow), with the World Map asset assigned.
     /// </summary>
     public class MapScreen : MonoBehaviour
@@ -25,6 +29,15 @@ namespace Shiftshape
         [SerializeField] Color solidUnvisited = new Color(0.42f, 0.44f, 0.48f, 1f);
         [SerializeField] Color benchColor = new Color(1f, 0.82f, 0.30f, 1f);
         [SerializeField] Color playerColor = new Color(1f, 0.30f, 0.30f, 1f);
+        [Tooltip("How much rooms of other zones fade into the background in the zone view (0 = hidden, 1 = normal).")]
+        [SerializeField, Range(0f, 1f)] float otherZoneStrength = 0.35f;
+
+        [Header("Zoom and move")]
+        [SerializeField] float maxZoom = 6f;
+        [Tooltip("Each zoom step multiplies or divides the zoom by this.")]
+        [SerializeField] float zoomStep = 1.35f;
+        [Tooltip("Pixels per second when moving the map with keys or stick.")]
+        [SerializeField] float panSpeed = 900f;
 
         public static bool IsOpen { get; private set; }
 
@@ -38,6 +51,7 @@ namespace Shiftshape
         static readonly Color Accent = new Color(0.45f, 0.95f, 0.85f, 1f);
         static readonly Color Muted = new Color(0.62f, 0.66f, 0.72f, 1f);
         static readonly Color PanelColor = new Color(1f, 1f, 1f, 0.04f);
+        static readonly Color Background = new Color(0.02f, 0.03f, 0.05f, 1f);
 
         // Layout, in pixels at 1920x1080
         static readonly Vector2 FrameSize = new Vector2(1340f, 860f);
@@ -63,10 +77,18 @@ namespace Shiftshape
         RectTransform playerDot;
         Image playerRing;
 
+        enum View { Zone, World }
+        View view;
+        string zoneHere;            // the zone of the room you are in, if you have its map
+        float zoom = 1f;
+        Vector2 focus;              // the map point at the centre of the frame
+        Vector2 drawnFocus;         // the focus the rooms were last drawn around (moving only shifts them)
+
         // map space -> mapArea pixels
-        Rect all;
+        Rect all;                   // every room you have a map of
+        Rect fit;                   // what zoom 1 shows: the zone, or everything
         float scale;
-        Vector2 origin;
+        static Vector2 AreaSize => FrameSize - new Vector2(2f * FramePadding, 2f * FramePadding);
 
         void Awake()
         {
@@ -94,7 +116,11 @@ namespace Shiftshape
                 else TryOpen();
             }
 
-            if (IsOpen) UpdatePlayerDot();
+            if (IsOpen)
+            {
+                HandleControls();
+                UpdatePlayerDot();
+            }
         }
 
         void TryOpen()
@@ -142,7 +168,7 @@ namespace Shiftshape
         void Build()
         {
             canvas = UIKit.CreateCanvas(transform, "Map Canvas", 50);
-            UIKit.AddImage(UIKit.Stretch(canvas.transform, "Background"), UIKit.Square, new Color(0.02f, 0.03f, 0.05f, 1f));
+            UIKit.AddImage(UIKit.Stretch(canvas.transform, "Background"), UIKit.Square, Background);
 
             var topLeft = new Vector2(0f, 1f);
             UIKit.AddText(canvas.transform, "Label", topLeft, new Vector2(60f, -34f), new Vector2(600f, 30f),
@@ -156,6 +182,7 @@ namespace Shiftshape
             mapArea = UIKit.Stretch(frame, "Area");
             mapArea.offsetMin = new Vector2(FramePadding, FramePadding);
             mapArea.offsetMax = new Vector2(-FramePadding, -FramePadding);
+            mapArea.gameObject.AddComponent<RectMask2D>();   // zoomed in, rooms outside the frame are cut off
 
             emptyText = UIKit.AddText(UIKit.Stretch(frame, "Empty"), "You don't have a map of this place yet.\nMaps are found in the world.",
                                       32, TextAnchor.MiddleCenter, Muted);
@@ -164,13 +191,55 @@ namespace Shiftshape
 
             sidePanel = UIKit.Node(canvas.transform, "Side Panel", new Vector2(1f, 1f), new Vector2(-60f, -140f), new Vector2(420f, FrameSize.y));
 
-            UIKit.AddText(canvas.transform, "Close Hint", new Vector2(0f, 0f), new Vector2(60f, 30f), new Vector2(600f, 34f),
-                          "Tab / Select: close", 22, TextAnchor.MiddleLeft, new Color(1f, 1f, 1f, 0.55f));
+            UIKit.AddText(canvas.transform, "Controls Hint", new Vector2(0f, 0f), new Vector2(60f, 30f), new Vector2(1800f, 34f),
+                          "Tab / Select: close      Q / Y: whole map      Scroll, + / -, LB / RB: zoom      " +
+                          "WASD / stick / drag: move      C / R3: find me",
+                          22, TextAnchor.MiddleLeft, new Color(1f, 1f, 1f, 0.55f));
         }
 
         // ================================================================ filling (each time the map opens)
 
         void Fill()
+        {
+            var session = GameSession.Instance;
+            string zone = currentRoom != null ? currentRoom.ZoneId : null;
+            zoneHere = !string.IsNullOrEmpty(zone) && session != null && session.HasMap(zone) &&
+                       shown.Exists(r => r.zoneId == zone) ? zone : null;
+
+            if (shown.Count > 0)
+            {
+                all = shown[0].bounds;
+                foreach (var r in shown) all = Union(all, r.bounds);
+                all = Grow(all, 2f);
+            }
+
+            // Opens on the zone you are in; without its map, on everything you have
+            SetView(zoneHere != null ? View.Zone : View.World);
+            FillSidePanel(session);
+        }
+
+        void SetView(View v)
+        {
+            view = v;
+            zoom = 1f;
+            fit = all;
+            if (view == View.Zone && zoneHere != null)
+            {
+                bool first = true;
+                foreach (var r in shown)
+                {
+                    if (r.zoneId != zoneHere) continue;
+                    fit = first ? r.bounds : Union(fit, r.bounds);
+                    first = false;
+                }
+                fit = Grow(fit, 2f);
+            }
+            focus = fit.center;
+            Redraw();
+        }
+
+        /// <summary>Draws every room again at the current zoom, around the current focus.</summary>
+        void Redraw()
         {
             if (content != null) Destroy(content.gameObject);
             content = UIKit.Stretch(mapArea, "Rooms");
@@ -178,41 +247,130 @@ namespace Shiftshape
             var session = GameSession.Instance;
             bool any = shown.Count > 0;
             emptyText.gameObject.SetActive(!any);
-
-            string zone = currentRoom != null ? currentRoom.ZoneId : null;
-            titleText.text = !string.IsNullOrEmpty(zone) && MapData.Asset != null && session != null && session.HasMap(zone)
-                ? MapData.Asset.ZoneName(zone)
-                : "";
+            titleText.text = view == View.Zone && zoneHere != null && MapData.Asset != null ? MapData.Asset.ZoneName(zoneHere)
+                           : any ? "Whole map" : "";
 
             playerDot = null;
             bool here = false;
             if (any)
             {
-                FitRooms();
-                foreach (var r in shown) DrawRoom(r, session != null && session.HasVisited(r.id), session);
+                scale = Mathf.Min(AreaSize.x / fit.width, AreaSize.y / fit.height) * zoom;
+                ClampFocus();
+                drawnFocus = focus;
+
+                foreach (var r in shown)
+                {
+                    bool faded = view == View.Zone && r.zoneId != zoneHere;
+                    DrawRoom(r, session != null && session.HasVisited(r.id), session, faded ? otherZoneStrength : 1f);
+                }
+                if (view == View.World) DrawZoneNames();
 
                 here = player != null && currentRoom != null && shown.Exists(r => r.id == currentRoom.Id);
                 if (here) BuildPlayerDot();
             }
             whereText.gameObject.SetActive(any && !here);
-
-            FillSidePanel(session);
-        }
-
-        void FitRooms()
-        {
-            all = shown[0].bounds;
-            foreach (var r in shown) all = Union(all, r.bounds);
-            all = new Rect(all.x - 2f, all.y - 2f, all.width + 4f, all.height + 4f);
-
-            // The frame has a fixed size, so the area does too (no need to wait for the layout)
-            Vector2 size = FrameSize - new Vector2(2f * FramePadding, 2f * FramePadding);
-            scale = Mathf.Min(size.x / all.width, size.y / all.height);
-            origin = new Vector2((size.x - all.width * scale) / 2f, (size.y - all.height * scale) / 2f);
         }
 
         /// <summary>Map space (y up) to pixels from the area's bottom-left corner (also y up).</summary>
-        Vector2 ToArea(Vector2 p) => origin + (p - all.min) * scale;
+        Vector2 ToArea(Vector2 p) => AreaSize / 2f + (p - drawnFocus) * scale;
+
+        // ================================================================ zoom and move
+
+        void HandleControls()
+        {
+            if (shown.Count == 0) return;
+            var kb = Keyboard.current;
+            var pad = Gamepad.current;
+            var mouse = Mouse.current;
+
+            // Whole map <-> this zone
+            if ((kb != null && kb.qKey.wasPressedThisFrame) || (pad != null && pad.buttonNorth.wasPressedThisFrame))
+            {
+                if (zoneHere != null) SetView(view == View.Zone ? View.World : View.Zone);   // without this zone's map it is always the whole map
+                return;
+            }
+
+            // Zoom
+            int steps = 0;
+            if (kb != null)
+            {
+                if (kb.equalsKey.wasPressedThisFrame || kb.numpadPlusKey.wasPressedThisFrame) steps++;
+                if (kb.minusKey.wasPressedThisFrame || kb.numpadMinusKey.wasPressedThisFrame) steps--;
+            }
+            if (pad != null)
+            {
+                if (pad.rightShoulder.wasPressedThisFrame) steps++;
+                if (pad.leftShoulder.wasPressedThisFrame) steps--;
+            }
+            if (mouse != null)
+            {
+                float wheel = mouse.scroll.ReadValue().y;
+                if (wheel > 0.01f) steps++;
+                else if (wheel < -0.01f) steps--;
+            }
+            if (steps != 0)
+            {
+                float z = Mathf.Clamp(zoom * Mathf.Pow(zoomStep, steps), 1f, maxZoom);
+                if (Mathf.Abs(z - zoom) > 0.001f)
+                {
+                    zoom = z;
+                    Redraw();
+                }
+            }
+
+            // Find me
+            if ((kb != null && kb.cKey.wasPressedThisFrame) || (pad != null && pad.rightStickButton.wasPressedThisFrame))
+            {
+                if (player != null && currentRoom != null && shown.Exists(r => r.id == currentRoom.Id))
+                {
+                    focus = (Vector2)player.transform.position + currentRoom.MapOffset;
+                    Redraw();
+                }
+                return;
+            }
+
+            // Move: keys / stick in pixels per second, mouse drag follows the pointer
+            Vector2 dir = Vector2.zero;
+            if (kb != null)
+            {
+                if (kb.aKey.isPressed || kb.leftArrowKey.isPressed) dir.x -= 1f;
+                if (kb.dKey.isPressed || kb.rightArrowKey.isPressed) dir.x += 1f;
+                if (kb.sKey.isPressed || kb.downArrowKey.isPressed) dir.y -= 1f;
+                if (kb.wKey.isPressed || kb.upArrowKey.isPressed) dir.y += 1f;
+            }
+            if (pad != null)
+            {
+                Vector2 stick = pad.leftStick.ReadValue();
+                if (stick.magnitude > 0.2f) dir += stick;
+                dir += pad.dpad.ReadValue();
+            }
+            Vector2 pixels = Vector2.ClampMagnitude(dir, 1f) * panSpeed * Time.unscaledDeltaTime;
+            if (mouse != null && mouse.leftButton.isPressed)
+                pixels -= mouse.delta.ReadValue() / CanvasScale();   // drag: the map moves with the pointer
+            if (pixels.sqrMagnitude > 0f) Pan(pixels);
+        }
+
+        void Pan(Vector2 pixels)
+        {
+            focus += pixels / scale;
+            ClampFocus();
+            content.anchoredPosition = (drawnFocus - focus) * scale;   // no need to rebuild, just shift
+        }
+
+        /// <summary>Keeps the frame over the map: at zoom 1 centred on what it fits, zoomed in never past the map's edges.</summary>
+        void ClampFocus()
+        {
+            Vector2 half = AreaSize / 2f / scale;
+            Rect limit = Union(all, fit);
+            focus.x = limit.width <= 2f * half.x ? Mathf.Clamp(focus.x, Mathf.Min(fit.center.x, limit.center.x), Mathf.Max(fit.center.x, limit.center.x))
+                                                  : Mathf.Clamp(focus.x, limit.xMin + half.x, limit.xMax - half.x);
+            focus.y = limit.height <= 2f * half.y ? Mathf.Clamp(focus.y, Mathf.Min(fit.center.y, limit.center.y), Mathf.Max(fit.center.y, limit.center.y))
+                                                   : Mathf.Clamp(focus.y, limit.yMin + half.y, limit.yMax - half.y);
+        }
+
+        float CanvasScale() => canvas != null ? Mathf.Max(0.0001f, canvas.transform.lossyScale.x) : 1f;
+
+        // ================================================================ drawing
 
         void Box(Rect r, Color c, string name)
         {
@@ -221,25 +379,46 @@ namespace Shiftshape
             UIKit.AddImage(rt, UIKit.Square, c);
         }
 
-        void DrawRoom(MapRoom r, bool visited, GameSession session)
+        Color Fade(Color c, float strength) => Color.Lerp(Background, c, strength);
+
+        void DrawRoom(MapRoom r, bool visited, GameSession session, float strength)
         {
             // A thin border so rooms read as rooms
             var b = r.bounds;
             float pad = 3f / Mathf.Max(0.0001f, scale);
             Box(new Rect(b.x - pad, b.y - pad, b.width + 2f * pad, b.height + 2f * pad),
-                visited ? new Color(0.35f, 0.45f, 0.6f, 1f) : new Color(0.2f, 0.23f, 0.3f, 1f), r.id + " Border");
-            Box(b, visited ? roomVisited : roomUnvisited, r.id);
+                Fade(visited ? new Color(0.35f, 0.45f, 0.6f, 1f) : new Color(0.2f, 0.23f, 0.3f, 1f), strength), r.id + " Border");
+            Box(b, Fade(visited ? roomVisited : roomUnvisited, strength), r.id);
 
-            Color solid = visited ? solidVisited : solidUnvisited;
+            Color solid = Fade(visited ? solidVisited : solidUnvisited, strength);
             foreach (var s in r.solids) Box(s, solid, "Wall");
             foreach (var w in r.breakables)
                 if (session == null || !session.IsBroken(w.id)) Box(w.rect, CrackedColor(solid), "Cracked Wall");
 
+            float benchSize = BenchSize * Mathf.Lerp(1f, 1.6f, (zoom - 1f) / Mathf.Max(0.01f, maxZoom - 1f));
             foreach (var bench in r.benches)
             {
-                var rt = UIKit.Node(content, "Bench", Vector2.zero, ToArea(bench), new Vector2(BenchSize, BenchSize));
+                var rt = UIKit.Node(content, "Bench", Vector2.zero, ToArea(bench), new Vector2(benchSize, benchSize));
                 rt.pivot = new Vector2(0.5f, 0.5f);
-                UIKit.AddImage(rt, UIKit.Square, benchColor);
+                UIKit.AddImage(rt, UIKit.Square, Fade(benchColor, strength));
+            }
+        }
+
+        /// <summary>In the whole-map view, each zone's name above its rooms.</summary>
+        void DrawZoneNames()
+        {
+            var done = new List<string>();
+            foreach (var r in shown)
+            {
+                if (done.Contains(r.zoneId)) continue;
+                done.Add(r.zoneId);
+                Rect z = r.bounds;
+                foreach (var o in shown) if (o.zoneId == r.zoneId) z = Union(z, o.bounds);
+                string name = MapData.Asset != null ? MapData.Asset.ZoneName(r.zoneId) : r.zoneId;
+                var rt = UIKit.Node(content, name + " Label", Vector2.zero, ToArea(new Vector2(z.center.x, z.yMax)) + new Vector2(0f, 22f),
+                                    new Vector2(500f, 36f));
+                rt.pivot = new Vector2(0.5f, 0.5f);
+                UIKit.AddText(rt, name.ToUpperInvariant(), 24, TextAnchor.MiddleCenter, Accent);
             }
         }
 
@@ -355,6 +534,8 @@ namespace Shiftshape
                           text, 24, TextAnchor.MiddleLeft, Muted);
             y -= 38f;
         }
+
+        static Rect Grow(Rect r, float by) => new Rect(r.x - by, r.y - by, r.width + 2f * by, r.height + 2f * by);
 
         static Rect Union(Rect a, Rect b) =>
             Rect.MinMaxRect(Mathf.Min(a.xMin, b.xMin), Mathf.Min(a.yMin, b.yMin), Mathf.Max(a.xMax, b.xMax), Mathf.Max(a.yMax, b.yMax));
