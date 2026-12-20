@@ -127,7 +127,7 @@ The way through the zone, east to west (map coordinates in brackets are the Room
 | Room02 (`Shiftshape-Room02`, -54.5, -5.5) | **Bench**. Links the Glade (east) and the Meadow (west) |
 | Grasshopper Grove (`Shiftshape-GrasshopperGrove`, -128.5, -5.5) | The **Grasshopper**, hopping between two hanging walls (walk under them). Steal **Wall Jump** from it |
 | Dew Meadow (`Shiftshape-DewMeadow`, -102.5, -5.5) | Rolling floor with two **dew pools** (hazards: jump them), a hill, Dew Slugs and a Mist Bat. A mossy ledge high up under a log in the ceiling: the Canopy shortcut |
-| Mossy Well (`Shiftshape-MossyWell`, -148.5, -5.5) | **Bench** at the bottom. A smooth shaft that only **Wall Jump** can climb, up to the Canopy. Bottom left: a **cracked wall** (Dash) in front of the Dew Hollow |
+| Mossy Well (`Shiftshape-MossyWell`, -148.5, -5.5) | **Bench** at the bottom. A smooth shaft that only **Wall Jump** can climb. At the top: right to the Canopy, left into the **Twilight Caves**. Bottom left: a **cracked wall** (Dash) in front of the Dew Hollow |
 | Canopy Walk (`Shiftshape-CanopyWalk`, -128.5, 14.5) | Treetop branches over a drop (falling sends you back to the entrance). A high branch holds an **Essence Vessel**. At the far end, a **lever** opens the log over a hole: a shortcut down into the Meadow. Next to it, the **doorway to the Dew Mantis** |
 | Dew Mantis arena (`Shiftshape-BossArena`, -80, 14.5) | Entered on its left side from the Canopy; the gate closes behind you |
 | Dew Hollow (`Shiftshape-DewHollow`, -168.5, -5.5) | Secret room behind the cracked wall: the **Hidden Heart** (+1 max heart) |
@@ -158,6 +158,28 @@ East of the Dewfall Glade (where a new game starts), so it is seen early, but it
 | Kiln Rest (`Shiftshape-KilnRest`, 105, -10) | A **bench** behind the cracked wall |
 
 The zone has its own map piece (`porcelain_quarry`), so it shows on the map separately from the Dew Fields. The rest of the Quarry (and its boss) is still to come.
+
+### Zone 2: Twilight Caves, the Bat's area
+
+West of the top of the Mossy Well, so like the Canopy it needs **Wall Jump**. You steal **Flight** from the Dusk Bat, then fly out through the Roost's ceiling and take the shortcut back.
+
+**Mossy Well (top) → Dusk Passage → Crystal Drop → Glowworm Rest → Bat's Roost → (Flight) Echo Chasm → shortcut into the Crystal Drop**
+
+| Room (scene) | What's there |
+|---|---|
+| Dusk Passage (`Shiftshape-DuskPassage`, -178.5, 14.5) | The **Twilight Caves map** on a low ledge, a Dew Slug and a Mist Bat. A high shelf over a rock holds a **Hidden Heart** (too high to jump to, even from the rock) |
+| Crystal Drop (`Shiftshape-CrystalDrop`, -198.5, -13.5) | A deep shaft: ledges zigzag down, and each step can be jumped back up. Two Mist Bats. Top left: a **sealed gate** (opened from the Echo Chasm). Bottom right: a **cracked wall** (Dash) in front of the Geode Nook |
+| Glowworm Rest (`Shiftshape-GlowwormRest`, -218.5, -13.5) | **Bench**, right before the Roost |
+| Bat's Roost (`Shiftshape-BatsRoost`, -254.5, -13.5) | The **Dusk Bat** (bigger, amber: the donor), circling low over the open floor. Hit it until it drops, then steal **Flight**. Ledges climb to a perch under a gap in the ceiling: fly up through it |
+| Echo Chasm (`Shiftshape-EchoChasm`, -244.5, 8.5) | You come up through the floor hole. A wide chasm over **crystal spikes** with one thin rock in the middle: flap and glide across. On the far side, a **lever** opens the gate into the Crystal Drop (the shortcut back). Bottom left: a **pitch-dark tunnel** |
+| Geode Nook (`Shiftshape-GeodeNook`, -178.5, -13.5) | Secret room behind the cracked wall: an **Essence Vessel** |
+
+Future locks:
+1. **Flight**: the Hidden Heart on the high shelf in the Dusk Passage (seen on the way in).
+2. **Dash**: the cracked wall at the bottom of the Crystal Drop, hiding the Geode Nook.
+3. **Light**: the pitch-dark tunnel in the Echo Chasm, the way on to the Firefly Marsh. For now it is a solid black block. It will open once Light exists.
+
+The zone's own ability opens its way out (Roost ceiling → Echo Chasm), like Wall Jump does for the Dew Fields. Flight also opens the two Flight locks in the Dew Fields (the Meadow's mossy ledge and the Canopy's Essence Vessel).
 
 ### Scene setup notes
 

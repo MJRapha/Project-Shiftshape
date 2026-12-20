@@ -44,6 +44,24 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Shiftshape-KilnRest.unity
     guid: a3059cb9a48e45eebb1666ec0a18c02a
+  - enabled: 1
+    path: Assets/Scenes/Shiftshape-DuskPassage.unity
+    guid: f5aa03455fdf4df996dce506fdd760e0
+  - enabled: 1
+    path: Assets/Scenes/Shiftshape-CrystalDrop.unity
+    guid: 374c55c1bc3c45dca9e1122370d1a3a9
+  - enabled: 1
+    path: Assets/Scenes/Shiftshape-GlowwormRest.unity
+    guid: 75e47cf9f27d4083a3a8ab37029f4e9f
+  - enabled: 1
+    path: Assets/Scenes/Shiftshape-BatsRoost.unity
+    guid: 0d552842055a493b960d51d4ece94065
+  - enabled: 1
+    path: Assets/Scenes/Shiftshape-EchoChasm.unity
+    guid: 878172e3e7f846a2b722b449e2894542
+  - enabled: 1
+    path: Assets/Scenes/Shiftshape-GeodeNook.unity
+    guid: 1e4a60bd15124beca76284b6fcabc376
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
   m_UseUCBPForAssetBundles: 0
