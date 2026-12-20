@@ -127,15 +127,15 @@ The way through the zone, east to west (map coordinates in brackets are the Room
 | Room02 (`Shiftshape-Room02`, -54.5, -5.5) | **Bench**. Links the Glade (east) and the Meadow (west) |
 | Grasshopper Grove (`Shiftshape-GrasshopperGrove`, -128.5, -5.5) | The **Grasshopper**, hopping between two hanging walls (walk under them). Steal **Wall Jump** from it |
 | Dew Meadow (`Shiftshape-DewMeadow`, -102.5, -5.5) | Rolling floor with two **dew pools** (hazards: jump them), a hill, Dew Slugs and a Mist Bat. A mossy ledge high up under a log in the ceiling: the Canopy shortcut |
-| Mossy Well (`Shiftshape-MossyWell`, -148.5, -5.5) | **Bench** at the bottom. A smooth shaft that only **Wall Jump** can climb, up to the Canopy. Bottom left: the way into the Dew Hollow |
+| Mossy Well (`Shiftshape-MossyWell`, -148.5, -5.5) | **Bench** at the bottom. A smooth shaft that only **Wall Jump** can climb, up to the Canopy. Bottom left: a **cracked wall** (Dash) in front of the Dew Hollow |
 | Canopy Walk (`Shiftshape-CanopyWalk`, -128.5, 14.5) | Treetop branches over a drop (falling sends you back to the entrance). A high branch holds an **Essence Vessel**. At the far end, a **lever** opens the log over a hole: a shortcut down into the Meadow. Next to it, the **doorway to the Dew Mantis** |
 | Dew Mantis arena (`Shiftshape-BossArena`, -80, 14.5) | Entered on its left side from the Canopy; the gate closes behind you |
-| Dew Hollow (`Shiftshape-DewHollow`, -168.5, -5.5) | Side room: the **Hidden Heart** (+1 max heart). It gets a cracked wall (Dash lock) once the Bull's area, where Dash is stolen, is built |
+| Dew Hollow (`Shiftshape-DewHollow`, -168.5, -5.5) | Secret room behind the cracked wall: the **Hidden Heart** (+1 max heart) |
 
 Future locks (GDD: at least three per zone, seen before they can be reached):
 1. **Flight**: the mossy ledge and the hole in the Meadow's ceiling (going up to the Canopy from below, once the shortcut is open).
 2. **Flight**: the Essence Vessel on the high branch in the Canopy.
-3. Planned: **Dash**, a cracked wall in front of the Dew Hollow, added with the Bull's area (no Dash in the Dew Fields yet).
+3. **Dash**: the cracked wall in the Mossy Well, hiding the Dew Hollow (Dash is stolen from the Bull in the Porcelain Quarry).
 
 The Mossy Well itself needs Wall Jump, stolen next door in the Grasshopper Grove, so the zone's own ability opens the way up to the boss.
 
@@ -143,6 +143,21 @@ New pieces:
 - `ShortcutGate` (World): a shortcut that opens from one side only. The lever (trigger + this script, press F) removes its Barrier for good (saved as `gate:<id>`). In the other room, a ShortcutGate with the same Gate Id and *Has Lever* off shows the same shortcut closed until the lever was pulled.
 - `HeartUpgrade` now has a **Kind**: *Heart* (+1 max heart) or *Essence Vessel* (+3 Essence capacity = one more heal orb). Both are saved.
 - Ordinary enemies: **Dew Slug** (`EnemyController`, patrols its platform, chases when close) and **Mist Bat** (`BatEnemyController` with no reward). Neither gives an ability.
+
+### Zone 3 (start): Porcelain Quarry, the Bull's area
+
+East of the Dewfall Glade (where a new game starts), so it is seen early, but its cliff needs **Wall Jump**: it comes after the Grasshopper Grove.
+
+**Dewfall Glade → Quarry Rim → Shard Slope → Bull's Pit → Kiln Rest**
+
+| Room (scene) | What's there |
+|---|---|
+| Quarry Rim (`Shiftshape-QuarryRim`, 9, -5.5) | A porcelain cliff: wall-jump up between the hanging wall and the cliff face. On top, the **Porcelain Quarry map** and a Dew Slug |
+| Shard Slope (`Shiftshape-ShardSlope`, 39, -10) | Ledges stepping down over **porcelain spikes** (back to the entrance if you fall), a Mist Bat |
+| Bull's Pit (`Shiftshape-BullsPit`, 71, -10) | The **Bull** (it flashes red, then charges: jump over it or onto a ledge). Steal **Armored Dash** from it, then dash through the **cracked wall** on the right |
+| Kiln Rest (`Shiftshape-KilnRest`, 105, -10) | A **bench** behind the cracked wall |
+
+The zone has its own map piece (`porcelain_quarry`), so it shows on the map separately from the Dew Fields. The rest of the Quarry (and its boss) is still to come.
 
 ### Scene setup notes
 
@@ -160,6 +175,8 @@ Done (Vertical Slice, rooms): room-to-room transitions with fades, rooms that ca
 Done (Vertical Slice, map): world map asset + rebuild tool, map pieces per zone, map screen with visited rooms, benches, position and stolen abilities.
 
 Done (Vertical Slice, boss): the Dew Mantis with its own arena, two phases, gate, boss bar, heart reward, saved defeat.
+
+Done (Alpha, start of zone 3): the Bull's area in the Porcelain Quarry (Dash donor, cracked walls in the Quarry and the Dew Fields).
 
 Done (Vertical Slice, zone): Dew Fields rooms (Meadow, Mossy Well, Canopy Walk, Dew Hollow), three future locks, a one-way shortcut, a second bench, the Hidden Heart and an Essence Vessel.
 
