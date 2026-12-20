@@ -180,11 +180,11 @@ The zone's own ability opens the way on: Dash breaks the Bull's Pit wall and the
 
 Walking onto the arena floor closes the gate behind you and the Golem drops in.
 - Phase 1: **Shard Rain** (fists up, then a slam: shards shake loose from the ceiling and fall, one over you; a mark on the floor shows where each lands), **Shoulder Charge** (flashes, then charges at the wall: jump over it or get on a ledge; crashing into the wall knocks a few shards loose and **stuns** it, dull green: hit it) and **Stomp** (a short hop, a shockwave both ways on landing).
-- Phase 2 (half health, after a roar): a **porcelain shell** that blocks every hit (grey flash). It breaks when the Golem crashes into a wall, or when you hit it with **Armored Dash**; then the Golem is stunned and open, and the shell grows back after. Faster, heavier rain, two stomps.
-- Touching it hurts, except while dashing.
+- Phase 2 (half health, after a roar): a **porcelain shell** that blocks every hit (grey flash). It breaks when the Golem crashes into a wall, or when you hit its **back** with **Armored Dash** (from the front the shell holds and you get hurt); then the Golem is stunned and open. When the shell grows back it sends a shockwave both ways. Faster, heavier rain, two stomps.
+- Touching it hurts, except when you dash into its back or into it while its shell is broken.
 - Beaten: the gate opens and the **Porcelain Heart** appears (+1 max heart, standing in for the GDD's Shift Form upgrade). Saved; the boss does not come back.
 
-Tuning is on the `PorcelainGolem` object: health on `AbsorbTarget` (50 = 25 hits), timings, speeds and shard counts on `PorcelainGolemBoss` (each pair is phase 1 / phase 2).
+Tuning is on the `PorcelainGolem` object: health on `AbsorbTarget` (60 = 30 hits), timings, speeds and shard counts on `PorcelainGolemBoss` (each pair is phase 1 / phase 2).
 Both bosses derive from `BossBase`, which is what `BossArena` drives, so a new boss only needs `BeginFight`, `HideForGood` and to call `RaiseDefeated`.
 
 ### Zone 2: Twilight Caves, the Bat's area

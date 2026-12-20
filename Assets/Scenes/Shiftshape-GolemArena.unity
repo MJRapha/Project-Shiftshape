@@ -1691,7 +1691,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Shiftshape.AbsorbTarget
   reward: {fileID: 0}
-  maxHealth: 50
+  maxHealth: 60
   staggerThreshold: 0.3
   shiftWindowDuration: 4
   recoverHealthFraction: 0.5

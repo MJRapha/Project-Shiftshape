@@ -12,9 +12,10 @@ namespace Shiftshape
     ///    wall stuns it for a while (dull green: hit it) and knocks a few more shards loose.
     ///  - Stomp: a short hop toward the player; landing sends a shockwave both ways along the floor.
     /// Phase 2 (from half health, after a roar): it grows a porcelain shell that blocks every hit. The shell breaks when
-    ///  it crashes into a wall, or when the player hits it with Armored Dash. Shell broken = stunned and open to hits,
-    ///  then the shell grows back. Everything is faster, the rain is heavier and the stomp comes twice.
-    /// Touching it hurts, except during a dash (Armored Dash).
+    ///  it crashes into a wall, or when the player hits its back with Armored Dash (from the front the shell holds).
+    ///  Shell broken = stunned and open to hits; when the shell grows back it sends a shockwave both ways.
+    ///  Everything is faster, the rain is heavier and the stomp comes twice.
+    /// Touching it hurts, except when dashing into it while its shell is broken or into its back.
     ///
     /// Setup (done in the arena scene): layer Enemy, Rigidbody2D (Dynamic), BoxCollider2D, AbsorbTarget
     /// (no Reward, knockback 0, Destroy On Death off), this script with the arena's walls, floor and ceiling.
@@ -43,27 +44,27 @@ namespace Shiftshape
         [Tooltip("Walk speed toward the player between attacks.")]
         [SerializeField] float walkSpeed = 1.6f;
         [Tooltip("Pause between attacks (phase 1 / phase 2).")]
-        [SerializeField] Vector2 idleTime = new Vector2(0.8f, 0.5f);
+        [SerializeField] Vector2 idleTime = new Vector2(0.7f, 0.42f);
         [Tooltip("Phase 2 starts at this fraction of health.")]
         [SerializeField, Range(0.1f, 0.9f)] float phase2At = 0.5f;
 
         [Header("Shard Rain")]
         [SerializeField] Vector2 rainWindup = new Vector2(0.7f, 0.5f);
         [Tooltip("Shards per slam (phase 1 / phase 2).")]
-        [SerializeField] Vector2Int rainShards = new Vector2Int(4, 6);
+        [SerializeField] Vector2Int rainShards = new Vector2Int(5, 8);
         [Tooltip("How long a shard shakes before it falls.")]
-        [SerializeField] float shardWarnTime = 0.8f;
+        [SerializeField] float shardWarnTime = 0.6f;
         [SerializeField] float shardFallSpeed = 18f;
         [SerializeField] int shardDamage = 1;
         [SerializeField] Vector2 rainRecover = new Vector2(1f, 0.7f);
 
         [Header("Shoulder Charge")]
         [SerializeField] Vector2 chargeWindup = new Vector2(0.75f, 0.55f);
-        [SerializeField] Vector2 chargeSpeed = new Vector2(13f, 16f);
+        [SerializeField] Vector2 chargeSpeed = new Vector2(16f, 19f);
         [Tooltip("Shards knocked loose when it crashes into a wall.")]
         [SerializeField] int crashShards = 3;
         [Tooltip("Stunned after a crash (and after its shell breaks).")]
-        [SerializeField] Vector2 stunTime = new Vector2(1.8f, 2.4f);
+        [SerializeField] Vector2 stunTime = new Vector2(1.2f, 1.6f);
 
         [Header("Stomp")]
         [SerializeField] Vector2 stompWindup = new Vector2(0.45f, 0.35f);
@@ -100,6 +101,7 @@ namespace Shiftshape
         int phase = 1;
         bool enragePending;
         bool armored;
+        bool toldAboutBack;
         int stompsLeft;
         float flashTimer;
         float blockTimer;
@@ -273,7 +275,11 @@ namespace Shiftshape
                     StopX();
                     if (timer <= 0f)
                     {
-                        if (phase == 2) SetArmor(true);   // the shell grows back
+                        if (phase == 2)
+                        {
+                            SetArmor(true);   // the shell grows back, with a shockwave: don't stand next to it
+                            Land(waves: true);
+                        }
                         Enter(State.Idle, Pick(idleTime));
                     }
                     break;
@@ -579,11 +585,22 @@ namespace Shiftshape
             var health = other.collider.GetComponentInParent<PlayerHealth>();
             if (health == null) return;
 
-            // Armored Dash: no harm, and it breaks the shell
+            // Armored Dash: into its back it breaks the shell; from the front the shell holds and it hurts as usual
             if (PlayerDashing)
             {
-                if (armored) BreakArmor(fromDash: true);
-                return;
+                if (!armored) return;
+                bool fromBehind = Mathf.Sign(health.transform.position.x - transform.position.x) != facing;
+                if (fromBehind)
+                {
+                    BreakArmor(fromDash: true);
+                    return;
+                }
+                blockTimer = 0.15f;
+                if (GameHUD.Instance != null && !toldAboutBack)
+                {
+                    toldAboutBack = true;
+                    GameHUD.Instance.Message("The shell holds. Strike it from behind!", 2f);
+                }
             }
             health.TakeDamage(contactDamage, transform.position);
         }
