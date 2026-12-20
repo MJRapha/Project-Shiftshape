@@ -143,7 +143,7 @@ The Mossy Well itself needs Wall Jump, stolen next door in the Grasshopper Grove
 New pieces:
 - `ShortcutGate` (World): a shortcut that opens from one side only. The lever (trigger + this script, press F) removes its Barrier for good (saved as `gate:<id>`). In the other room, a ShortcutGate with the same Gate Id and *Has Lever* off shows the same shortcut closed until the lever was pulled.
 - `HeartUpgrade` now has a **Kind**: *Heart* (+1 max heart) or *Essence Vessel* (+3 Essence capacity = one more heal orb). Both are saved.
-- Ordinary enemies: **Dew Slug** (`EnemyController`, patrols its platform, chases when close) and **Mist Bat** (`BatEnemyController` with no reward). Neither gives an ability. A bat whose loop is blocked by a platform turns around, and if it is stuck both ways it starts its loop again from where it is.
+- Ordinary enemies: **Dew Slug** (`EnemyController`, patrols its platform, chases when close) and **Mist Bat** (`BatEnemyController` with no reward). Neither gives an ability. Bats slide along platforms and walls in their way (chasing, patrolling or backing off) instead of pushing into them; a chase that is still blocked backs off for a moment, a patrol that is still blocked turns around or starts its loop again from where it is.
 
 ### Zone 3 (start): Porcelain Quarry, the Bull's area
 
