@@ -19,6 +19,8 @@ MonoBehaviour:
     displayName: Training Area
   - id: porcelain_quarry
     displayName: Porcelain Quarry
+  - id: twilight_caves
+    displayName: Twilight Caves
   rooms:
   - id: Shiftshape-Level1
     zoneId: training
@@ -464,7 +466,7 @@ MonoBehaviour:
       x: -148.5
       y: -1.5
       width: 1
-      height: 25
+      height: 17
     - serializedVersion: 2
       x: -129.5
       y: -1.5
@@ -495,6 +497,11 @@ MonoBehaviour:
       y: 14.5
       width: 7
       height: 1
+    - serializedVersion: 2
+      x: -148.5
+      y: 18.5
+      width: 1
+      height: 5
     breakables:
     - id: dew_well_cracked
       rect:
@@ -847,3 +854,338 @@ MonoBehaviour:
     breakables: []
     benches:
     - {x: 114, y: -8.75}
+  - id: Shiftshape-DuskPassage
+    zoneId: twilight_caves
+    scene: Shiftshape-DuskPassage
+    bounds:
+      serializedVersion: 2
+      x: -178.5
+      y: 14.5
+      width: 30
+      height: 14
+    solids:
+    - serializedVersion: 2
+      x: -178.5
+      y: 14.5
+      width: 30
+      height: 1
+    - serializedVersion: 2
+      x: -178.5
+      y: 27.5
+      width: 30
+      height: 1
+    - serializedVersion: 2
+      x: -178.5
+      y: 18.5
+      width: 1
+      height: 9
+    - serializedVersion: 2
+      x: -149.5
+      y: 18.5
+      width: 1
+      height: 9
+    - serializedVersion: 2
+      x: -167.5
+      y: 15.5
+      width: 3
+      height: 2
+    - serializedVersion: 2
+      x: -163.5
+      y: 23.75
+      width: 4
+      height: 0.25
+    - serializedVersion: 2
+      x: -156.5
+      y: 17
+      width: 3
+      height: 0.5
+    breakables: []
+    benches: []
+  - id: Shiftshape-CrystalDrop
+    zoneId: twilight_caves
+    scene: Shiftshape-CrystalDrop
+    bounds:
+      serializedVersion: 2
+      x: -198.5
+      y: -13.5
+      width: 20
+      height: 34
+    solids:
+    - serializedVersion: 2
+      x: -198.5
+      y: -13.5
+      width: 20
+      height: 1
+    - serializedVersion: 2
+      x: -198.5
+      y: 19.5
+      width: 20
+      height: 1
+    - serializedVersion: 2
+      x: -198.5
+      y: -9.5
+      width: 1
+      height: 21.75
+    - serializedVersion: 2
+      x: -198.5
+      y: 15.25
+      width: 1
+      height: 4.25
+    - serializedVersion: 2
+      x: -179.5
+      y: -9.5
+      width: 1
+      height: 25
+    - serializedVersion: 2
+      x: -179.5
+      y: 18.5
+      width: 1
+      height: 1
+    - serializedVersion: 2
+      x: -186.5
+      y: 15
+      width: 7
+      height: 0.5
+    - serializedVersion: 2
+      x: -197.5
+      y: 11.75
+      width: 8
+      height: 0.5
+    - serializedVersion: 2
+      x: -187.5
+      y: 8.5
+      width: 6
+      height: 0.5
+    - serializedVersion: 2
+      x: -197.5
+      y: 5.25
+      width: 8
+      height: 0.5
+    - serializedVersion: 2
+      x: -187.5
+      y: 2
+      width: 6
+      height: 0.5
+    - serializedVersion: 2
+      x: -197.5
+      y: -1.25
+      width: 8
+      height: 0.5
+    - serializedVersion: 2
+      x: -187.5
+      y: -4.5
+      width: 6
+      height: 0.5
+    - serializedVersion: 2
+      x: -197.5
+      y: -7.75
+      width: 8
+      height: 0.5
+    - serializedVersion: 2
+      x: -187.5
+      y: -11
+      width: 6
+      height: 0.5
+    - serializedVersion: 2
+      x: -198.5
+      y: 12.25
+      width: 1
+      height: 3
+    breakables:
+    - id: caves_drop_cracked
+      rect:
+        serializedVersion: 2
+        x: -180.5
+        y: -12.5
+        width: 1
+        height: 3
+    benches: []
+  - id: Shiftshape-GlowwormRest
+    zoneId: twilight_caves
+    scene: Shiftshape-GlowwormRest
+    bounds:
+      serializedVersion: 2
+      x: -218.5
+      y: -13.5
+      width: 20
+      height: 10
+    solids:
+    - serializedVersion: 2
+      x: -218.5
+      y: -13.5
+      width: 20
+      height: 1
+    - serializedVersion: 2
+      x: -218.5
+      y: -4.5
+      width: 20
+      height: 1
+    - serializedVersion: 2
+      x: -218.5
+      y: -9.5
+      width: 1
+      height: 5
+    - serializedVersion: 2
+      x: -199.5
+      y: -9.5
+      width: 1
+      height: 5
+    breakables: []
+    benches:
+    - {x: -208.5, y: -12.25}
+  - id: Shiftshape-BatsRoost
+    zoneId: twilight_caves
+    scene: Shiftshape-BatsRoost
+    bounds:
+      serializedVersion: 2
+      x: -254.5
+      y: -13.5
+      width: 36
+      height: 22
+    solids:
+    - serializedVersion: 2
+      x: -254.5
+      y: -13.5
+      width: 36
+      height: 1
+    - serializedVersion: 2
+      x: -254.5
+      y: 7.5
+      width: 19
+      height: 1
+    - serializedVersion: 2
+      x: -231.5
+      y: 7.5
+      width: 13
+      height: 1
+    - serializedVersion: 2
+      x: -254.5
+      y: -12.5
+      width: 1
+      height: 20
+    - serializedVersion: 2
+      x: -219.5
+      y: -9.5
+      width: 1
+      height: 17
+    - serializedVersion: 2
+      x: -226.5
+      y: -9.75
+      width: 5
+      height: 0.5
+    - serializedVersion: 2
+      x: -232.5
+      y: -6.5
+      width: 4
+      height: 0.5
+    - serializedVersion: 2
+      x: -226.5
+      y: -3.25
+      width: 4
+      height: 0.5
+    - serializedVersion: 2
+      x: -236.5
+      y: 0
+      width: 6
+      height: 0.5
+    breakables: []
+    benches: []
+  - id: Shiftshape-EchoChasm
+    zoneId: twilight_caves
+    scene: Shiftshape-EchoChasm
+    bounds:
+      serializedVersion: 2
+      x: -244.5
+      y: 8.5
+      width: 46
+      height: 16
+    solids:
+    - serializedVersion: 2
+      x: -244.5
+      y: 8.5
+      width: 9
+      height: 1
+    - serializedVersion: 2
+      x: -231.5
+      y: 8.5
+      width: 2
+      height: 1
+    - serializedVersion: 2
+      x: -244.5
+      y: 23.5
+      width: 46
+      height: 1
+    - serializedVersion: 2
+      x: -244.5
+      y: 12.5
+      width: 1
+      height: 11
+    - serializedVersion: 2
+      x: -244.5
+      y: 9.5
+      width: 1
+      height: 3
+    - serializedVersion: 2
+      x: -218
+      y: 11
+      width: 3
+      height: 0.5
+    - serializedVersion: 2
+      x: -203.5
+      y: 8.5
+      width: 4
+      height: 3.75
+    - serializedVersion: 2
+      x: -199.5
+      y: 8.5
+      width: 1
+      height: 3.75
+    - serializedVersion: 2
+      x: -199.5
+      y: 15.25
+      width: 1
+      height: 8.25
+    - serializedVersion: 2
+      x: -199.5
+      y: 12.25
+      width: 1
+      height: 3
+    breakables: []
+    benches: []
+  - id: Shiftshape-GeodeNook
+    zoneId: twilight_caves
+    scene: Shiftshape-GeodeNook
+    bounds:
+      serializedVersion: 2
+      x: -178.5
+      y: -13.5
+      width: 14
+      height: 8
+    solids:
+    - serializedVersion: 2
+      x: -178.5
+      y: -13.5
+      width: 14
+      height: 1
+    - serializedVersion: 2
+      x: -178.5
+      y: -6.5
+      width: 14
+      height: 1
+    - serializedVersion: 2
+      x: -178.5
+      y: -9.5
+      width: 1
+      height: 3
+    - serializedVersion: 2
+      x: -165.5
+      y: -12.5
+      width: 1
+      height: 6
+    - serializedVersion: 2
+      x: -171.5
+      y: -12.5
+      width: 3
+      height: 0.6
+    breakables: []
+    benches: []
