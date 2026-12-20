@@ -62,6 +62,30 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Shiftshape-GeodeNook.unity
     guid: 1e4a60bd15124beca76284b6fcabc376
+  - enabled: 1
+    path: Assets/Scenes/Shiftshape-ShatteredGallery.unity
+    guid: 6759aa4fd1dd4cd2963aba83bd5d0a4b
+  - enabled: 1
+    path: Assets/Scenes/Shiftshape-GalleryLoft.unity
+    guid: 6edbf461f534477e94a843d84295c576
+  - enabled: 1
+    path: Assets/Scenes/Shiftshape-KilnShaft.unity
+    guid: b1e4fc69be464679bb46ca7dc6937b82
+  - enabled: 1
+    path: Assets/Scenes/Shiftshape-ShaftAlcove.unity
+    guid: 4a3f57d52e624b38a36ad771bafcadfe
+  - enabled: 1
+    path: Assets/Scenes/Shiftshape-CinderRest.unity
+    guid: fc2953b507754c288df71f16a39f6668
+  - enabled: 1
+    path: Assets/Scenes/Shiftshape-GolemArena.unity
+    guid: 66e6f83eaa354b6a88d9a1aa86fea47a
+  - enabled: 1
+    path: Assets/Scenes/Shiftshape-OldMineTunnel.unity
+    guid: e77ad9322d0c4fd1ba79e85eacbd958c
+  - enabled: 1
+    path: Assets/Scenes/Shiftshape-LiftChimney.unity
+    guid: 4efe9acfc19048bbaa0569958968158c
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
   m_UseUCBPForAssetBundles: 0

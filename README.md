@@ -145,20 +145,47 @@ New pieces:
 - `HeartUpgrade` now has a **Kind**: *Heart* (+1 max heart) or *Essence Vessel* (+3 Essence capacity = one more heal orb). Both are saved.
 - Ordinary enemies: **Dew Slug** (`EnemyController`, patrols its platform, chases when close) and **Mist Bat** (`BatEnemyController` with no reward). Neither gives an ability. Bats slide along platforms and walls in their way (chasing, patrolling or backing off) instead of pushing into them; a chase that is still blocked backs off for a moment, a patrol that is still blocked turns around or starts its loop again from where it is.
 
-### Zone 3 (start): Porcelain Quarry, the Bull's area
+### Zone 3: Porcelain Quarry
 
 East of the Dewfall Glade (where a new game starts), so it is seen early, but its cliff needs **Wall Jump**: it comes after the Grasshopper Grove.
 
-**Dewfall Glade → Quarry Rim → Shard Slope → Bull's Pit → Kiln Rest**
+**Dewfall Glade → Quarry Rim → Shard Slope → Bull's Pit → Kiln Rest → Shattered Gallery → Kiln Shaft (drop) → Cinder Rest → Porcelain Golem**, and back: **Kiln Shaft → Old Mine Tunnel → Lift Chimney → (lever) hatch up into the Kiln Rest**
 
 | Room (scene) | What's there |
 |---|---|
 | Quarry Rim (`Shiftshape-QuarryRim`, 9, -5.5) | A porcelain cliff: wall-jump up between the hanging wall and the cliff face. On top, the **Porcelain Quarry map** and a Dew Slug |
 | Shard Slope (`Shiftshape-ShardSlope`, 39, -10) | Ledges stepping down over **porcelain spikes** (back to the entrance if you fall), a Mist Bat |
 | Bull's Pit (`Shiftshape-BullsPit`, 71, -10) | The **Bull** (it flashes red, then charges: jump over it or onto a ledge). Steal **Armored Dash** from it, then dash through the **cracked wall** on the right |
-| Kiln Rest (`Shiftshape-KilnRest`, 105, -10) | A **bench** behind the cracked wall |
+| Kiln Rest (`Shiftshape-KilnRest`, 105, -10) | A **bench** behind the cracked wall. A sealed **hatch** in the floor (opened from below: the lift shortcut) |
+| Shattered Gallery (`Shiftshape-ShatteredGallery`, 125, -10) | Two **cracked walls** under stone pillars (Dash through). A Shard Beetle, a Dew Slug, a Mist Bat. Over the crate stack, a gap in the ceiling too high to jump into |
+| Gallery Loft (`Shiftshape-GalleryLoft`, 137.5, 2) | Above the Gallery's ceiling gap: a **Hidden Heart** |
+| Kiln Shaft (`Shiftshape-KilnShaft`, 161, -40) | A deep drop with sparse ledges (no way back up here). A Mist Bat, a Shard Beetle at the bottom. High on the right wall, an **alcove** too far to jump or dash to from the top ledge |
+| Shaft Alcove (`Shiftshape-ShaftAlcove`, 181, -13) | An **Essence Vessel** |
+| Cinder Rest (`Shiftshape-CinderRest`, 181, -40) | **Bench**, right before the Golem |
+| Golem Arena (`Shiftshape-GolemArena`, 197, -40) | The **Porcelain Golem** (see below) |
+| Old Mine Tunnel (`Shiftshape-OldMineTunnel`, 114, -40) | From the bottom of the shaft back west, under the Gallery. A Dew Slug, a Shard Beetle. A **pitch-dark passage** in the ceiling |
+| Lift Chimney (`Shiftshape-LiftChimney`, 104, -40) | A narrow shaft to wall-jump up. At the top a **lever** opens the hatch into the Kiln Rest: the shortcut. Once open, the hatch is also a quick drop from the Kiln Rest down to the tunnel and the boss |
 
-The zone has its own map piece (`porcelain_quarry`), so it shows on the map separately from the Dew Fields. The rest of the Quarry (and its boss) is still to come.
+The zone has its own map piece (`porcelain_quarry`), so it shows on the map separately from the Dew Fields.
+
+Future locks:
+1. **Flight**: the gap in the Shattered Gallery's ceiling, up to the Gallery Loft (Hidden Heart).
+2. **Flight**: the alcove high in the Kiln Shaft (Essence Vessel).
+3. **Light**: the pitch-dark passage in the Old Mine Tunnel's ceiling (a solid black block until Light exists).
+
+The zone's own ability opens the way on: Dash breaks the Bull's Pit wall and the Gallery's two cracked walls.
+**Shard Beetle**: an ordinary charger (a small copy of the Bull, no reward).
+
+#### The boss: Porcelain Golem
+
+Walking onto the arena floor closes the gate behind you and the Golem drops in.
+- Phase 1: **Shard Rain** (fists up, then a slam: shards shake loose from the ceiling and fall, one over you; a mark on the floor shows where each lands), **Shoulder Charge** (flashes, then charges at the wall: jump over it or get on a ledge; crashing into the wall knocks a few shards loose and **stuns** it, dull green: hit it) and **Stomp** (a short hop, a shockwave both ways on landing).
+- Phase 2 (half health, after a roar): a **porcelain shell** that blocks every hit (grey flash). It breaks when the Golem crashes into a wall, or when you hit it with **Armored Dash**; then the Golem is stunned and open, and the shell grows back after. Faster, heavier rain, two stomps.
+- Touching it hurts, except while dashing.
+- Beaten: the gate opens and the **Porcelain Heart** appears (+1 max heart, standing in for the GDD's Shift Form upgrade). Saved; the boss does not come back.
+
+Tuning is on the `PorcelainGolem` object: health on `AbsorbTarget` (50 = 25 hits), timings, speeds and shard counts on `PorcelainGolemBoss` (each pair is phase 1 / phase 2).
+Both bosses derive from `BossBase`, which is what `BossArena` drives, so a new boss only needs `BeginFight`, `HideForGood` and to call `RaiseDefeated`.
 
 ### Zone 2: Twilight Caves, the Bat's area
 

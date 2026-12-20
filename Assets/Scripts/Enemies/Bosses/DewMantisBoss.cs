@@ -18,7 +18,7 @@ namespace Shiftshape
     /// The body's sprite is used for the head, blades and shockwaves, so a plain square works until there is art.
     /// </summary>
     [RequireComponent(typeof(Rigidbody2D), typeof(Collider2D), typeof(AbsorbTarget))]
-    public class DewMantisBoss : MonoBehaviour
+    public class DewMantisBoss : BossBase
     {
         enum State { Dormant, Intro, Idle, SlamWindup, SlamAir, DashWindup, Dash, DashTurn, WallLeap, WallCling, Dive, Recover, Enrage, Dying, Dead }
         enum Attack { None, Slam, Dash, Dive }
@@ -68,9 +68,7 @@ namespace Shiftshape
         [SerializeField] Color tiredColor = new Color(0.45f, 0.55f, 0.4f, 1f);
         [SerializeField] Color shockwaveColor = new Color(0.6f, 1f, 0.85f, 0.9f);
 
-        /// <summary>Fired once the death animation is over (the arena opens).</summary>
-        public event Action Defeated;
-        public bool IsFighting => state != State.Dormant && state != State.Dead;
+        public override bool IsFighting => state != State.Dormant && state != State.Dead;
 
         Rigidbody2D body;
         BoxCollider2D col;
@@ -163,7 +161,7 @@ namespace Shiftshape
 
         /// <summary>Called by the arena: drop in and fight.</summary>
         /// <param name="passThrough">Colliders the boss ignores (the arena's ledges are for the player).</param>
-        public void BeginFight(Collider2D[] passThrough)
+        public override void BeginFight(Collider2D[] passThrough)
         {
             if (state != State.Dormant) return;
             SetVisible(true);
@@ -178,7 +176,7 @@ namespace Shiftshape
         }
 
         /// <summary>Called by the arena when the boss was already beaten in this save.</summary>
-        public void HideForGood()
+        public override void HideForGood()
         {
             state = State.Dead;
             SetVisible(false);
@@ -437,7 +435,7 @@ namespace Shiftshape
             state = State.Dead;
             SetVisible(false);
             StartCoroutine(DeathBurst(transform.position));
-            Defeated?.Invoke();
+            RaiseDefeated();
         }
 
         // ================================================================ helpers
