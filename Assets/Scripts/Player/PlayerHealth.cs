@@ -21,6 +21,12 @@ namespace Shiftshape
         /// <summary>Extra hearts from upgrades (saved).</summary>
         public int BonusHearts { get; private set; }
         public bool IsFull => Current >= Max;
+        /// <summary>True while a move makes the player untouchable (an upgraded form's dash or dive).</summary>
+        public bool Immune => Time.time < immuneUntil;
+        float immuneUntil;
+
+        /// <summary>No damage for the next few seconds. Moves call it every physics step while they last.</summary>
+        public void GrantImmunity(float seconds) => immuneUntil = Mathf.Max(immuneUntil, Time.time + seconds);
 
         /// <summary>(current, max)</summary>
         public event Action<int, int> Changed;
@@ -61,7 +67,7 @@ namespace Shiftshape
         /// <returns>true if the damage was applied.</returns>
         public bool TakeDamage(int damage, Vector2 sourcePosition)
         {
-            if (invulnTimer > 0f || Current <= 0) return false;
+            if (invulnTimer > 0f || Immune || Current <= 0) return false;
 
             Current = Mathf.Max(0, Current - damage);
             invulnTimer = invulnerabilityTime;

@@ -4,8 +4,8 @@ namespace Shiftshape
 {
     /// <summary>
     /// Touch to take a permanent upgrade. Taken once per save.
-    /// - Heart: max health +1 (fully healed). The Dew Mantis reward for now; the GDD gives zone bosses
-    ///   a Shift Form upgrade instead, which can replace this once Shift Forms are in.
+    /// - Heart: max health +1 (fully healed). Zone bosses drop one; beating the boss also upgrades its zone's
+    ///   Shift Form (ShiftFormController reads the "boss:..." flag), so the boss hearts' text says so.
     /// - Essence Vessel: holds 3 more Essence, one more heal orb.
     /// Setup: a small sprite with a Collider2D (Is Trigger) + this script, with a unique Item Id.
     /// </summary>

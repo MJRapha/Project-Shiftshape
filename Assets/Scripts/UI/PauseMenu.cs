@@ -30,6 +30,7 @@ namespace Shiftshape
             { "Heal (hold)",     "K",                 "LB" },
             { "Absorb (hold)",   "E",                 "B" },
             { "Dash",            "Left Shift  or  L", "RB" },
+            { "Shift Form (tap / hold: wheel)", "Q",   "LT" },
             { "Rest / Enter",    "F",                 "Y" },
             { "Map",             "Tab",               "View / Select" },
             { "Pause",           "Esc  or  P",        "Start / Menu" },

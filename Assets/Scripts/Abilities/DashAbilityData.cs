@@ -16,6 +16,22 @@ namespace Shiftshape
         [Tooltip("Dashes allowed in the air before touching the ground again.")]
         public int maxAirDashes = 1;
 
+        [Header("Beetle Form")]
+        [Tooltip("Dashes recharge almost at once and chain in the air, and they hurt enemies they pass through.")]
+        public float formCooldown = 0.08f;
+        public int formAirDashes = 3;
+        public int formDashDamage = 2;
+        [Tooltip("Hit box around the player while dashing.")]
+        public Vector2 formHitBoxSize = new Vector2(1.4f, 1.2f);
+        [Tooltip("Layers the dash hits. Default: layer 6 (Enemy).")]
+        public LayerMask formEnemyMask = 1 << 6;
+
+        [Header("Beetle Form, upgraded (Porcelain Golem beaten)")]
+        public int upgradedAirDashes = 5;
+        public int upgradedDashDamage = 4;
+        [Tooltip("Upgraded dashes can't be hurt.")]
+        public bool upgradedDashImmune = true;
+
         public override PlayerAbility CreateAbility() => new DashAbility(this);
     }
 }

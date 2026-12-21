@@ -1567,7 +1567,7 @@ MonoBehaviour:
   itemId: heart_dew_mantis
   hearts: 1
   title: Heart of Dew
-  description: Your health grows by one heart.
+  description: Your health grows by one heart, and your Grasshopper Form grows stronger and lasts longer.
 --- !u!1 &1401215374
 GameObject:
   m_ObjectHideFlags: 0

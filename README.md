@@ -22,6 +22,7 @@ The full design is in the [Game Design Document](docs/Project_Shiftshape_GDD.doc
 | Heal (hold 1 s, 3 Essence = 1 heart, on the ground) | K | Left shoulder |
 | Absorb (hold 1.2 s, staggered enemy only) | E | East (B) |
 | Dash (once stolen) | Left Shift / L | Right shoulder |
+| Shift Form: tap to use the selected form (3 Essence), hold to open the form wheel | Q | Left trigger |
 | Rest at a bench / enter a doorway | F | North (Y) |
 | Map (pauses the game) | Tab | Select (View) |
 | Pause menu (Resume, Controls, Main Menu, Quit Game) | Esc or P | Start (Menu) |
@@ -41,6 +42,28 @@ A donor you already stole from just dies normally.
 | Grasshopper (`GrasshopperEnemy`, `GrasshopperEnemyController`) | Wall Jump | `wall_jump` | Slide down walls, jump off them. The push-off is a kick that damages enemies in front of you |
 | Bat (`BatEnemy`, `BatEnemyController`) | Flight | `flight` | 3 mid-air flaps + glide |
 | Charger / GDD's Beetle (`BullEnemy`, `ChargerEnemyController`) | Armored Dash | `dash` | Burst forward, breaks cracked walls |
+
+## Shift Forms
+
+Every stolen ability has a **Shift Form**: a short boosted version of it that costs Essence (GDD).
+
+- **Tap Q / LT** to use the selected form: it costs **3 Essence** and lasts **6 s** (9 s once upgraded). The player takes the
+  form's colour, blinks during the last 1.5 s, and a ring around the form's icon (bottom left) shows the time left.
+  The selected form has a small **Q** badge on its icon.
+- **Hold Q / LT** to open the **form wheel**: the game slows down, point at a form with the move keys / stick, let go to select it
+  (selecting doesn't use it). With one form the wheel just shows what it does.
+- Dying ends the form. The form keeps going through doorways.
+- **Zone bosses upgrade their zone's form** (and still drop a heart). The upgrade is read from the boss's saved flag
+  (`formUpgradeFlag` on the ability asset), so it works for saves where the boss was beaten before forms existed.
+
+| Form (ability) | What it does | Upgraded by | Upgraded |
+|---|---|---|---|
+| Grasshopper Form (Wall Jump) | Ground jumps 15% faster take-off, 1 extra jump in mid-air (refilled on the ground or a wall; with Flight it is the first of your 3 flaps, not an extra one: they share one count), wall kicks deal 4 | Dew Mantis | 25% jump, 2 air jumps, wall kicks deal 6, 9 s |
+| Bat Form (Flight) | Unlimited flaps. **Down + Jump** in the air dives (3 damage to what it lands on, bounces you up) | Gloamwing | Stronger flaps, dive deals 5 and can't be hurt, 9 s |
+| Beetle Form (Armored Dash) | Dashes recharge at once, 3 in the air, and smash through enemies (2 damage each, a short safety after a hit) | Porcelain Golem | 5 air dashes, 4 damage, can't be hurt while dashing, 9 s |
+
+All the numbers are on the ability assets (`Abilities Databases/`, "Form" headers) and on `ShiftFormController`
+(cost, durations, hold time, wheel speed), which `PlayerController` adds to the player by itself.
 
 ## Code layout (`Assets/Scripts`, namespace `Shiftshape`)
 
@@ -113,7 +136,7 @@ In `Shiftshape-BossArena`, walking onto the open floor closes the gate behind yo
 - Dying sends you to your last bench and the fight starts over.
 
 Tuning is on the `DewMantis` object: health on `AbsorbTarget` (48 = 24 hits), timings and speeds on `DewMantisBoss` (each pair is phase 1 / phase 2).
-The GDD gives zone bosses a Shift Form upgrade as their reward; the heart stands in until Shift Forms are decided.
+Beating it also upgrades the **Grasshopper Form** (see Shift Forms).
 A room's `Room` component now has `Camera Size` (the arena uses 8 to show the whole fight).
 
 ### Zone 1: Dew Fields
@@ -152,7 +175,7 @@ It fights in the air and mostly hovers high above you, so **Flight** is how you 
 - Phase 1: **Swoop** (flashes, then dives in an arc through where you stand and pulls up low on the far side: jump it; afterwards it hangs low and tired, dull green: easy to hit from the ground), **Echo Orbs** (a fan of slow glowing orbs aimed at you; they fly through ledges, so hiding behind one does not help: jump or fly between them) and **Crystal Shriek** (flies up under the ceiling and shrieks; crystals shake loose and fall, a mark shows where).
 - Phase 2 (half health, after a roar): faster, the swoop comes twice, more orbs, more crystals, and each crystal sends a short shockwave both ways along the floor where it shatters (jump them, or wait on a ledge).
 - Touching it hurts.
-- Beaten: the gate opens and the **Dusk Heart** appears on the high ledge (+1 max heart, standing in for the GDD's Shift Form upgrade). Saved; the boss does not come back.
+- Beaten: the gate opens and the **Dusk Heart** appears on the high ledge (+1 max heart), and the **Bat Form** is upgraded. Saved; the boss does not come back.
 
 Tuning is on the `Gloamwing` object: health on `AbsorbTarget` (56 = 28 hits), hover height, speeds, timings and counts on `GloamwingBoss` (each pair is phase 1 / phase 2). New pieces: `GloamwingBoss`, `BossOrb` (the orbs); the crystals reuse the Golem's `FallingShard`.
 
@@ -193,7 +216,7 @@ Walking onto the arena floor closes the gate behind you and the Golem drops in.
 - Phase 1: **Shard Rain** (fists up, then a slam: shards shake loose from the ceiling and fall, one over you; a mark on the floor shows where each lands), **Shoulder Charge** (flashes, then charges at the wall: jump over it or get on a ledge; crashing into the wall knocks a few shards loose and **stuns** it, dull green: hit it) and **Stomp** (a short hop, a shockwave both ways on landing).
 - Phase 2 (half health, after a roar): a **porcelain shell** that blocks every hit (grey flash). It breaks when the Golem crashes into a wall, or when you hit its **back** with **Armored Dash** (from the front the shell holds and you get hurt); then the Golem is stunned and open. When the shell grows back it sends a shockwave both ways. Faster, heavier rain, two stomps.
 - Touching it hurts, except when you dash into its back or into it while its shell is broken.
-- Beaten: the gate opens and the **Porcelain Heart** appears (+1 max heart, standing in for the GDD's Shift Form upgrade). Saved; the boss does not come back.
+- Beaten: the gate opens and the **Porcelain Heart** appears (+1 max heart), and the **Beetle Form** is upgraded. Saved; the boss does not come back.
 
 Tuning is on the `PorcelainGolem` object: health on `AbsorbTarget` (60 = 30 hits), timings, speeds and shard counts on `PorcelainGolemBoss` (each pair is phase 1 / phase 2).
 Both bosses derive from `BossBase`, which is what `BossArena` drives, so a new boss only needs `BeginFight`, `HideForGood` and to call `RaiseDefeated`.
@@ -244,7 +267,9 @@ Done (Vertical Slice, zone): Dew Fields rooms (Meadow, Mossy Well, Canopy Walk, 
 
 Done (Vertical Slice, UI): HUD with hearts, Essence orbs and stolen abilities, prompts and messages, new-ability banner, pause menu with the controls list, title screen (Continue / New Game / Training Area / Quit).
 
-Not yet: Shift Forms (boosted forms), buying maps, more bosses, combat uses of Flight and Dash, a hit flash on enemies,
+Done (Alpha, Shift Forms): Grasshopper, Bat and Beetle Forms paid with Essence, a form wheel, and boss upgrades.
+
+Not yet: buying maps, more bosses, a hit flash on enemies,
 fast travel between benches, art and audio.
 
 Jump: `jumpVelocity` 17 with `gravityScale` 4 reaches the GDD's 3.5 units at full hold (a tap is about 1.1).

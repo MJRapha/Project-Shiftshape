@@ -11,11 +11,17 @@ namespace Shiftshape
         float kickTimer;
         int kickDir;
         readonly HashSet<AbsorbTarget> kicked = new HashSet<AbsorbTarget>();
+        int KickDamage => !FormActive ? d.kickDamage : FormUpgraded ? d.upgradedKickDamage : d.formKickDamage;
+        int AirJumps => !FormActive ? 0 : FormUpgraded ? d.upgradedAirJumps : d.formAirJumps;
 
         public WallJumpAbility(WallJumpAbilityData data) : base(data) => d = data;
 
         public override void Tick(PlayerContext ctx)
         {
+            // Grasshopper Form: a wall refills the air jumps
+            if (FormActive && ctx.TouchingWall) ctx.AirJumpsUsed = 0;
+            if (FormActive) ctx.JumpMultiplier = FormUpgraded ? d.upgradedJumpMultiplier : d.formJumpMultiplier;
+
             // Slide only while falling and pressing toward the wall
             bool pressingIntoWall = ctx.WallDirection != 0 &&
                                     Mathf.Sign(ctx.Input.Move) == ctx.WallDirection &&
@@ -33,13 +39,24 @@ namespace Shiftshape
 
         public override bool TryHandleJump(PlayerContext ctx)
         {
-            if (ctx.IsGrounded || !ctx.TouchingWall) return false;
+            if (ctx.IsGrounded) return false;
+            if (!ctx.TouchingWall)
+            {
+                // Grasshopper Form: extra jumps in mid-air. They share the count with Flight's flaps,
+                // so with Flight they are the first (stronger) of the flaps, not extra ones.
+                if (ctx.AirJumpsUsed >= AirJumps) return false;
+                ctx.AirJumpsUsed++;
+                var v = ctx.Velocity;
+                v.y = d.formAirJumpVelocity;
+                ctx.Velocity = v;
+                return true;
+            }
 
             int away = -ctx.WallDirection;
             ctx.Velocity = new Vector2(away * d.jumpVelocity.x, d.jumpVelocity.y);
             ctx.LockControl(d.controlLockTime);
 
-            if (d.kickDamage > 0)
+            if (KickDamage > 0)
             {
                 kickTimer = d.kickActiveTime;
                 kickDir = away;
@@ -56,7 +73,7 @@ namespace Shiftshape
             foreach (var h in hits)
             {
                 var t = h.GetComponentInParent<AbsorbTarget>();
-                if (t != null && kicked.Add(t)) t.TakeHit(d.kickDamage, ctx.Abilities, new Vector2(kickDir, 0f));
+                if (t != null && kicked.Add(t)) t.TakeHit(KickDamage, ctx.Abilities, new Vector2(kickDir, 0f));
             }
         }
     }

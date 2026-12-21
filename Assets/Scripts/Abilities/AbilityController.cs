@@ -30,6 +30,9 @@ namespace Shiftshape
 
         public void Init(PlayerContext context) => ctx = context;
 
+        /// <summary>Runtime objects of the stolen abilities (ShiftFormController uses them).</summary>
+        public IReadOnlyList<PlayerAbility> Abilities => active;
+
         public bool Has(AbilityData data) => data != null && unlockedIds.Contains(data.id);
 
         /// <returns>true if the ability was newly unlocked.</returns>

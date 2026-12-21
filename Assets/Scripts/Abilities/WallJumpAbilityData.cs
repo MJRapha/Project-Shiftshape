@@ -26,6 +26,20 @@ namespace Shiftshape
         [Tooltip("Layers the kick hits. Default: layer 6 (Enemy).")]
         public LayerMask kickEnemyMask = 1 << 6;
 
+        [Header("Grasshopper Form")]
+        [Tooltip("Ground jumps go this much higher in the form (1.15 = 15% faster take-off).")]
+        public float formJumpMultiplier = 1.15f;
+        [Tooltip("Extra jumps in the air, refilled on the ground or a wall.")]
+        public int formAirJumps = 1;
+        public float formAirJumpVelocity = 14f;
+        [Tooltip("Wall kick damage in the form.")]
+        public int formKickDamage = 4;
+
+        [Header("Grasshopper Form, upgraded (Dew Mantis beaten)")]
+        public float upgradedJumpMultiplier = 1.25f;
+        public int upgradedAirJumps = 2;
+        public int upgradedKickDamage = 6;
+
         public override PlayerAbility CreateAbility() => new WallJumpAbility(this);
     }
 }
