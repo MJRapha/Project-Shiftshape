@@ -5,6 +5,7 @@ namespace Shiftshape
     /// <summary>
     /// A porcelain shard that shakes loose from the ceiling, then falls and shatters on the floor. Hurts the player on touch.
     /// While it shakes, a faint mark on the floor shows where it will land. Spawned by bosses (see PorcelainGolemBoss).
+    /// Optionally (WithShockwave) it sends a short shockwave both ways along the floor where it shatters.
     /// Created from code, no prefab needed.
     /// </summary>
     [RequireComponent(typeof(Rigidbody2D), typeof(BoxCollider2D))]
@@ -21,6 +22,12 @@ namespace Shiftshape
         Rigidbody2D body;
         SpriteRenderer sprite;
         Transform mark;
+        // Optional shockwave on landing
+        float waveRange;
+        float waveSpeed;
+        float waveHeight;
+        float waveMinX, waveMaxX;
+        Color waveColor;
 
         static readonly Vector2 Size = new Vector2(0.45f, 0.9f);
         const float Gravity = 45f;
@@ -72,6 +79,18 @@ namespace Shiftshape
             return shard;
         }
 
+        /// <summary>When it shatters on the floor, a shockwave runs `range` units each way (never past minX / maxX).</summary>
+        public FallingShard WithShockwave(float range, float speed, float height, float minX, float maxX, Color color)
+        {
+            waveRange = range;
+            waveSpeed = speed;
+            waveHeight = height;
+            waveMinX = minX;
+            waveMaxX = maxX;
+            waveColor = color;
+            return this;
+        }
+
         void FixedUpdate()
         {
             float dt = Time.fixedDeltaTime;
@@ -93,10 +112,18 @@ namespace Shiftshape
             float bottom = p.y - Size.y / 2f;
             if (bottom <= floorY)
             {
+                if (waveRange > 0f && sprite != null) Waves(p.x);
                 Shatter();
                 return;
             }
             body.MovePosition(p);
+        }
+
+        void Waves(float x)
+        {
+            float left = Mathf.Max(waveMinX, x - waveRange), right = Mathf.Min(waveMaxX, x + waveRange);
+            BossShockwave.Spawn(sprite.sprite, new Vector2(x + 0.4f, floorY), 1, waveSpeed, waveHeight, damage, left, right, waveColor);
+            BossShockwave.Spawn(sprite.sprite, new Vector2(x - 0.4f, floorY), -1, waveSpeed, waveHeight, damage, left, right, waveColor);
         }
 
         void Shatter()

@@ -12,8 +12,8 @@ namespace Shiftshape
     ///    After the swoop it hangs low for a moment, tired: easy to hit from the ground.
     ///  - Echo Orbs: a fan of slow glowing orbs aimed at the player. Ledges block them.
     ///  - Crystal Shriek: flies up under the ceiling and shrieks; crystals shake loose and fall (a mark shows where).
-    /// Phase 2 (from half health, after a roar): faster, the swoop comes twice, more orbs, more crystals, and the
-    ///  shriek also sends a shockwave along the floor.
+    /// Phase 2 (from half health, after a roar): faster, the swoop comes twice, more orbs, more crystals, and each
+    ///  crystal sends a short shockwave both ways along the floor where it shatters.
     /// Touching it hurts.
     ///
     /// Setup (done in the arena scene): layer Enemy, Rigidbody2D (Dynamic, gravity 0), BoxCollider2D, AbsorbTarget
@@ -68,6 +68,8 @@ namespace Shiftshape
         [SerializeField] float crystalWarnTime = 0.75f;
         [SerializeField] float crystalFallSpeed = 18f;
         [SerializeField] float shockwaveSpeed = 8f;
+        [Tooltip("Phase 2: how far each crystal's shockwave runs each way.")]
+        [SerializeField] float crystalWaveRange = 3.5f;
         [SerializeField] Vector2 shriekRecover = new Vector2(0.9f, 0.7f);
 
         [Header("Look")]
@@ -343,7 +345,6 @@ namespace Shiftshape
                 phase = 2;
                 target.Invulnerable = true;
                 CameraFollow2D.Shake(0.35f, 0.6f);
-                Waves();
                 Enter(State.Enrage, 1.3f);
                 return;
             }
@@ -433,16 +434,10 @@ namespace Shiftshape
                 if (ok) xs[placed++] = x;
             }
             for (int i = 0; i < placed; i++)
-                FallingShard.Spawn(sprite.sprite, xs[i], ceilingY, floorY, crystalWarnTime + i * 0.1f, crystalFallSpeed, 1, crystalColor, crystalMarkColor);
-            if (phase == 2) Waves();
-        }
-
-        void Waves()
-        {
-            if (sprite == null) return;
-            float x = Mathf.Clamp(body.position.x, arenaLeft + 1f, arenaRight - 1f);
-            BossShockwave.Spawn(sprite.sprite, new Vector2(x + 0.5f, floorY), 1, shockwaveSpeed, 0.8f, 1, arenaLeft, arenaRight, shockwaveColor);
-            BossShockwave.Spawn(sprite.sprite, new Vector2(x - 0.5f, floorY), -1, shockwaveSpeed, 0.8f, 1, arenaLeft, arenaRight, shockwaveColor);
+            {
+                var crystal = FallingShard.Spawn(sprite.sprite, xs[i], ceilingY, floorY, crystalWarnTime + i * 0.1f, crystalFallSpeed, 1, crystalColor, crystalMarkColor);
+                if (phase == 2) crystal.WithShockwave(crystalWaveRange, shockwaveSpeed, 0.6f, arenaLeft, arenaRight, shockwaveColor);
+            }
         }
 
         // ================================================================ death
