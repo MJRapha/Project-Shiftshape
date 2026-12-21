@@ -101,7 +101,20 @@ First-pass pixel art, made in code so it can be remade or replaced. 32 px = 1 un
   any number of frames. Import settings: Sprite, Pixels Per Unit 32, Filter Point, Compression None.
 - **Remaking it:** `Tools/Art/shifter.py` (Python + Pillow) draws the frames from a few pose numbers per frame:
   `python3 Tools/Art/shifter.py Assets/Resources/Characters/Shifter Assets/Resources/Characters/Effects` (then delete the `preview.png` it writes).
-- Enemies and bosses still use shapes; they come next, each tinted with the accent colour of the ability it gives.
+- **Enemies and bosses:** frames in `Assets/Resources/Characters/Enemies/<set>/<set>_<clip>_<n>.png`, drawn facing right and centred
+  on the enemy (its collider is centred there). Donors and bosses carry the accent colour of their ability: green for Wall Jump,
+  violet for Flight, amber for Dash.
+  - `slug` (Dew Slug): crawl, idle, stagger. `mistbat` (ordinary bats) and `duskbat` (the Flight donor, any bat with a reward): fly, stagger.
+  - `grasshopper`: idle, crouch, jump, fall, cling, stagger. `bull` (the Dash donor, a charger with a reward) and `beetle`
+    (Shard Beetle): idle, walk, windup, charge, dazed, stagger.
+  - `mantis` (Dew Mantis): idle, walk, windup, dash, leap, cling, dive, tired, roar. `gloamwing`: fly, windup, swoop, cast, shriek, tired.
+    `golem` (Porcelain Golem): idle, walk, raise, slam, windup, charge, stunned, leap, tired, roar, and `armor_<clip>` for each
+    (the shell it wears in phase 2).
+  - Each enemy script says which set and clip it shows (`IEnemyArt`); `AbsorbTarget` adds `EnemySpriteAnimator`, which draws the
+    frames on a child "Art" renderer and stops drawing the old shape and the bosses' square parts. The old shape still works
+    underneath: its colour changes (telegraphs, the cyan Shift Window, tired, hit flashes) are copied onto the art.
+  - Remaking them: `python3 Tools/Art/enemies.py <out_dir> [set ...]` writes the sets plus previews in `<out_dir>/_preview`;
+    copy the set folders into `Assets/Resources/Characters/Enemies`.
 
 ## Code layout (`Assets/Scripts`, namespace `Shiftshape`)
 

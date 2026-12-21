@@ -9,7 +9,7 @@ namespace Shiftshape
     /// Put it on the "Enemy" layer, next to an AbsorbTarget.
     /// </summary>
     [RequireComponent(typeof(Rigidbody2D), typeof(Collider2D), typeof(AbsorbTarget))]
-    public class EnemyController : MonoBehaviour
+    public class EnemyController : MonoBehaviour, IEnemyArt
     {
         [Header("Movement")]
         [SerializeField] float patrolSpeed = 2f;
@@ -100,6 +100,11 @@ namespace Shiftshape
 
             SetVelocityX(dir * speed);
         }
+
+        // ---------------------------------------------------------------- art
+
+        public string ArtSet => "slug";
+        public string ArtClip => body != null && Mathf.Abs(body.linearVelocity.x) > 0.2f ? "crawl" : "idle";
 
         // ---------------------------------------------------------------- sensing
 

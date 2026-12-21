@@ -21,7 +21,7 @@ namespace Shiftshape
     /// The body's sprite is used for wings, orbs and crystals, so a plain square works until there is art.
     /// </summary>
     [RequireComponent(typeof(Rigidbody2D), typeof(Collider2D), typeof(AbsorbTarget))]
-    public class GloamwingBoss : BossBase
+    public class GloamwingBoss : BossBase, IEnemyArt
     {
         enum State { Dormant, Intro, Hover, SwoopWindup, Swoop, OrbWindup, ShriekRise, ShriekWindup, Recover, Enrage, Dying, Dead }
         enum Attack { None, Swoop, Orbs, Shriek }
@@ -517,6 +517,23 @@ namespace Shiftshape
         }
 
         // ================================================================ look
+
+        public string ArtSet => "gloamwing";
+        public string ArtClip
+        {
+            get
+            {
+                switch (state)
+                {
+                    case State.SwoopWindup: return "windup";
+                    case State.Swoop: return "swoop";
+                    case State.OrbWindup: return "cast";
+                    case State.Intro: case State.ShriekWindup: case State.Enrage: return "shriek";
+                    case State.Recover: case State.Dying: return "tired";
+                    default: return "fly";
+                }
+            }
+        }
 
         void Update()
         {

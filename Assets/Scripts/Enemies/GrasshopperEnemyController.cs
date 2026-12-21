@@ -20,7 +20,7 @@ namespace Shiftshape
     /// Place it near a wall or at the bottom of a narrow shaft so it has something to jump on.
     /// </summary>
     [RequireComponent(typeof(Rigidbody2D), typeof(Collider2D), typeof(AbsorbTarget))]
-    public class GrasshopperEnemyController : MonoBehaviour
+    public class GrasshopperEnemyController : MonoBehaviour, IEnemyArt
     {
         enum State { Patrol, Windup, Airborne, WallCling, Recover, Staggered }
 
@@ -236,6 +236,22 @@ namespace Shiftshape
                 Launch(DirTo(player), hopVelocity);   // no wall around: plain hop at the player
             else
                 EnterPatrol();
+        }
+
+        public string ArtSet => "grasshopper";
+        public string ArtClip
+        {
+            get
+            {
+                float vy = body != null ? body.linearVelocity.y : 0f;
+                switch (state)
+                {
+                    case State.Windup: return "crouch";
+                    case State.WallCling: return "cling";
+                    case State.Airborne: return vy > 0f ? "jump" : "fall";
+                    default: return Mathf.Abs(vy) > 1f ? (vy > 0f ? "jump" : "fall") : "idle";
+                }
+            }
         }
 
         void Launch(int dir, Vector2 velocity)

@@ -15,7 +15,7 @@ namespace Shiftshape
     /// script instead of EnemyController. Its Rigidbody2D gravity is controlled by the script.
     /// </summary>
     [RequireComponent(typeof(Rigidbody2D), typeof(Collider2D), typeof(AbsorbTarget))]
-    public class BatEnemyController : MonoBehaviour
+    public class BatEnemyController : MonoBehaviour, IEnemyArt
     {
         enum State { Patrol, Chase, Retreat, Staggered }
 
@@ -83,6 +83,10 @@ namespace Shiftshape
             var p = FindFirstObjectByType<PlayerHealth>();
             if (p != null) player = p.transform;
         }
+
+        // The Flight donor is the Dusk Bat; ordinary bats are Mist Bats
+        public string ArtSet => target != null && target.Reward != null ? "duskbat" : "mistbat";
+        public string ArtClip => "fly";
 
         void FixedUpdate()
         {

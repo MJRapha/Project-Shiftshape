@@ -10,7 +10,7 @@ namespace Shiftshape
     /// Same setup as EnemyController: layer Enemy, Rigidbody2D Dynamic, BoxCollider2D, AbsorbTarget (Reward = Dash).
     /// </summary>
     [RequireComponent(typeof(Rigidbody2D), typeof(Collider2D), typeof(AbsorbTarget))]
-    public class ChargerEnemyController : MonoBehaviour
+    public class ChargerEnemyController : MonoBehaviour, IEnemyArt
     {
         enum State { Patrol, Telegraph, Charge, Recover, Staggered }
 
@@ -195,6 +195,22 @@ namespace Shiftshape
             var v = body.linearVelocity;   // Unity 6. On 2022/2023 use body.velocity
             v.x = x;
             body.linearVelocity = v;
+        }
+
+        // The Dash donor is the Beetle-Bull; ordinary chargers are Shard Beetles
+        public string ArtSet => target != null && target.Reward != null ? "bull" : "beetle";
+        public string ArtClip
+        {
+            get
+            {
+                switch (state)
+                {
+                    case State.Telegraph: return "windup";
+                    case State.Charge: return "charge";
+                    case State.Recover: return "dazed";
+                    default: return body != null && Mathf.Abs(body.linearVelocity.x) > 0.2f ? "walk" : "idle";
+                }
+            }
         }
 
         void Face(int dir)

@@ -22,7 +22,7 @@ namespace Shiftshape
     /// The body's sprite is used for its parts, shards and shockwaves, so a plain square works until there is art.
     /// </summary>
     [RequireComponent(typeof(Rigidbody2D), typeof(Collider2D), typeof(AbsorbTarget))]
-    public class PorcelainGolemBoss : BossBase
+    public class PorcelainGolemBoss : BossBase, IEnemyArt
     {
         enum State { Dormant, Intro, Idle, RainWindup, Rain, ChargeWindup, Charge, Stunned, StompWindup, StompAir, Recover, Enrage, Dying, Dead }
         enum Attack { None, Rain, Charge, Stomp }
@@ -526,6 +526,29 @@ namespace Shiftshape
         bool PlayerDashing => playerController != null && playerController.Context != null && playerController.Context.IsDashing;
 
         // ================================================================ look
+
+        // In phase 2 it wears its shell: the armor_ clips
+        public string ArtSet => "golem";
+        public string ArtClip
+        {
+            get
+            {
+                string clip;
+                switch (state)
+                {
+                    case State.Intro: case State.Enrage: clip = "roar"; break;
+                    case State.RainWindup: case State.StompWindup: clip = "raise"; break;
+                    case State.Rain: clip = "slam"; break;
+                    case State.ChargeWindup: clip = "windup"; break;
+                    case State.Charge: clip = "charge"; break;
+                    case State.StompAir: clip = "leap"; break;
+                    case State.Stunned: case State.Dying: clip = "stunned"; break;
+                    case State.Recover: clip = "tired"; break;
+                    default: clip = body != null && Mathf.Abs(body.linearVelocity.x) > 0.3f ? "walk" : "idle"; break;
+                }
+                return armored ? "armor_" + clip : clip;
+            }
+        }
 
         void Update()
         {

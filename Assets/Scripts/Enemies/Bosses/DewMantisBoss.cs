@@ -18,7 +18,7 @@ namespace Shiftshape
     /// The body's sprite is used for the head, blades and shockwaves, so a plain square works until there is art.
     /// </summary>
     [RequireComponent(typeof(Rigidbody2D), typeof(Collider2D), typeof(AbsorbTarget))]
-    public class DewMantisBoss : BossBase
+    public class DewMantisBoss : BossBase, IEnemyArt
     {
         enum State { Dormant, Intro, Idle, SlamWindup, SlamAir, DashWindup, Dash, DashTurn, WallLeap, WallCling, Dive, Recover, Enrage, Dying, Dead }
         enum Attack { None, Slam, Dash, Dive }
@@ -551,6 +551,25 @@ namespace Shiftshape
                 float len = striking ? 0.95f : 0.55f;
                 blade.localScale = new Vector3(Mathf.MoveTowards(blade.localScale.x, len, Time.deltaTime * 4f), blade.localScale.y, 1f);
                 blade.localPosition = new Vector3(0.35f + blade.localScale.x / 2f, striking ? 0.3f : 0.12f, 0f);
+            }
+        }
+
+        public string ArtSet => "mantis";
+        public string ArtClip
+        {
+            get
+            {
+                switch (state)
+                {
+                    case State.Intro: case State.Enrage: return "roar";
+                    case State.SlamWindup: case State.DashWindup: case State.DashTurn: return "windup";
+                    case State.SlamAir: case State.WallLeap: return "leap";
+                    case State.Dash: return "dash";
+                    case State.WallCling: return "cling";
+                    case State.Dive: return "dive";
+                    case State.Recover: case State.Dying: return "tired";
+                    default: return body != null && Mathf.Abs(body.linearVelocity.x) > 0.3f ? "walk" : "idle";
+                }
             }
         }
 

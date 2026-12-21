@@ -65,6 +65,9 @@ namespace Shiftshape
             body = GetComponent<Rigidbody2D>();
             if (sprite == null) sprite = GetComponentInChildren<SpriteRenderer>();
             if (sprite != null) baseColor = sprite.color;
+            // Pixel art for enemies whose script says which art it uses
+            if (GetComponent<IEnemyArt>() != null && GetComponent<EnemySpriteAnimator>() == null)
+                gameObject.AddComponent<EnemySpriteAnimator>();
         }
 
         void Update()
