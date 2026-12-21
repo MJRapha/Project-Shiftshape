@@ -12,6 +12,10 @@ namespace Shiftshape
         float cooldown;
         int dir = 1;
         int airDashesUsed;
+        readonly HashSet<AbsorbTarget> rammed = new HashSet<AbsorbTarget>();
+
+        int AirDashes => !FormActive ? d.maxAirDashes : FormUpgraded ? d.upgradedAirDashes : d.formAirDashes;
+        float Cooldown => FormActive ? d.formCooldown : d.cooldown;
 
         public DashAbility(DashAbilityData data) : base(data) => d = data;
 
@@ -27,13 +31,14 @@ namespace Shiftshape
             if (!dashing)
             {
                 if (!pressed || cooldown > 0f) return;
-                if (!ctx.IsGrounded && airDashesUsed >= d.maxAirDashes) return;
+                if (!ctx.IsGrounded && airDashesUsed >= AirDashes) return;
 
                 dashing = true;
                 ctx.IsDashing = true;
                 timer = d.dashDuration;
                 dir = ctx.Facing == 0 ? 1 : ctx.Facing;
                 if (!ctx.IsGrounded) airDashesUsed++;
+                rammed.Clear();
             }
 
             timer -= dt;
@@ -48,7 +53,7 @@ namespace Shiftshape
             {
                 dashing = false;
                 ctx.IsDashing = false;
-                cooldown = d.cooldown;
+                cooldown = Cooldown;
 
                 var v = ctx.Velocity;
                 v.x = Mathf.Clamp(v.x, -d.exitSpeed, d.exitSpeed);
@@ -60,6 +65,25 @@ namespace Shiftshape
             ctx.GravityScale = 0f;
             ctx.Velocity = new Vector2(dir * d.dashSpeed, 0f);
             ctx.LockControl(dt * 1.5f);
+
+            if (FormActive) Ram(ctx);
+        }
+
+        /// <summary>Beetle Form: the dash hurts every enemy it passes through, once each.</summary>
+        void Ram(PlayerContext ctx)
+        {
+            if (FormUpgraded && d.upgradedDashImmune && ctx.Health != null) ctx.Health.GrantImmunity(0.1f);
+
+            int damage = FormUpgraded ? d.upgradedDashDamage : d.formDashDamage;
+            foreach (var h in Physics2D.OverlapBoxAll(ctx.Body.position, d.formHitBoxSize, 0f, d.formEnemyMask))
+            {
+                var t = h.GetComponentInParent<AbsorbTarget>();
+                if (t == null || !rammed.Add(t)) continue;
+                if (!t.TakeHit(damage, ctx.Abilities, new Vector2(dir, 0.3f))) continue;
+                HitStop.Trigger(0.04f);
+                // Ramming an enemy doesn't hurt you back (its contact damage would otherwise land at once)
+                if (ctx.Health != null) ctx.Health.GrantImmunity(0.3f);
+            }
         }
 
         const float WallProbeDistance = 0.15f;

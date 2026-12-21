@@ -1510,7 +1510,7 @@ MonoBehaviour:
   hearts: 1
   essence: 3
   title: Porcelain Heart
-  description: Your health grows by one heart.
+  description: Your health grows by one heart, and your Beetle Form grows stronger and lasts longer.
 --- !u!1 &314436896
 GameObject:
   m_ObjectHideFlags: 0

@@ -59,8 +59,11 @@ namespace Shiftshape
             // Zero friction, otherwise the player sticks to walls instead of sliding down them
             col.sharedMaterial = new PhysicsMaterial2D("PlayerNoFriction") { friction = 0f, bounciness = 0f };
 
-            Context = new PlayerContext { Body = body, Input = input, Abilities = abilities };
+            Context = new PlayerContext { Body = body, Input = input, Abilities = abilities, Health = GetComponent<PlayerHealth>() };
             abilities.Init(Context);
+
+            // Shift Forms (GDD): needs no setup in the scene
+            if (GetComponent<ShiftFormController>() == null) gameObject.AddComponent<ShiftFormController>();
         }
 
         void FixedUpdate()
@@ -71,6 +74,7 @@ namespace Shiftshape
             // Reset tunables, then let abilities adjust them (wall slide, glide, ...)
             Context.GravityScale = gravityScale;
             Context.MaxFallSpeed = maxFallSpeed;
+            Context.JumpMultiplier = 1f;
             abilities.Tick(Context);
 
             HandleJump();
@@ -126,7 +130,7 @@ namespace Shiftshape
                 if (coyoteTimer > 0f)
                 {
                     var v = Context.Velocity;
-                    v.y = jumpVelocity;
+                    v.y = jumpVelocity * Context.JumpMultiplier;
                     Context.Velocity = v;
 
                     isJumping = true;

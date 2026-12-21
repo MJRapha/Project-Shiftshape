@@ -17,6 +17,11 @@ MonoBehaviour:
   icon: {fileID: 0}
   description: Hold toward a wall to slide down it slowly. Press Jump to kick off it.
   priority: 10
+  formName: Grasshopper Form
+  formDescription: 'Jump higher, jump again in mid-air, and your wall kicks hit twice as hard.'
+  formColor: {r: 0.55, g: 0.95, b: 0.45, a: 1}
+  formUpgradeFlag: boss:dew_mantis
+  formUpgradeDescription: 'Grasshopper Form: higher jumps, two air jumps and even stronger wall kicks. It also lasts longer.'
   slideSpeed: 2.5
   jumpVelocity: {x: 9, y: 13}
   controlLockTime: 0.15

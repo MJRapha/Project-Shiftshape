@@ -11,6 +11,7 @@ namespace Shiftshape
         public Rigidbody2D Body;
         public PlayerInputReader Input;
         public AbilityController Abilities;   // passed to enemies when an ability hits them (decides if they can be stolen from)
+        public PlayerHealth Health;
 
         // Sensors (written by PlayerController)
         public bool IsGrounded;
@@ -24,6 +25,8 @@ namespace Shiftshape
         // Tunables abilities may override during Tick (reset every FixedUpdate)
         public float GravityScale;
         public float MaxFallSpeed;
+        /// <summary>Scales the ground jump (Grasshopper Form jumps higher).</summary>
+        public float JumpMultiplier = 1f;
 
         // While > 0 the player cannot steer horizontally (e.g. right after a wall jump)
         public float ControlLockTimer;

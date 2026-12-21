@@ -46,6 +46,7 @@ namespace Shiftshape
         PlayerHeal heal;
         AbsorbInteractor absorb;
         AbilityController abilities;
+        ShiftFormController shift;
 
         // ---- UI
         Canvas canvas;
@@ -69,6 +70,22 @@ namespace Shiftshape
         Image bossFill, bossTrail;
         Text bossName;
         CanvasGroup bossGroup;
+
+        // ---- Shift Forms: a cell per ability in the bottom-left row, and the wheel
+        class AbilityCell
+        {
+            public AbilityData data;
+            public RectTransform root;
+            public Image edge;
+            public Image timer;     // radial: time left in the form
+            public RectTransform badge;   // "Q" over the selected form
+        }
+        readonly List<AbilityCell> cells = new List<AbilityCell>();
+        RectTransform wheel;
+        readonly List<RectTransform> wheelSlots = new List<RectTransform>();
+        readonly List<Image> wheelEdges = new List<Image>();
+        Text wheelTitle, wheelBody;
+        static readonly Color CellEdge = new Color(0.7f, 0.75f, 0.8f, 0.9f);
 
         // ---- state
         int shownHealth = -1;
@@ -322,6 +339,7 @@ namespace Shiftshape
         void BuildAbilities()
         {
             for (int i = abilityRow.childCount - 1; i >= 0; i--) Destroy(abilityRow.GetChild(i).gameObject);
+            cells.Clear();
             if (abilities == null) return;
 
             int n = 0;
@@ -330,7 +348,23 @@ namespace Shiftshape
                 string title = string.IsNullOrEmpty(data.displayName) ? data.name : data.displayName;
                 var cell = UIKit.Node(abilityRow, title, new Vector2(0f, 0f), new Vector2(n * 120f, 30f), new Vector2(64f, 64f));
                 UIKit.AddImage(UIKit.Stretch(cell, "Back"), UIKit.Circle, new Color(0.05f, 0.08f, 0.1f, 0.75f));
-                UIKit.AddImage(UIKit.Stretch(cell, "Edge"), UIKit.Ring, new Color(0.7f, 0.75f, 0.8f, 0.9f));
+                var edge = UIKit.AddImage(UIKit.Stretch(cell, "Edge"), UIKit.Ring, CellEdge);
+
+                var timerRt = UIKit.Stretch(cell, "Form Timer");
+                timerRt.offsetMin = new Vector2(-8f, -8f);
+                timerRt.offsetMax = new Vector2(8f, 8f);
+                var timer = UIKit.AddImage(timerRt, UIKit.Ring, data.formColor);
+                timer.type = Image.Type.Filled;
+                timer.fillMethod = Image.FillMethod.Radial360;
+                timer.fillOrigin = 2;   // top
+                timer.fillAmount = 0f;
+
+                var badge = UIKit.Node(cell, "Selected", new Vector2(1f, 1f), new Vector2(2f, 2f), new Vector2(28f, 28f));
+                UIKit.AddImage(UIKit.Stretch(badge, "Back"), UIKit.Circle, data.formColor);
+                UIKit.AddText(UIKit.Stretch(badge, "Key"), "Q", 17, TextAnchor.MiddleCenter, Color.black, false);
+                badge.gameObject.SetActive(false);
+
+                cells.Add(new AbilityCell { data = data, root = cell, edge = edge, timer = timer, badge = badge });
                 if (data.icon != null)
                 {
                     var iconRt = UIKit.Stretch(cell, "Icon");
@@ -348,6 +382,7 @@ namespace Shiftshape
                               title, 17, TextAnchor.MiddleCenter, new Color(1f, 1f, 1f, 0.85f));
                 n++;
             }
+            foreach (var c in cells) c.badge.SetAsLastSibling();   // drawn over the icon
         }
 
         // ================================================================ player hookup
@@ -362,6 +397,7 @@ namespace Shiftshape
             heal = health.GetComponent<PlayerHeal>();
             absorb = health.GetComponent<AbsorbInteractor>();
             abilities = health.GetComponent<AbilityController>();
+            shift = health.GetComponent<ShiftFormController>();
 
             BuildHearts(health.Max);
             shownHealth = health.Current;
@@ -407,8 +443,9 @@ namespace Shiftshape
 
         void OnEssenceChanged(int current, int max)
         {
-            // Essence is only spent on healing for now: once it goes down, the player knows how to heal.
-            if (current < lastEssence) hasHealed = true;
+            // Once Essence goes down from healing, the player knows how to heal.
+            // (Shift Forms spend it too: only a spend while healing counts.)
+            if (current < lastEssence && heal != null && heal.IsHealing) hasHealed = true;
             lastEssence = current;
 
             // An Essence Vessel adds an orb
@@ -437,6 +474,101 @@ namespace Shiftshape
             UpdateAbsorbBar();
             UpdateTexts();
             UpdateBossBar(dt);
+            UpdateForms();
+            UpdateWheel();
+        }
+
+        // ================================================================ Shift Forms
+
+        void UpdateForms()
+        {
+            var selected = shift != null ? shift.Selected : null;
+            var active = shift != null ? shift.Active : null;
+            foreach (var c in cells)
+            {
+                bool isSelected = selected != null && selected.Data == c.data;
+                bool isActive = active != null && active.Data == c.data;
+
+                if (c.badge.gameObject.activeSelf != isSelected) c.badge.gameObject.SetActive(isSelected);
+                c.edge.color = isSelected || isActive ? c.data.formColor : CellEdge;
+                float pulse = isActive ? 1.08f + 0.04f * Mathf.Sin(Time.unscaledTime * 8f) : isSelected ? 1.06f : 1f;
+                c.root.localScale = new Vector3(pulse, pulse, 1f);
+                c.timer.fillAmount = isActive && shift.Duration > 0f ? shift.TimeLeft / shift.Duration : 0f;
+            }
+        }
+
+        void UpdateWheel()
+        {
+            bool show = shift != null && shift.WheelOpen && shift.Forms.Count > 0;
+            if (!show)
+            {
+                if (wheel != null && wheel.gameObject.activeSelf) wheel.gameObject.SetActive(false);
+                return;
+            }
+
+            if (wheel == null || wheelSlots.Count != shift.Forms.Count) BuildWheel();
+            if (!wheel.gameObject.activeSelf) wheel.gameObject.SetActive(true);
+
+            for (int i = 0; i < wheelSlots.Count; i++)
+            {
+                bool hover = i == shift.WheelHover;
+                float s = hover ? 1.25f : 1f;
+                wheelSlots[i].localScale = new Vector3(s, s, 1f);
+                wheelEdges[i].color = hover ? shift.Forms[i].Data.formColor : CellEdge;
+            }
+
+            var data = shift.Forms[Mathf.Clamp(shift.WheelHover, 0, shift.Forms.Count - 1)].Data;
+            bool upgraded = ShiftFormController.IsUpgraded(data);
+            wheelTitle.text = data.formName + (upgraded ? " (upgraded)" : "");
+            wheelTitle.color = data.formColor;
+            wheelBody.text = upgraded && !string.IsNullOrEmpty(data.formUpgradeDescription) ? data.formUpgradeDescription : data.formDescription;
+        }
+
+        void BuildWheel()
+        {
+            if (wheel != null) Destroy(wheel.gameObject);
+            wheelSlots.Clear();
+            wheelEdges.Clear();
+
+            wheel = UIKit.Stretch(canvas.transform, "Form Wheel");
+            UIKit.AddImage(UIKit.Stretch(wheel, "Dim"), UIKit.Square, new Color(0f, 0f, 0f, 0.45f));
+            var center = UIKit.Node(wheel, "Center", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(560f, 560f));
+            UIKit.AddImage(UIKit.Stretch(center, "Disc"), UIKit.Circle, new Color(0.03f, 0.04f, 0.07f, 0.8f));
+            UIKit.AddImage(UIKit.Stretch(center, "Edge"), UIKit.Ring, new Color(0.7f, 0.75f, 0.8f, 0.5f));
+
+            const float radius = 185f;
+            int n = shift.Forms.Count;
+            for (int i = 0; i < n; i++)
+            {
+                var data = shift.Forms[i].Data;
+                float a = ShiftFormController.SlotAngle(i, n) * Mathf.Deg2Rad;
+                var slot = UIKit.Node(center, data.formName, new Vector2(0.5f, 0.5f),
+                                      new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * radius, new Vector2(96f, 96f));
+                UIKit.AddImage(UIKit.Stretch(slot, "Back"), UIKit.Circle, new Color(data.formColor.r * 0.3f, data.formColor.g * 0.3f, data.formColor.b * 0.3f, 0.95f));
+                wheelEdges.Add(UIKit.AddImage(UIKit.Stretch(slot, "Edge"), UIKit.Ring, CellEdge));
+                if (data.icon != null)
+                {
+                    var iconRt = UIKit.Stretch(slot, "Icon");
+                    iconRt.offsetMin = new Vector2(16f, 16f);
+                    iconRt.offsetMax = new Vector2(-16f, -16f);
+                    UIKit.AddImage(iconRt, data.icon, Color.white).preserveAspect = true;
+                }
+                else
+                {
+                    UIKit.AddText(UIKit.Stretch(slot, "Letter"), data.formName.Substring(0, 1).ToUpperInvariant(), 40,
+                                  TextAnchor.MiddleCenter, data.formColor);
+                }
+                wheelSlots.Add(slot);
+            }
+
+            wheelTitle = UIKit.AddText(center, "Title", new Vector2(0.5f, 0.5f), new Vector2(0f, 22f), new Vector2(300f, 40f),
+                                       "", 30, TextAnchor.MiddleCenter, Color.white);
+            wheelBody = UIKit.AddText(center, "Body", new Vector2(0.5f, 0.5f), new Vector2(0f, -40f), new Vector2(250f, 90f),
+                                      "", 17, TextAnchor.UpperCenter, new Color(0.85f, 0.88f, 0.9f, 1f));
+            UIKit.AddText(wheel, "Hint", new Vector2(0.5f, 0.5f), new Vector2(0f, -320f), new Vector2(900f, 34f),
+                          $"Point with the move keys / stick, let go of Q / LT to choose.  Tap Q / LT to use ({shift.EssenceCost} Essence).",
+                          22, TextAnchor.MiddleCenter, new Color(1f, 1f, 1f, 0.85f));
+            wheel.gameObject.SetActive(false);
         }
 
         void UpdateHearts(float dt)

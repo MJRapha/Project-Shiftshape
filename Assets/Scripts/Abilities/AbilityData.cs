@@ -17,6 +17,18 @@ namespace Shiftshape
         [Tooltip("Higher runs first when several abilities want the same jump press.")]
         public int priority;
 
+        [Header("Shift Form")]
+        [Tooltip("Name of the boosted form, e.g. Grasshopper Form. Empty = this ability has no form.")]
+        public string formName;
+        [TextArea] public string formDescription;
+        [Tooltip("The player is tinted this colour while the form is on.")]
+        public Color formColor = Color.white;
+        [Tooltip("Saved flag that upgrades the form, e.g. boss:dew_mantis.")]
+        public string formUpgradeFlag;
+        [TextArea] public string formUpgradeDescription;
+
+        public bool HasForm => !string.IsNullOrEmpty(formName);
+
         public abstract PlayerAbility CreateAbility();
 
         protected virtual void OnValidate()
