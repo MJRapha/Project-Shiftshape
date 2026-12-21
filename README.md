@@ -145,6 +145,17 @@ New pieces:
 - `HeartUpgrade` now has a **Kind**: *Heart* (+1 max heart) or *Essence Vessel* (+3 Essence capacity = one more heal orb). Both are saved.
 - Ordinary enemies: **Dew Slug** (`EnemyController`, patrols its platform, chases when close) and **Mist Bat** (`BatEnemyController` with no reward). Neither gives an ability. Bats slide along platforms and walls in their way (chasing, patrolling or backing off) instead of pushing into them; a chase that is still blocked backs off for a moment, a patrol that is still blocked turns around or starts its loop again from where it is.
 
+#### The boss: Gloamwing
+
+From the Glowworm Rest bench: the Bat's Roost, fly up into the Echo Chasm, onto the perch at its left end and into the high doorway. Stepping off the entry ledge closes the gate behind you.
+It fights in the air and mostly hovers high above you, so **Flight** is how you reach it (flaps + glide, and the ledges).
+- Phase 1: **Swoop** (flashes, then dives in an arc through where you stand and pulls up low on the far side: jump it; afterwards it hangs low and tired, dull green: easy to hit from the ground), **Echo Orbs** (a fan of slow glowing orbs aimed at you; they fly through ledges, so hiding behind one does not help: jump or fly between them) and **Crystal Shriek** (flies up under the ceiling and shrieks; crystals shake loose and fall, a mark shows where).
+- Phase 2 (half health, after a roar): faster, the swoop comes twice, more orbs, more crystals, and each crystal sends a short shockwave both ways along the floor where it shatters (jump them, or wait on a ledge).
+- Touching it hurts.
+- Beaten: the gate opens and the **Dusk Heart** appears on the high ledge (+1 max heart, standing in for the GDD's Shift Form upgrade). Saved; the boss does not come back.
+
+Tuning is on the `Gloamwing` object: health on `AbsorbTarget` (56 = 28 hits), hover height, speeds, timings and counts on `GloamwingBoss` (each pair is phase 1 / phase 2). New pieces: `GloamwingBoss`, `BossOrb` (the orbs); the crystals reuse the Golem's `FallingShard`.
+
 ### Zone 3: Porcelain Quarry
 
 East of the Dewfall Glade (where a new game starts), so it is seen early, but its cliff needs **Wall Jump**: it comes after the Grasshopper Grove.
@@ -199,7 +210,8 @@ West of the top of the Mossy Well, so like the Canopy it needs **Wall Jump**. Yo
 | Crystal Drop (`Shiftshape-CrystalDrop`, -198.5, -13.5) | A deep shaft: ledges zigzag down, and each step can be jumped back up. Two Mist Bats. Top left: a **sealed gate** (opened from the Echo Chasm). Bottom right: a **cracked wall** (Dash) in front of the Geode Nook |
 | Glowworm Rest (`Shiftshape-GlowwormRest`, -218.5, -13.5) | **Bench**, right before the Roost |
 | Bat's Roost (`Shiftshape-BatsRoost`, -254.5, -13.5) | The **Dusk Bat** (bigger, amber: the donor), circling low over the open floor. Hit it until it drops, then steal **Flight**. Ledges climb to a perch under a gap in the ceiling: fly up through it |
-| Echo Chasm (`Shiftshape-EchoChasm`, -244.5, 8.5) | You come up through the floor hole. A wide chasm over **crystal spikes** with one thin rock in the middle: flap and glide across. On the far side, a **lever** opens the gate into the Crystal Drop (the shortcut back). Bottom left: a **pitch-dark tunnel** |
+| Echo Chasm (`Shiftshape-EchoChasm`, -244.5, 8.5) | You come up through the floor hole. A wide chasm over **crystal spikes** with one thin rock in the middle: flap and glide across. On the far side, a **lever** opens the gate into the Crystal Drop (the shortcut back). Bottom left: a **pitch-dark tunnel**. High on the left wall, above a perch: the doorway to the **Gloamwing** |
+| Gloam Vault (`Shiftshape-GloamVault`, -284.5, 8.5) | The zone boss's arena (see below) |
 | Geode Nook (`Shiftshape-GeodeNook`, -178.5, -13.5) | Secret room behind the cracked wall: an **Essence Vessel** |
 
 Future locks:
