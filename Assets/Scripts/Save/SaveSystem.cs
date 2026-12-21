@@ -19,6 +19,7 @@ namespace Shiftshape
         public string[] flags = new string[0];        // one-time events: "boss:dew_mantis", "item:<id>"...
         public int bonusHearts;                       // extra max health from heart upgrades
         public int bonusEssence;                      // extra Essence capacity from Essence Vessels
+        public int shards;                            // money (PlayerWallet)
     }
 
     /// <summary>Tiny JSON save. One-time events (bosses beaten, items taken) go in `flags`.</summary>
@@ -28,7 +29,7 @@ namespace Shiftshape
 
         public static void Save(AbilityController abilities, Vector2 spawn, string spawnScene,
                                 IEnumerable<string> brokenIds, IEnumerable<string> visitedRooms, IEnumerable<string> mapZones,
-                                IEnumerable<string> flags, int bonusHearts, int bonusEssence)
+                                IEnumerable<string> flags, int bonusHearts, int bonusEssence, int shards)
         {
             var ids = new string[abilities.UnlockedIds.Count];
             int i = 0;
@@ -48,7 +49,8 @@ namespace Shiftshape
                 mapZones = new List<string>(mapZones).ToArray(),
                 flags = new List<string>(flags).ToArray(),
                 bonusHearts = bonusHearts,
-                bonusEssence = bonusEssence
+                bonusEssence = bonusEssence,
+                shards = shards
             };
 
             File.WriteAllText(FilePath, JsonUtility.ToJson(data, true));

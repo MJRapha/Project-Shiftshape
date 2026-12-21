@@ -64,6 +64,8 @@ namespace Shiftshape
 
             // Shift Forms (GDD): needs no setup in the scene
             if (GetComponent<ShiftFormController>() == null) gameObject.AddComponent<ShiftFormController>();
+            // Shards (money): no setup in the scene either
+            if (GetComponent<PlayerWallet>() == null) gameObject.AddComponent<PlayerWallet>();
         }
 
         void FixedUpdate()

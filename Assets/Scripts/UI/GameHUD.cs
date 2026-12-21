@@ -47,6 +47,7 @@ namespace Shiftshape
         AbsorbInteractor absorb;
         AbilityController abilities;
         ShiftFormController shift;
+        PlayerWallet wallet;
 
         // ---- UI
         Canvas canvas;
@@ -70,6 +71,10 @@ namespace Shiftshape
         Image bossFill, bossTrail;
         Text bossName;
         CanvasGroup bossGroup;
+        RectTransform shardRow;
+        Text shardText, shardGain;
+        float shardGainUntil, shardPop;
+        int shardGainSum;
 
         // ---- Shift Forms: a cell per ability in the bottom-left row, and the wheel
         class AbilityCell
@@ -218,6 +223,16 @@ namespace Shiftshape
             healHintText = UIKit.AddText(canvas.transform, "Heal Hint", topLeft, new Vector2(0f, 0f), new Vector2(360f, orbSize),
                                          "Hold K to heal", 22, TextAnchor.MiddleLeft, new Color(1f, 1f, 1f, 0.8f));
             healHintText.gameObject.SetActive(false);
+
+            // Shards (money), under the Essence orbs: a diamond, the total, and "+N" for a moment after picking some up
+            shardRow = UIKit.Node(canvas.transform, "Shards", topLeft, new Vector2(62f, -44f - heartSize - 16f - orbSize - 16f), new Vector2(400f, 34f));
+            UIKit.AddImage(shardRow, "Icon", new Vector2(0f, 0.5f), new Vector2(2f, 0f), new Vector2(28f, 28f), UIKit.Diamond,
+                           new Color(1f, 0.85f, 0.5f, 1f));
+            shardText = UIKit.AddText(shardRow, "Total", new Vector2(0f, 0.5f), new Vector2(42f, 0f), new Vector2(70f, 34f),
+                                      "0", 26, TextAnchor.MiddleLeft, Color.white);
+            shardGain = UIKit.AddText(shardRow, "Gain", new Vector2(0f, 0.5f), new Vector2(114f, 0f), new Vector2(140f, 34f),
+                                      "", 22, TextAnchor.MiddleLeft, new Color(1f, 0.85f, 0.5f, 1f));
+            shardRow.gameObject.SetActive(false);
 
             abilityRow = UIKit.Node(canvas.transform, "Abilities", new Vector2(0f, 0f), new Vector2(56f, 40f), new Vector2(800f, 100f));
 
@@ -398,6 +413,8 @@ namespace Shiftshape
             absorb = health.GetComponent<AbsorbInteractor>();
             abilities = health.GetComponent<AbilityController>();
             shift = health.GetComponent<ShiftFormController>();
+            wallet = health.GetComponent<PlayerWallet>();
+            if (wallet != null) wallet.Changed += OnShardsChanged;
 
             BuildHearts(health.Max);
             shownHealth = health.Current;
@@ -422,6 +439,7 @@ namespace Shiftshape
         {
             if (health != null) health.Changed -= OnHealthChanged;
             if (essence != null) essence.Changed -= OnEssenceChanged;
+            if (wallet != null) wallet.Changed -= OnShardsChanged;
             health = null;
         }
 
@@ -476,6 +494,36 @@ namespace Shiftshape
             UpdateBossBar(dt);
             UpdateForms();
             UpdateWheel();
+            UpdateShards(dt);
+        }
+
+        // ================================================================ Shards
+
+        void OnShardsChanged(int total, int change)
+        {
+            if (change > 0)
+            {
+                // Pickups close together add up into one "+N"
+                if (Time.unscaledTime > shardGainUntil) shardGainSum = 0;
+                shardGainSum += change;
+                shardGainUntil = Time.unscaledTime + 1.5f;
+                shardPop = 0.15f;
+            }
+        }
+
+        void UpdateShards(float dt)
+        {
+            // Shown once you have had some, so a new game's HUD stays clean
+            bool show = wallet != null && (wallet.Shards > 0 || shardGainSum > 0);
+            if (shardRow.gameObject.activeSelf != show) shardRow.gameObject.SetActive(show);
+            if (!show) return;
+
+            shardText.text = wallet.Shards.ToString();
+            bool gaining = Time.unscaledTime < shardGainUntil;
+            shardGain.text = gaining ? "+" + shardGainSum : "";
+            if (shardPop > 0f) shardPop -= dt;
+            float s = 1f + Mathf.Max(0f, shardPop) * 1.5f;
+            shardText.rectTransform.localScale = new Vector3(s, s, 1f);
         }
 
         // ================================================================ Shift Forms
@@ -682,7 +730,12 @@ namespace Shiftshape
         {
             bool showPrompt = promptFrame >= Time.frameCount - 1 && !string.IsNullOrEmpty(prompt) && !PauseMenu.IsOpen;
             if (promptBox.gameObject.activeSelf != showPrompt) promptBox.gameObject.SetActive(showPrompt);
-            if (showPrompt) promptText.text = prompt;
+            if (showPrompt)
+            {
+                promptText.text = prompt;
+                // Grow the box for longer prompts (a map seller's)
+                promptBox.sizeDelta = new Vector2(Mathf.Max(420f, promptText.preferredWidth + 60f), promptBox.sizeDelta.y);
+            }
 
             bool showMessage = Time.unscaledTime < messageUntil;
             if (messageBox.gameObject.activeSelf != showMessage) messageBox.gameObject.SetActive(showMessage);

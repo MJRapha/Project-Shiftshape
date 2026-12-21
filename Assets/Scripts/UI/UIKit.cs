@@ -13,7 +13,7 @@ namespace Shiftshape
         public static readonly Vector2 ReferenceResolution = new Vector2(1920f, 1080f);
 
         static Font font;
-        static Sprite heart, heartOutline, circle, ring, square;
+        static Sprite heart, heartOutline, circle, ring, square, diamond;
 
         public static Font Font
         {
@@ -112,6 +112,8 @@ namespace Shiftshape
             float d = x * x + y * y;
             return d <= 1f && d >= 0.78f * 0.78f;
         });
+        /// <summary>A diamond, for Shards (money).</summary>
+        public static Sprite Diamond => diamond != null ? diamond : diamond = Shape("Diamond", 64, (x, y) => Mathf.Abs(x) * 1.35f + Mathf.Abs(y) <= 1f);
         /// <summary>A plain white square, for bars and panels.</summary>
         public static Sprite Square => square != null ? square : square = Shape("Square", 8, (x, y) => true);
 

@@ -27,6 +27,10 @@ namespace Shiftshape
         [Tooltip("Off for bosses: they play their own death and hide themselves.")]
         [SerializeField] bool destroyOnDeath = true;
 
+        [Header("Shards (money)")]
+        [Tooltip("Shards dropped when it dies or is absorbed. -1 = automatic: half its health, or twice its health for a boss.")]
+        [SerializeField] int shardDrop = -1;
+
         [Header("Feedback")]
         [SerializeField] SpriteRenderer sprite;
         [SerializeField] Color staggerColor = new Color(0.6f, 1f, 1f);
@@ -95,6 +99,7 @@ namespace Shiftshape
             }
             else if (health <= 0)
             {
+                DropShards();
                 Died?.Invoke(this);
                 if (destroyOnDeath) Destroy(gameObject);
             }
@@ -112,6 +117,7 @@ namespace Shiftshape
             if (!CanBeAbsorbed || player == null) return false;
 
             player.Unlock(reward);
+            DropShards();
             Absorbed?.Invoke(this);
             Destroy(gameObject);   // TODO: play dissolve VFX / drop a corpse for lore
             return true;
@@ -121,6 +127,16 @@ namespace Shiftshape
         public void FailAbsorb()
         {
             if (CanBeAbsorbed) CloseWindow(recover: true);
+        }
+
+        /// <summary>Shards this enemy is worth (see Shard Drop).</summary>
+        public int ShardValue => shardDrop >= 0 ? shardDrop
+                               : destroyOnDeath ? Mathf.CeilToInt(maxHealth * 0.5f) : maxHealth * 2;
+
+        void DropShards()
+        {
+            var c = sprite != null ? sprite.bounds.center : transform.position;
+            ShardPickup.Spawn(c, ShardValue);
         }
 
         void OpenWindow()

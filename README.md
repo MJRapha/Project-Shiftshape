@@ -43,6 +43,26 @@ A donor you already stole from just dies normally.
 | Bat (`BatEnemy`, `BatEnemyController`) | Flight | `flight` | 3 mid-air flaps + glide |
 | Charger / GDD's Beetle (`BullEnemy`, `ChargerEnemyController`) | Armored Dash | `dash` | Burst forward, breaks cracked walls |
 
+## Shards and map sellers
+
+**Shards** are the money. Every enemy drops some when it dies (or when you absorb it): they burst out, bounce,
+and fly to you when you get close. The HUD shows your total under the Essence orbs (it appears once you have some), with "+N" as you pick them up.
+You keep them when you die. They are saved with the game (benches, new abilities, boss wins and purchases save).
+
+- Drop: half the enemy's health, rounded up (a 4-health Dew Slug drops 2), twice its health for a boss (the Dew Mantis drops 96).
+  Set **Shard Drop** on an enemy's `AbsorbTarget` to choose a number (-1 = automatic).
+- Enemies come back when you re-enter a room, so you can always earn more.
+
+Each zone has a **map seller** (the hooded purple figure where its free map used to lie). Stand next to it and press **F** / North to buy the zone's map:
+
+| Zone | Seller | Price |
+|---|---|---|
+| Dew Fields | Dewfall Glade, low ledge | 25 |
+| Twilight Caves | Dusk Passage, low ledge | 50 |
+| Porcelain Quarry | Quarry Rim, on top of the cliff | 75 |
+
+Code: `PlayerWallet` (the Shards, added to the player by `PlayerController`), `ShardPickup` (the drops), `MapSeller` (zone id + price).
+
 ## Shift Forms
 
 Every stolen ability has a **Shift Form**: a short boosted version of it that costs Essence (GDD).
@@ -76,7 +96,7 @@ All the numbers are on the ability assets (`Abilities Databases/`, "Form" header
 | `Enemies/` | Patrol/chase enemy (for ordinary enemies), Grasshopper (leaps at walls, clings, zig-zags up shafts, kicks off at the player; hops between walls when idle), Charger (telegraph, charge, recover), Bat (figure-eight patrol, dive, retreat) |
 | `World/` | `Bench` (heal, respawn point, save), `BreakableWall` (Dash gate), `KillZone` (pits, spikes, dew pools: back to where you entered the room), `ShortcutGate` (one-way shortcut, lever on one side), `HeartUpgrade` (Heart or Essence Vessel pickup) |
 | `Rooms/` | `RoomTransition` (fade, load a room, place the player, camera limits, visited rooms), `RoomDoor` (Touch, Interact, or Arrival: only a place to arrive at, like the start point), `Room` (room id + camera bounds), `PersistentObject` (keeps Player, camera, GameSession and UI alive across rooms) |
-| `Map/` | `WorldMap` (asset with every room's shape), `MapScreen` (the map: zones you have a map of, visited rooms brighter, benches, your position, stolen abilities), `MapPiece` (pickup that reveals a zone), `MapCapture` |
+| `Map/` | `WorldMap` (asset with every room's shape), `MapScreen` (the map: zones you have a map of, visited rooms brighter, benches, your position, stolen abilities), `MapSeller` (sells a zone's map for Shards), `MapPiece` (pickup that reveals a zone, for maps found lying around; only the Level1 training area uses one now), `MapCapture` |
 | `Editor/` | `WorldMapBuilder` (menu **Shiftshape > Rebuild World Map**) |
 | `Save/` | `SaveSystem` (JSON in `Application.persistentDataPath`: abilities, last bench and its room, broken walls, visited rooms, found maps) and `GameSession` (load on start, continue in the bench's room, autosave on steal) |
 | `Camera/` | `CameraFollow2D` (smooth follow, look-ahead, level bounds) |
@@ -103,7 +123,7 @@ Each room is its own scene (`Assets/Scenes/`). `Shiftshape-Room02` is a small ex
 
 ### The map
 
-The map is not revealed automatically (GDD): a zone shows on the map only after its **map piece** is found (`MapPiece`, the parchment-coloured square on the low ledge in the Dewfall Glade; Level1 has one too). Level1 belongs to its own `training` zone, so it is not drawn on the Dew Fields map.
+The map is not revealed automatically (GDD): a zone shows on the map only after its map is **bought** from the zone's **map seller** (see Shards and map sellers below). Level1 still has a free map piece (`MapPiece`). Level1 belongs to its own `training` zone, so it is not drawn on the Dew Fields map.
 The map opens on **the zone you are in** (if you have its map); rooms of the other zones you have maps of show faded around it. **Q / gamepad Y** switches to the **whole map** (with each zone's name) and back. **Zoom**: mouse wheel, `+` / `-`, gamepad LB / RB. **Move** the map: WASD / arrows, left stick / d-pad, or drag with the mouse. **C / right stick click** centres it on you. How far you can zoom, the zoom step and the move speed are on `MapScreen`.
 Rooms you have been in are brighter than those you haven't. Broken cracked walls disappear from the map. The side panel shows your maps, stolen abilities and a legend; colors are on the `MapScreen` component. Zone names are set in the `World Map` asset (`Assets/Scripts/Map`).
 Buying maps from a seller is not in yet (the GDD has no currency so far).
@@ -147,7 +167,7 @@ The way through the zone, east to west (map coordinates in brackets are the Room
 
 | Room (scene) | What's there |
 |---|---|
-| Dewfall Glade (`Shiftshape-DewfallGlade`, -21, -5.5) | **Where a new game starts** (the `Start` Arrival door). A Dew Slug to learn the attack on, the **Dew Fields map** on a low ledge. Level1's door arrives here too (`Training Arrival`) |
+| Dewfall Glade (`Shiftshape-DewfallGlade`, -21, -5.5) | **Where a new game starts** (the `Start` Arrival door). A Dew Slug to learn the attack on, the Dew Fields **map seller** on a low ledge (25 Shards). Level1's door arrives here too (`Training Arrival`) |
 | Room02 (`Shiftshape-Room02`, -54.5, -5.5) | **Bench**. Links the Glade (east) and the Meadow (west) |
 | Grasshopper Grove (`Shiftshape-GrasshopperGrove`, -128.5, -5.5) | The **Grasshopper**, hopping between two hanging walls (walk under them). Steal **Wall Jump** from it |
 | Dew Meadow (`Shiftshape-DewMeadow`, -102.5, -5.5) | Rolling floor with two **dew pools** (hazards: jump them), a hill, Dew Slugs and a Mist Bat. A mossy ledge high up under a log in the ceiling: the Canopy shortcut |
@@ -187,7 +207,7 @@ East of the Dewfall Glade (where a new game starts), so it is seen early, but it
 
 | Room (scene) | What's there |
 |---|---|
-| Quarry Rim (`Shiftshape-QuarryRim`, 9, -5.5) | A porcelain cliff: wall-jump up between the hanging wall and the cliff face. On top, the **Porcelain Quarry map** and a Dew Slug |
+| Quarry Rim (`Shiftshape-QuarryRim`, 9, -5.5) | A porcelain cliff: wall-jump up between the hanging wall and the cliff face. On top, the Porcelain Quarry **map seller** (75 Shards) and a Dew Slug |
 | Shard Slope (`Shiftshape-ShardSlope`, 39, -10) | Ledges stepping down over **porcelain spikes** (back to the entrance if you fall), a Mist Bat |
 | Bull's Pit (`Shiftshape-BullsPit`, 71, -10) | The **Bull** (it flashes red, then charges: jump over it or onto a ledge). Steal **Armored Dash** from it, then dash through the **cracked wall** on the right |
 | Kiln Rest (`Shiftshape-KilnRest`, 105, -10) | A **bench** behind the cracked wall. A sealed **hatch** in the floor (opened from below: the lift shortcut) |
@@ -200,7 +220,7 @@ East of the Dewfall Glade (where a new game starts), so it is seen early, but it
 | Old Mine Tunnel (`Shiftshape-OldMineTunnel`, 114, -40) | From the bottom of the shaft back west, under the Gallery. A Dew Slug, a Shard Beetle. A **pitch-dark passage** in the ceiling |
 | Lift Chimney (`Shiftshape-LiftChimney`, 104, -40) | A narrow shaft to wall-jump up. At the top a **lever** opens the hatch into the Kiln Rest: the shortcut. Once open, the hatch is also a quick drop from the Kiln Rest down to the tunnel and the boss |
 
-The zone has its own map piece (`porcelain_quarry`), so it shows on the map separately from the Dew Fields.
+The zone has its own map (`porcelain_quarry`), so it shows on the map separately from the Dew Fields.
 
 Future locks:
 1. **Flight**: the gap in the Shattered Gallery's ceiling, up to the Gallery Loft (Hidden Heart).
@@ -229,7 +249,7 @@ West of the top of the Mossy Well, so like the Canopy it needs **Wall Jump**. Yo
 
 | Room (scene) | What's there |
 |---|---|
-| Dusk Passage (`Shiftshape-DuskPassage`, -178.5, 14.5) | The **Twilight Caves map** on a low ledge, a Dew Slug and a Mist Bat. A high shelf over a rock holds a **Hidden Heart** (too high to jump to, even from the rock) |
+| Dusk Passage (`Shiftshape-DuskPassage`, -178.5, 14.5) | The Twilight Caves **map seller** on a low ledge (50 Shards), a Dew Slug and a Mist Bat. A high shelf over a rock holds a **Hidden Heart** (too high to jump to, even from the rock) |
 | Crystal Drop (`Shiftshape-CrystalDrop`, -198.5, -13.5) | A deep shaft: ledges zigzag down, and each step can be jumped back up. Two Mist Bats. Top left: a **sealed gate** (opened from the Echo Chasm). Bottom right: a **cracked wall** (Dash) in front of the Geode Nook |
 | Glowworm Rest (`Shiftshape-GlowwormRest`, -218.5, -13.5) | **Bench**, right before the Roost |
 | Bat's Roost (`Shiftshape-BatsRoost`, -254.5, -13.5) | The **Dusk Bat** (bigger, amber: the donor), circling low over the open floor. Hit it until it drops, then steal **Flight**. Ledges climb to a perch under a gap in the ceiling: fly up through it |
@@ -257,7 +277,7 @@ Done (Vertical Slice, combat): attacks in 4 directions, down-strike pogo, hit st
 
 Done (Vertical Slice, rooms): room-to-room transitions with fades, rooms that carry the player, camera and UI over, per-room camera limits, bench and death respawn across rooms, visited rooms saved.
 
-Done (Vertical Slice, map): world map asset + rebuild tool, map pieces per zone, map screen with visited rooms, benches, position and stolen abilities.
+Done (Vertical Slice, map): world map asset + rebuild tool, maps per zone, map screen with visited rooms, benches, position and stolen abilities.
 
 Done (Vertical Slice, boss): the Dew Mantis with its own arena, two phases, gate, boss bar, heart reward, saved defeat.
 
@@ -269,7 +289,9 @@ Done (Vertical Slice, UI): HUD with hearts, Essence orbs and stolen abilities, p
 
 Done (Alpha, Shift Forms): Grasshopper, Bat and Beetle Forms paid with Essence, a form wheel, and boss upgrades.
 
-Not yet: buying maps, more bosses, a hit flash on enemies,
+Done (Alpha, economy): Shards dropped by enemies, a HUD counter, a map seller in each zone.
+
+Not yet: other things to buy, more bosses, a hit flash on enemies,
 fast travel between benches, art and audio.
 
 Jump: `jumpVelocity` 17 with `gravityScale` 4 reaches the GDD's 3.5 units at full hold (a tap is about 1.1).

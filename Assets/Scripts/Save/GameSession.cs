@@ -24,6 +24,9 @@ namespace Shiftshape
         [SerializeField] string startScene = "Shiftshape-DewfallGlade";
         [SerializeField] string startDoorId = "S";
         PlayerEssence essence;
+        PlayerWallet wallet;
+        // Added by PlayerController in its own Awake, so looked up when first needed
+        PlayerWallet Wallet => wallet != null ? wallet : wallet = player != null ? player.GetComponent<PlayerWallet>() : null;
 
         /// <summary>How the title screen started this run.</summary>
         public enum StartMode { Continue, NewGame, Training }
@@ -117,6 +120,7 @@ namespace Shiftshape
                 abilities.RestoreFrom(loaded.abilityIds);
                 if (loaded.bonusHearts > 0) player.AddMaxHealth(loaded.bonusHearts);
                 if (loaded.bonusEssence > 0 && essence != null) essence.AddMax(loaded.bonusEssence);
+                if (Wallet != null) Wallet.Restore(loaded.shards);
             }
 
             // Where to continue. A save whose spot is in the scene Play was pressed in (the Level1 training area,
@@ -171,7 +175,7 @@ namespace Shiftshape
 
         public bool HasMap(string zoneId) => !string.IsNullOrEmpty(zoneId) && mapZones.Contains(zoneId);
 
-        /// <summary>A map was found (MapPiece): show this zone on the map. Saved at once.</summary>
+        /// <summary>A map was found (MapPiece) or bought (MapSeller): show this zone on the map. Saved at once.</summary>
         public void RevealZone(string zoneId)
         {
             if (string.IsNullOrEmpty(zoneId) || !mapZones.Add(zoneId)) return;
@@ -192,7 +196,7 @@ namespace Shiftshape
         {
             if (player == null || abilities == null || Training || !begun) return;
             SaveSystem.Save(abilities, player.SpawnPoint, player.SpawnScene, brokenIds, visitedRooms, mapZones,
-                            flags, player.BonusHearts, essence != null ? essence.BonusMax : 0);
+                            flags, player.BonusHearts, essence != null ? essence.BonusMax : 0, Wallet != null ? Wallet.Shards : 0);
         }
 
         [ContextMenu("Delete Save")]

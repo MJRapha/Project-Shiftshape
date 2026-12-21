@@ -7,7 +7,7 @@ namespace Shiftshape
 {
     /// <summary>
     /// The map. Press Tab (gamepad Select) to open or close it; the game pauses while it is open.
-    /// GDD rule: the map is not revealed automatically. A zone appears only once its map has been found (MapPiece).
+    /// GDD rule: the map is not revealed automatically. A zone appears only once its map has been found (MapPiece) or bought (MapSeller).
     /// Then all its rooms show, brighter where you have been, with benches, cracked walls and your position.
     /// A side panel lists your maps, your stolen abilities (with the ability's icon if it has one) and a legend.
     /// Built from code in the same style as the HUD (which hides while the map is open).

@@ -1328,7 +1328,7 @@ GameObject:
   - component: {fileID: 1990048347}
   - component: {fileID: 808856007}
   m_Layer: 0
-  m_Name: MapPiece (Porcelain Quarry)
+  m_Name: Map Seller (Porcelain Quarry)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1343,8 +1343,8 @@ Transform:
   m_GameObject: {fileID: 610470021}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 19, y: 10.8, z: 0}
-  m_LocalScale: {x: 0.6, y: 0.6, z: 1}
+  m_LocalPosition: {x: 19, y: 10.7, z: 0}
+  m_LocalScale: {x: 0.8, y: 1.4, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
@@ -1397,7 +1397,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 2
   m_Sprite: {fileID: 7482667652216324306, guid: 311925a002f4447b3a28927169b83ea6, type: 3}
-  m_Color: {r: 0.85, g: 0.75, b: 0.5, a: 1}
+  m_Color: {r: 0.55, g: 0.48, b: 0.7, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -1451,7 +1451,7 @@ BoxCollider2D:
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 1, y: 1}
+  m_Size: {x: 3, y: 1.2}
   m_EdgeRadius: 0
 --- !u!114 &808856007
 MonoBehaviour:
@@ -1462,9 +1462,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 610470021}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0e3bc5740c2c47c7b4bf094a8d932627, type: 3}
+  m_Script: {fileID: 11500000, guid: 83e31f94ce5f4b1f8a2fda58841cd3d3, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Shiftshape.MapPiece
+  m_EditorClassIdentifier: Assembly-CSharp::Shiftshape.MapSeller
   zoneId: porcelain_quarry
 --- !u!1 &353090568
 GameObject:
