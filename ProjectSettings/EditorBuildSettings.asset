@@ -86,6 +86,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Shiftshape-LiftChimney.unity
     guid: 4efe9acfc19048bbaa0569958968158c
+  - enabled: 1
+    path: Assets/Scenes/Shiftshape-GloamVault.unity
+    guid: 05e5c97588d64840ab328557e6fe81e2
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
   m_UseUCBPForAssetBundles: 0

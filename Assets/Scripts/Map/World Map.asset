@@ -1129,7 +1129,17 @@ MonoBehaviour:
       x: -244.5
       y: 12.5
       width: 1
-      height: 11
+      height: 6
+    - serializedVersion: 2
+      x: -244.5
+      y: 21.5
+      width: 1
+      height: 2
+    - serializedVersion: 2
+      x: -241.5
+      y: 14
+      width: 4
+      height: 0.5
     - serializedVersion: 2
       x: -244.5
       y: 9.5
@@ -1572,6 +1582,63 @@ MonoBehaviour:
       x: 111
       y: -14.5
       width: 2
+      height: 0.5
+    breakables: []
+    benches: []
+  - id: Shiftshape-GloamVault
+    zoneId: twilight_caves
+    scene: Shiftshape-GloamVault
+    bounds:
+      serializedVersion: 2
+      x: -284.5
+      y: 8.5
+      width: 40
+      height: 24
+    solids:
+    - serializedVersion: 2
+      x: -284.5
+      y: 8.5
+      width: 40
+      height: 1
+    - serializedVersion: 2
+      x: -284.5
+      y: 31.5
+      width: 40
+      height: 1
+    - serializedVersion: 2
+      x: -284.5
+      y: 9.5
+      width: 1
+      height: 22
+    - serializedVersion: 2
+      x: -245.5
+      y: 9.5
+      width: 1
+      height: 9
+    - serializedVersion: 2
+      x: -245.5
+      y: 21.5
+      width: 1
+      height: 10
+    - serializedVersion: 2
+      x: -250.5
+      y: 18
+      width: 5
+      height: 0.5
+    - serializedVersion: 2
+      x: -279.5
+      y: 14
+      width: 4
+      height: 0.5
+    - serializedVersion: 2
+      x: -257.5
+      y: 14
+      width: 4
+      height: 0.5
+    - serializedVersion: 2
+      x: -268.5
+      y: 20
+      width: 6
       height: 0.5
     breakables: []
     benches: []
