@@ -75,7 +75,7 @@ namespace Shiftshape
             string clip;
             float fps;
             bool loop = true;
-            bool wall = false;
+            bool wall = false;   // true = show the sprite mirrored (looking away from Facing)
             float sinceSwing = melee != null ? Time.time - melee.LastSwingTime : 99f;
             if (health != null && health.RecentlyHurt) { clip = "hurt"; fps = 1f; }
             else if (sinceSwing < AttackTime)
@@ -93,7 +93,13 @@ namespace Shiftshape
                 // Pressed against the wall, but looking out at where the jump will go
                 clip = "wall"; fps = 1f; wall = true;
             }
-            else if (!ctx.IsGrounded) { clip = v.y > 0.5f ? "jump" : "fall"; fps = 8f; }
+            else if (!ctx.IsGrounded)
+            {
+                clip = v.y > 0.5f ? "jump" : "fall"; fps = 8f;
+                // In the air, look where the body is flying. After a wall jump the player usually still holds toward
+                // the wall (which turns Facing back to it), but the jump carries them away from it.
+                if (Mathf.Abs(v.x) > 2f && Mathf.Sign(v.x) != ctx.Facing) wall = true;   // flipped, like on the wall
+            }
             else if (Mathf.Abs(v.x) > 0.5f) { clip = "run"; fps = Mathf.Lerp(7f, 13f, Mathf.Abs(v.x) / 8f); }
             else { clip = "idle"; fps = 5f; }
 
