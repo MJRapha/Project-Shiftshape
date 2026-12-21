@@ -11,8 +11,6 @@ namespace Shiftshape
         float kickTimer;
         int kickDir;
         readonly HashSet<AbsorbTarget> kicked = new HashSet<AbsorbTarget>();
-        int airJumpsUsed;
-
         int KickDamage => !FormActive ? d.kickDamage : FormUpgraded ? d.upgradedKickDamage : d.formKickDamage;
         int AirJumps => !FormActive ? 0 : FormUpgraded ? d.upgradedAirJumps : d.formAirJumps;
 
@@ -20,7 +18,8 @@ namespace Shiftshape
 
         public override void Tick(PlayerContext ctx)
         {
-            if (ctx.IsGrounded || ctx.TouchingWall) airJumpsUsed = 0;
+            // Grasshopper Form: a wall refills the air jumps
+            if (FormActive && ctx.TouchingWall) ctx.AirJumpsUsed = 0;
             if (FormActive) ctx.JumpMultiplier = FormUpgraded ? d.upgradedJumpMultiplier : d.formJumpMultiplier;
 
             // Slide only while falling and pressing toward the wall
@@ -43,9 +42,10 @@ namespace Shiftshape
             if (ctx.IsGrounded) return false;
             if (!ctx.TouchingWall)
             {
-                // Grasshopper Form: extra jumps in mid-air
-                if (airJumpsUsed >= AirJumps) return false;
-                airJumpsUsed++;
+                // Grasshopper Form: extra jumps in mid-air. They share the count with Flight's flaps,
+                // so with Flight they are the first (stronger) of the flaps, not extra ones.
+                if (ctx.AirJumpsUsed >= AirJumps) return false;
+                ctx.AirJumpsUsed++;
                 var v = ctx.Velocity;
                 v.y = d.formAirJumpVelocity;
                 ctx.Velocity = v;

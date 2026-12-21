@@ -21,7 +21,7 @@ MonoBehaviour:
   formDescription: 'Dashes recharge at once, chain in the air, and smash through enemies.'
   formColor: {r: 1.0, g: 0.7, b: 0.35, a: 1}
   formUpgradeFlag: boss:porcelain_golem
-  formUpgradeDescription: 'Beetle Form: more dashes in the air, harder hits, and nothing can hurt you while you dash. It also lasts longer.'
+  formUpgradeDescription: 'More dashes in the air, harder hits, and nothing can hurt you while you dash. It also lasts longer.'
   dashSpeed: 22
   dashDuration: 0.18
   cooldown: 0.35

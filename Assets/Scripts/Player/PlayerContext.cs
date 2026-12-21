@@ -28,6 +28,12 @@ namespace Shiftshape
         /// <summary>Scales the ground jump (Grasshopper Form jumps higher).</summary>
         public float JumpMultiplier = 1f;
 
+        /// <summary>
+        /// Jumps used in mid-air since the ground: Flight's flaps and Grasshopper Form's air jumps share it,
+        /// so the two don't add up. PlayerController resets it on the ground.
+        /// </summary>
+        public int AirJumpsUsed;
+
         // While > 0 the player cannot steer horizontally (e.g. right after a wall jump)
         public float ControlLockTimer;
 

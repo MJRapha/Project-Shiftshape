@@ -109,6 +109,7 @@ namespace Shiftshape
             {
                 coyoteTimer = coyoteTime;
                 isJumping = false;
+                Context.AirJumpsUsed = 0;
             }
             else
             {

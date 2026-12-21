@@ -58,7 +58,7 @@ Every stolen ability has a **Shift Form**: a short boosted version of it that co
 
 | Form (ability) | What it does | Upgraded by | Upgraded |
 |---|---|---|---|
-| Grasshopper Form (Wall Jump) | Ground jumps 15% faster take-off, 1 extra jump in mid-air (refilled on the ground or a wall), wall kicks deal 4 | Dew Mantis | 25% jump, 2 air jumps, wall kicks deal 6, 9 s |
+| Grasshopper Form (Wall Jump) | Ground jumps 15% faster take-off, 1 extra jump in mid-air (refilled on the ground or a wall; with Flight it is the first of your 3 flaps, not an extra one: they share one count), wall kicks deal 4 | Dew Mantis | 25% jump, 2 air jumps, wall kicks deal 6, 9 s |
 | Bat Form (Flight) | Unlimited flaps. **Down + Jump** in the air dives (3 damage to what it lands on, bounces you up) | Gloamwing | Stronger flaps, dive deals 5 and can't be hurt, 9 s |
 | Beetle Form (Armored Dash) | Dashes recharge at once, 3 in the air, and smash through enemies (2 damage each, a short safety after a hit) | Porcelain Golem | 5 air dashes, 4 damage, can't be hurt while dashing, 9 s |
 

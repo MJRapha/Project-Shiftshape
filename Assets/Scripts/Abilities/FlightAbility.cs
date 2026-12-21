@@ -5,7 +5,6 @@ namespace Shiftshape
     public class FlightAbility : PlayerAbility
     {
         readonly FlightAbilityData d;
-        int flapsUsed;
         bool diving;
 
         public FlightAbility(FlightAbilityData data) : base(data) => d = data;
@@ -20,11 +19,7 @@ namespace Shiftshape
                 return;
             }
 
-            if (ctx.IsGrounded)
-            {
-                flapsUsed = 0;
-                return;
-            }
+            if (ctx.IsGrounded) return;
 
             // Glide: hold jump while falling
             if (ctx.Input.JumpHeld && ctx.Velocity.y < 0f)
@@ -44,12 +39,13 @@ namespace Shiftshape
             }
 
             // Bat Form: flaps are unlimited
-            if (!FormActive && flapsUsed >= d.maxFlaps) return false;
+            // Flaps share the count with Grasshopper Form's air jumps (PlayerContext.AirJumpsUsed)
+            if (!FormActive && ctx.AirJumpsUsed >= d.maxFlaps) return false;
 
             var v = ctx.Velocity;
             v.y = FlapVelocity;
             ctx.Velocity = v;
-            flapsUsed++;
+            ctx.AirJumpsUsed++;
             return true;
         }
 
@@ -78,7 +74,7 @@ namespace Shiftshape
             if (!hitAny) return;
 
             diving = false;
-            flapsUsed = 0;
+            ctx.AirJumpsUsed = 0;
             ctx.Velocity = new Vector2(ctx.Velocity.x, FlapVelocity);
             HitStop.Trigger(0.05f);
             CameraFollow2D.Shake(0.15f, 0.2f);

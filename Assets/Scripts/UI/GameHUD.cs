@@ -84,7 +84,7 @@ namespace Shiftshape
         RectTransform wheel;
         readonly List<RectTransform> wheelSlots = new List<RectTransform>();
         readonly List<Image> wheelEdges = new List<Image>();
-        Text wheelTitle, wheelBody;
+        Text wheelTitle, wheelUpgraded, wheelBody;
         static readonly Color CellEdge = new Color(0.7f, 0.75f, 0.8f, 0.9f);
 
         // ---- state
@@ -519,8 +519,9 @@ namespace Shiftshape
 
             var data = shift.Forms[Mathf.Clamp(shift.WheelHover, 0, shift.Forms.Count - 1)].Data;
             bool upgraded = ShiftFormController.IsUpgraded(data);
-            wheelTitle.text = data.formName + (upgraded ? " (upgraded)" : "");
+            wheelTitle.text = data.formName;
             wheelTitle.color = data.formColor;
+            if (wheelUpgraded.gameObject.activeSelf != upgraded) wheelUpgraded.gameObject.SetActive(upgraded);
             wheelBody.text = upgraded && !string.IsNullOrEmpty(data.formUpgradeDescription) ? data.formUpgradeDescription : data.formDescription;
         }
 
@@ -532,41 +533,51 @@ namespace Shiftshape
 
             wheel = UIKit.Stretch(canvas.transform, "Form Wheel");
             UIKit.AddImage(UIKit.Stretch(wheel, "Dim"), UIKit.Square, new Color(0f, 0f, 0f, 0.45f));
-            var center = UIKit.Node(wheel, "Center", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(560f, 560f));
-            UIKit.AddImage(UIKit.Stretch(center, "Disc"), UIKit.Circle, new Color(0.03f, 0.04f, 0.07f, 0.8f));
-            UIKit.AddImage(UIKit.Stretch(center, "Edge"), UIKit.Ring, new Color(0.7f, 0.75f, 0.8f, 0.5f));
+            var center = UIKit.Node(wheel, "Center", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(640f, 640f));
+            // A thin light edge: a slightly bigger disc behind the dark one (the ring sprite gets too thick this big)
+            UIKit.AddImage(UIKit.Stretch(center, "Edge"), UIKit.Circle, new Color(0.7f, 0.75f, 0.8f, 0.35f));
+            var disc = UIKit.Stretch(center, "Disc");
+            disc.offsetMin = new Vector2(4f, 4f);
+            disc.offsetMax = new Vector2(-4f, -4f);
+            UIKit.AddImage(disc, UIKit.Circle, new Color(0.03f, 0.04f, 0.07f, 0.88f));
 
-            const float radius = 185f;
+            const float radius = 225f;
             int n = shift.Forms.Count;
             for (int i = 0; i < n; i++)
             {
                 var data = shift.Forms[i].Data;
                 float a = ShiftFormController.SlotAngle(i, n) * Mathf.Deg2Rad;
                 var slot = UIKit.Node(center, data.formName, new Vector2(0.5f, 0.5f),
-                                      new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * radius, new Vector2(96f, 96f));
+                                      new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * radius, new Vector2(120f, 120f));
                 UIKit.AddImage(UIKit.Stretch(slot, "Back"), UIKit.Circle, new Color(data.formColor.r * 0.3f, data.formColor.g * 0.3f, data.formColor.b * 0.3f, 0.95f));
                 wheelEdges.Add(UIKit.AddImage(UIKit.Stretch(slot, "Edge"), UIKit.Ring, CellEdge));
                 if (data.icon != null)
                 {
                     var iconRt = UIKit.Stretch(slot, "Icon");
-                    iconRt.offsetMin = new Vector2(16f, 16f);
-                    iconRt.offsetMax = new Vector2(-16f, -16f);
+                    iconRt.offsetMin = new Vector2(20f, 20f);
+                    iconRt.offsetMax = new Vector2(-20f, -20f);
                     UIKit.AddImage(iconRt, data.icon, Color.white).preserveAspect = true;
                 }
                 else
                 {
-                    UIKit.AddText(UIKit.Stretch(slot, "Letter"), data.formName.Substring(0, 1).ToUpperInvariant(), 40,
+                    // The animal's name (Bat and Beetle share a first letter)
+                    string animal = data.formName.Replace(" Form", "");
+                    UIKit.AddText(UIKit.Stretch(slot, "Name"), animal, animal.Length > 8 ? 16 : 20,
                                   TextAnchor.MiddleCenter, data.formColor);
                 }
                 wheelSlots.Add(slot);
             }
 
-            wheelTitle = UIKit.AddText(center, "Title", new Vector2(0.5f, 0.5f), new Vector2(0f, 22f), new Vector2(300f, 40f),
+            // Centre text: name, an "Upgraded" line, then what it does. Kept inside the ring of slots.
+            wheelTitle = UIKit.AddText(center, "Title", new Vector2(0.5f, 0.5f), new Vector2(0f, 62f), new Vector2(300f, 40f),
                                        "", 30, TextAnchor.MiddleCenter, Color.white);
-            wheelBody = UIKit.AddText(center, "Body", new Vector2(0.5f, 0.5f), new Vector2(0f, -40f), new Vector2(250f, 90f),
-                                      "", 17, TextAnchor.UpperCenter, new Color(0.85f, 0.88f, 0.9f, 1f));
-            UIKit.AddText(wheel, "Hint", new Vector2(0.5f, 0.5f), new Vector2(0f, -320f), new Vector2(900f, 34f),
-                          $"Point with the move keys / stick, let go of Q / LT to choose.  Tap Q / LT to use ({shift.EssenceCost} Essence).",
+            wheelTitle.horizontalOverflow = HorizontalWrapMode.Overflow;
+            wheelUpgraded = UIKit.AddText(center, "Upgraded", new Vector2(0.5f, 0.5f), new Vector2(0f, 28f), new Vector2(300f, 26f),
+                                          "Upgraded", 18, TextAnchor.MiddleCenter, new Color(1f, 0.85f, 0.4f, 1f));
+            wheelBody = UIKit.AddText(center, "Body", new Vector2(0.5f, 0.5f), new Vector2(0f, -55f), new Vector2(250f, 120f),
+                                      "", 17, TextAnchor.MiddleCenter, new Color(0.85f, 0.88f, 0.9f, 1f));
+            UIKit.AddText(wheel, "Hint", new Vector2(0.5f, 0.5f), new Vector2(0f, -360f), new Vector2(1000f, 34f),
+                          $"Point with the move keys / stick, let go of Q / LT to choose.   Tap Q / LT to use ({shift.EssenceCost} Essence).",
                           22, TextAnchor.MiddleCenter, new Color(1f, 1f, 1f, 0.85f));
             wheel.gameObject.SetActive(false);
         }

@@ -21,7 +21,7 @@ MonoBehaviour:
   formDescription: 'Flap as often as you like. Hold Down and press Jump in the air to dive onto enemies.'
   formColor: {r: 0.7, g: 0.55, b: 1.0, a: 1}
   formUpgradeFlag: boss:gloamwing
-  formUpgradeDescription: 'Bat Form: stronger flaps, a harder dive, and nothing can hurt you while you dive. It also lasts longer.'
+  formUpgradeDescription: 'Stronger flaps, a harder dive, and nothing can hurt you while you dive. It also lasts longer.'
   maxFlaps: 3
   flapVelocity: 11
   glideFallSpeed: 2
