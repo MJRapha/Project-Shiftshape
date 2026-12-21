@@ -66,6 +66,8 @@ namespace Shiftshape
             if (GetComponent<ShiftFormController>() == null) gameObject.AddComponent<ShiftFormController>();
             // Shards (money): no setup in the scene either
             if (GetComponent<PlayerWallet>() == null) gameObject.AddComponent<PlayerWallet>();
+            // The Shifter's pixel-art frames (Resources/Characters/Shifter)
+            if (GetComponent<PlayerSpriteAnimator>() == null) gameObject.AddComponent<PlayerSpriteAnimator>();
         }
 
         void FixedUpdate()
@@ -145,6 +147,8 @@ namespace Shiftshape
                     // A stolen ability (wall jump, flap...) consumed the press
                     isJumping = false;
                     jumpBufferTimer = 0f;
+                    // Face where it sends us (a wall jump goes away from the wall the player was facing)
+                    if (Mathf.Abs(Context.Velocity.x) > 1f) SetFacing(Context.Velocity.x > 0f ? 1 : -1);
                 }
             }
 

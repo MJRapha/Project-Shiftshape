@@ -23,6 +23,8 @@ namespace Shiftshape
         public bool IsFull => Current >= Max;
         /// <summary>True while a move makes the player untouchable (an upgraded form's dash or dive).</summary>
         public bool Immune => Time.time < immuneUntil;
+        /// <summary>True for a moment after taking damage (the hurt frame).</summary>
+        public bool RecentlyHurt => invulnTimer > invulnerabilityTime - 0.3f;
         float immuneUntil;
 
         /// <summary>No damage for the next few seconds. Moves call it every physics step while they last.</summary>
