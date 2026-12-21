@@ -9,7 +9,8 @@ namespace Shiftshape
     ///  - Down strike (pogo): hitting an enemy or a hazard (KillZone) below bounces the player up.
     ///  - Each enemy hit gives Essence, pushes the enemy back a little and freezes the game for a moment (hit stop).
     ///  - A forward hit pushes the player back slightly (recoil).
-    /// Until there are attack animations, a white rectangle flashes where the hit lands.
+    /// A pixel-art slash (Resources/Characters/Effects/slash_*.png) plays where the hit lands; without those
+    /// files a white rectangle flashes instead. PlayerSpriteAnimator reads LastDirection / LastSwingTime for the body.
     /// </summary>
     [RequireComponent(typeof(PlayerInputReader), typeof(AbilityController), typeof(PlayerController))]
     public class PlayerMeleeAttack : MonoBehaviour
@@ -39,10 +40,12 @@ namespace Shiftshape
         [Tooltip("Essence gained for each enemy a swing hits.")]
         [SerializeField] int essencePerHit = 1;
 
-        [Header("Temporary visual (until there are attack animations)")]
+        [Header("Slash visual")]
         [SerializeField] bool showSlash = true;
+        [Tooltip("Colour of the fallback white rectangle (used only without the slash PNGs).")]
         [SerializeField] Color slashColor = new Color(1f, 1f, 1f, 0.6f);
-        [SerializeField] float slashTime = 0.08f;
+        [Tooltip("How long the slash shows. The pixel-art slash plays its frames over this time.")]
+        [SerializeField] float slashTime = 0.15f;
 
         PlayerInputReader input;
         AbilityController abilities;
@@ -51,6 +54,11 @@ namespace Shiftshape
         AbsorbInteractor absorb;      // optional
         PlayerHeal heal;              // optional
         float cooldownTimer;
+
+        /// <summary>Direction of the last swing, for the body animation.</summary>
+        public Direction LastDirection { get; private set; }
+        /// <summary>Time.time of the last swing (-10 before the first).</summary>
+        public float LastSwingTime { get; private set; } = -10f;
 
         static readonly HashSet<AbsorbTarget> hitThisSwing = new HashSet<AbsorbTarget>();
 
@@ -88,6 +96,8 @@ namespace Shiftshape
         {
             var ctx = player.Context;
             Vector2 center = (Vector2)transform.position + Offset(dir, ctx.Facing);
+            LastDirection = dir;
+            LastSwingTime = Time.time;
 
             bool landed = false;
             bool pogo = false;
@@ -154,40 +164,75 @@ namespace Shiftshape
             }
         }
 
-        // ---------------------------------------------------------------- temporary slash visual
+        // ---------------------------------------------------------------- slash visual
 
         static Sprite whiteSprite;
+        static Sprite[] slashFrames;   // loaded once from Resources; empty = use the white rectangle
         GameObject slash;
         SpriteRenderer slashRenderer;
         Vector2 slashOffset;
-        float slashHideAt;
+        float slashShownAt;
 
         void ShowSlash(Vector2 center, Direction dir)
         {
             if (!showSlash) return;
+            if (slashFrames == null) slashFrames = LoadSlashFrames();
 
             if (slash == null)
             {
-                slash = new GameObject("Attack Slash (temporary)");
+                slash = new GameObject("Attack Slash");
                 slashRenderer = slash.AddComponent<SpriteRenderer>();
-                slashRenderer.sprite = WhiteSprite();
                 slashRenderer.sortingOrder = 100;
             }
 
-            float d = hitRadius * 2f;
-            slash.transform.localScale = dir == Direction.Forward ? new Vector3(d * 0.5f, d, 1f) : new Vector3(d, d * 0.5f, 1f);
-            slashRenderer.color = slashColor;
+            if (slashFrames.Length > 0)
+            {
+                // The crescent is drawn bulging right: turned up or down, mirrored when facing left
+                slash.transform.localScale = Vector3.one;
+                float angle = dir == Direction.Up ? 90f : dir == Direction.Down ? -90f : 0f;
+                slash.transform.rotation = Quaternion.Euler(0f, 0f, angle);
+                slashRenderer.flipX = dir == Direction.Forward && player.Context.Facing < 0;
+                slashRenderer.color = Color.white;
+                slashRenderer.sprite = slashFrames[0];
+            }
+            else
+            {
+                float d = hitRadius * 2f;
+                slash.transform.localScale = dir == Direction.Forward ? new Vector3(d * 0.5f, d, 1f) : new Vector3(d, d * 0.5f, 1f);
+                slash.transform.rotation = Quaternion.identity;
+                slashRenderer.flipX = false;
+                slashRenderer.sprite = WhiteSprite();
+                slashRenderer.color = slashColor;
+            }
+
             slashOffset = center - (Vector2)transform.position;
             slash.transform.position = center;
             slash.SetActive(true);
-            slashHideAt = Time.unscaledTime + slashTime;   // unscaled: stays visible through the hit stop
+            slashShownAt = Time.unscaledTime;   // unscaled: keeps playing through the hit stop
         }
 
         void UpdateSlash()
         {
             if (slash == null || !slash.activeSelf) return;
             slash.transform.position = (Vector2)transform.position + slashOffset;   // follow the player
-            if (Time.unscaledTime >= slashHideAt) slash.SetActive(false);
+
+            float t = (Time.unscaledTime - slashShownAt) / Mathf.Max(0.01f, slashTime);
+            if (t >= 1f)
+            {
+                slash.SetActive(false);
+                return;
+            }
+            if (slashFrames.Length > 0)
+                slashRenderer.sprite = slashFrames[Mathf.Min(slashFrames.Length - 1, (int)(t * slashFrames.Length))];
+        }
+
+        static Sprite[] LoadSlashFrames()
+        {
+            var list = new List<Sprite>();
+            foreach (var s in Resources.LoadAll<Sprite>("Characters/Effects"))
+                if (s.name.StartsWith("slash_")) list.Add(s);
+            list.Sort((a, b) => string.CompareOrdinal(a.name, b.name));
+            return list.ToArray();
         }
 
         static Sprite WhiteSprite()

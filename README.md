@@ -89,13 +89,18 @@ All the numbers are on the ability assets (`Abilities Databases/`, "Form" header
 
 First-pass pixel art, made in code so it can be remade or replaced. 32 px = 1 unit, point filtering, no compression.
 
-- **The Shifter (player):** a pale flame-shaped wisp with hollow eyes and a cyan Essence core. 18 frames in
-  `Assets/Resources/Characters/Shifter`, named `shifter_<clip>_<n>.png`: idle (6), run (6), jump (1), fall (2), wall (1), dash (1), hurt (1).
+- **The Shifter (player):** a pale flame-shaped wisp with hollow eyes and a cyan Essence core. 33 frames in
+  `Assets/Resources/Characters/Shifter`, named `shifter_<clip>_<n>.png`: idle (6), run (6), jump (1), fall (2), wall (1), dash (1), hurt (1),
+  attack (3), attackup (2), attackdown (2), heal (4: eyes shut, a cyan glow climbing the edge), absorb (4: leaning in, violet motes pulled in).
+  On a wall it presses its back to the wall and looks out; a wall jump turns it toward where it flies.
+- **The attack slash:** a crescent (`Assets/Resources/Characters/Effects/slash_0..2.png`, 48x48) played over 0.15 s where the hit lands,
+  turned for up and down attacks and mirrored when facing left. Without these files the old white rectangle comes back.
   `PlayerSpriteAnimator` (added to the player by `PlayerController`) picks the clip from what the player is doing and hides the old
   "Capsule" placeholder. The hurt blink and the Shift Form colours now show on it (before, they went to the player's empty sprite slot).
 - **Replacing art:** drop a PNG with the same name over the old one (keep 32x32, feet on the bottom row, facing right). A clip can have
   any number of frames. Import settings: Sprite, Pixels Per Unit 32, Filter Point, Compression None.
-- **Remaking it:** `Tools/Art/shifter.py` (Python + Pillow) draws the frames from a few pose numbers per frame.
+- **Remaking it:** `Tools/Art/shifter.py` (Python + Pillow) draws the frames from a few pose numbers per frame:
+  `python3 Tools/Art/shifter.py Assets/Resources/Characters/Shifter Assets/Resources/Characters/Effects` (then delete the `preview.png` it writes).
 - Enemies and bosses still use shapes; they come next, each tinted with the accent colour of the ability it gives.
 
 ## Code layout (`Assets/Scripts`, namespace `Shiftshape`)

@@ -6,7 +6,7 @@ namespace Shiftshape
     /// <summary>
     /// Plays the player's pixel-art frames (the Shifter) on the player's own SpriteRenderer.
     /// Frames are PNGs in Assets/Resources/Characters/Shifter named shifter_[clip]_[index].png
-    /// (clips: idle, run, jump, fall, wall, dash, hurt). Replace a PNG with one of the same name to change the art;
+    /// (clips: idle, run, jump, fall, wall, dash, hurt, attack, attackup, attackdown, heal, absorb). Replace a PNG with one of the same name to change the art;
     /// a clip with more or fewer frames just works. 32 px = 1 unit, frame pivot in the middle (feet on the bottom row).
     /// Without the PNGs nothing changes (the old placeholder stays). PlayerController adds this component by itself.
     /// </summary>
@@ -18,6 +18,11 @@ namespace Shiftshape
         SpriteRenderer sr;
         PlayerController player;
         PlayerHealth health;
+        PlayerMeleeAttack melee;
+        PlayerHeal heal;
+        AbsorbInteractor absorb;
+
+        const float AttackTime = 0.22f;   // the body's attack frames play over this long
         string current;
         float time;
 
@@ -41,6 +46,9 @@ namespace Shiftshape
 
             player = GetComponent<PlayerController>();
             health = GetComponent<PlayerHealth>();
+            melee = GetComponent<PlayerMeleeAttack>();
+            heal = GetComponent<PlayerHeal>();
+            absorb = GetComponent<AbsorbInteractor>();
         }
 
         void Load()
@@ -66,15 +74,33 @@ namespace Shiftshape
 
             string clip;
             float fps;
+            bool loop = true;
+            bool wall = false;
+            float sinceSwing = melee != null ? Time.time - melee.LastSwingTime : 99f;
             if (health != null && health.RecentlyHurt) { clip = "hurt"; fps = 1f; }
+            else if (sinceSwing < AttackTime)
+            {
+                clip = melee.LastDirection == PlayerMeleeAttack.Direction.Up ? "attackup"
+                     : melee.LastDirection == PlayerMeleeAttack.Direction.Down ? "attackdown" : "attack";
+                fps = Count(clip) / AttackTime;
+                loop = false;
+            }
             else if (ctx.IsDashing) { clip = "dash"; fps = 1f; }
-            else if (!ctx.IsGrounded && ctx.TouchingWall && v.y < 0f && ctx.WallDirection == ctx.Facing) { clip = "wall"; fps = 1f; }
+            else if (heal != null && heal.IsHealing) { clip = "heal"; fps = 8f; }
+            else if (absorb != null && absorb.IsAbsorbing) { clip = "absorb"; fps = 10f; }
+            else if (!ctx.IsGrounded && ctx.TouchingWall && v.y < 0f && ctx.WallDirection == ctx.Facing)
+            {
+                // Pressed against the wall, but looking out at where the jump will go
+                clip = "wall"; fps = 1f; wall = true;
+            }
             else if (!ctx.IsGrounded) { clip = v.y > 0.5f ? "jump" : "fall"; fps = 8f; }
             else if (Mathf.Abs(v.x) > 0.5f) { clip = "run"; fps = Mathf.Lerp(7f, 13f, Mathf.Abs(v.x) / 8f); }
             else { clip = "idle"; fps = 5f; }
 
-            if (!clips.ContainsKey(clip)) clip = clip == "wall" || clip == "hurt" || clip == "dash" ? "fall" : "idle";
+            if (!clips.ContainsKey(clip)) clip = clip.StartsWith("attack") && clips.ContainsKey("attack") ? "attack"
+                                              : clip == "wall" || clip == "hurt" || clip == "dash" ? "fall" : "idle";
             if (!clips.ContainsKey(clip)) clip = "idle";
+            sr.flipX = wall;
 
             if (clip != current)
             {
@@ -84,7 +110,10 @@ namespace Shiftshape
             time += Time.deltaTime;
 
             var frames = clips[clip];
-            sr.sprite = frames[(int)(time * fps) % frames.Length];
+            int i = (int)(time * fps);
+            sr.sprite = frames[loop ? i % frames.Length : Mathf.Min(i, frames.Length - 1)];
         }
+
+        int Count(string clip) => clips.TryGetValue(clip, out var f) ? f.Length : 1;
     }
 }
