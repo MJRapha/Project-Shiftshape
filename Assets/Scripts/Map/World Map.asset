@@ -479,14 +479,14 @@ MonoBehaviour:
       height: 5
     - serializedVersion: 2
       x: -141.5
-      y: -2.5
+      y: -1.5
       width: 1
-      height: 17
+      height: 16
     - serializedVersion: 2
       x: -136.5
-      y: -2.5
+      y: -1.5
       width: 1
-      height: 17
+      height: 16
     - serializedVersion: 2
       x: -147.5
       y: 14.5
