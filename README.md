@@ -85,6 +85,19 @@ Every stolen ability has a **Shift Form**: a short boosted version of it that co
 All the numbers are on the ability assets (`Abilities Databases/`, "Form" headers) and on `ShiftFormController`
 (cost, durations, hold time, wheel speed), which `PlayerController` adds to the player by itself.
 
+## Character art
+
+First-pass pixel art, made in code so it can be remade or replaced. 32 px = 1 unit, point filtering, no compression.
+
+- **The Shifter (player):** a pale flame-shaped wisp with hollow eyes and a cyan Essence core. 18 frames in
+  `Assets/Resources/Characters/Shifter`, named `shifter_<clip>_<n>.png`: idle (6), run (6), jump (1), fall (2), wall (1), dash (1), hurt (1).
+  `PlayerSpriteAnimator` (added to the player by `PlayerController`) picks the clip from what the player is doing and hides the old
+  "Capsule" placeholder. The hurt blink and the Shift Form colours now show on it (before, they went to the player's empty sprite slot).
+- **Replacing art:** drop a PNG with the same name over the old one (keep 32x32, feet on the bottom row, facing right). A clip can have
+  any number of frames. Import settings: Sprite, Pixels Per Unit 32, Filter Point, Compression None.
+- **Remaking it:** `Tools/Art/shifter.py` (Python + Pillow) draws the frames from a few pose numbers per frame.
+- Enemies and bosses still use shapes; they come next, each tinted with the accent colour of the ability it gives.
+
 ## Code layout (`Assets/Scripts`, namespace `Shiftshape`)
 
 | Folder | Contents |

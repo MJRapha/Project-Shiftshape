@@ -66,6 +66,8 @@ namespace Shiftshape
             if (GetComponent<ShiftFormController>() == null) gameObject.AddComponent<ShiftFormController>();
             // Shards (money): no setup in the scene either
             if (GetComponent<PlayerWallet>() == null) gameObject.AddComponent<PlayerWallet>();
+            // The Shifter's pixel-art frames (Resources/Characters/Shifter)
+            if (GetComponent<PlayerSpriteAnimator>() == null) gameObject.AddComponent<PlayerSpriteAnimator>();
         }
 
         void FixedUpdate()
