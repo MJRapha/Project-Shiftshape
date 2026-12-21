@@ -10,7 +10,7 @@ namespace Shiftshape
     /// Phase 1:
     ///  - Swoop: flashes, then dives in an arc through where the player stands and pulls up low on the far side.
     ///    After the swoop it hangs low for a moment, tired: easy to hit from the ground.
-    ///  - Echo Orbs: a fan of slow glowing orbs aimed at the player. Ledges block them.
+    ///  - Echo Orbs: a fan of slow glowing orbs aimed at the player. They fly through ledges.
     ///  - Crystal Shriek: flies up under the ceiling and shrieks; crystals shake loose and fall (a mark shows where).
     /// Phase 2 (from half health, after a roar): faster, the swoop comes twice, more orbs, more crystals, and each
     ///  crystal sends a short shockwave both ways along the floor where it shatters.
@@ -412,7 +412,7 @@ namespace Shiftshape
             {
                 float a = (count == 1 ? 0f : -orbSpread / 2f + orbSpread * i / (count - 1)) + baseAngle;
                 Vector2 dir = new Vector2(Mathf.Cos(a * Mathf.Deg2Rad), Mathf.Sin(a * Mathf.Deg2Rad));
-                BossOrb.Spawn(sprite.sprite, from, dir * Pick(orbSpeed), 1, groundMask, orbColor);
+                BossOrb.Spawn(sprite.sprite, from, dir * Pick(orbSpeed), 1, arenaLeft, arenaRight, floorY, ceilingY, orbColor);
             }
             CameraFollow2D.Shake(0.1f, 0.15f);
         }

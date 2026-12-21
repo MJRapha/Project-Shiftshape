@@ -149,7 +149,7 @@ New pieces:
 
 From the Glowworm Rest bench: the Bat's Roost, fly up into the Echo Chasm, onto the perch at its left end and into the high doorway. Stepping off the entry ledge closes the gate behind you.
 It fights in the air and mostly hovers high above you, so **Flight** is how you reach it (flaps + glide, and the ledges).
-- Phase 1: **Swoop** (flashes, then dives in an arc through where you stand and pulls up low on the far side: jump it; afterwards it hangs low and tired, dull green: easy to hit from the ground), **Echo Orbs** (a fan of slow glowing orbs aimed at you; ledges block them) and **Crystal Shriek** (flies up under the ceiling and shrieks; crystals shake loose and fall, a mark shows where).
+- Phase 1: **Swoop** (flashes, then dives in an arc through where you stand and pulls up low on the far side: jump it; afterwards it hangs low and tired, dull green: easy to hit from the ground), **Echo Orbs** (a fan of slow glowing orbs aimed at you; they fly through ledges, so hiding behind one does not help: jump or fly between them) and **Crystal Shriek** (flies up under the ceiling and shrieks; crystals shake loose and fall, a mark shows where).
 - Phase 2 (half health, after a roar): faster, the swoop comes twice, more orbs, more crystals, and each crystal sends a short shockwave both ways along the floor where it shatters (jump them, or wait on a ledge).
 - Touching it hurts.
 - Beaten: the gate opens and the **Dusk Heart** appears on the high ledge (+1 max heart, standing in for the GDD's Shift Form upgrade). Saved; the boss does not come back.
