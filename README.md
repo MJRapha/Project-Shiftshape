@@ -93,7 +93,8 @@ First-pass pixel art, made in code so it can be remade or replaced. 32 px = 1 un
   `Assets/Resources/Characters/Shifter`, named `shifter_<clip>_<n>.png`: idle (6), run (6), jump (1), fall (2), wall (1), dash (1), hurt (1),
   attack (3), attackup (2), attackdown (2), heal (4: eyes shut, a cyan glow climbing the edge), absorb (4: leaning in, violet motes pulled in).
   On a wall it presses its back to the wall and looks out; a wall jump turns it toward where it flies.
-- **The attack slash:** a crescent (`Assets/Resources/Characters/Effects/slash_0..2.png`, 48x48) played over 0.15 s where the hit lands,
+- **The attack slash:** a crescent (`Assets/Resources/Characters/Effects/slash_0..2.png`, 48x48) played over 0.15 s where the hit lands
+  (its outer edge and tips sit on the edge of the hit circle, so what it touches gets hit),
   turned for up and down attacks and mirrored when facing left. Without these files the old white rectangle comes back.
   `PlayerSpriteAnimator` (added to the player by `PlayerController`) picks the clip from what the player is doing and hides the old
   "Capsule" placeholder. The hurt blink and the Shift Form colours now show on it (before, they went to the player's empty sprite slot).
@@ -113,6 +114,8 @@ First-pass pixel art, made in code so it can be remade or replaced. 32 px = 1 un
   - Each enemy script says which set and clip it shows (`IEnemyArt`); `AbsorbTarget` adds `EnemySpriteAnimator`, which draws the
     frames on a child "Art" renderer and stops drawing the old shape and the bosses' square parts. The old shape still works
     underneath: its colour changes (telegraphs, the cyan Shift Window, tired, hit flashes) are copied onto the art.
+  - Ordinary enemies can't leave their room: `EnemyRoomLeash` (also added by `AbsorbTarget`) keeps them 1 unit inside the room's
+    bounds, out of the doorways in the outer walls. Bosses stay in their arenas by themselves.
   - Remaking them: `python3 Tools/Art/enemies.py <out_dir> [set ...]` writes the sets plus previews in `<out_dir>/_preview`;
     copy the set folders into `Assets/Resources/Characters/Enemies`.
 

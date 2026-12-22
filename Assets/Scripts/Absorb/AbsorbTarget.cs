@@ -68,6 +68,9 @@ namespace Shiftshape
             // Pixel art for enemies whose script says which art it uses
             if (GetComponent<IEnemyArt>() != null && GetComponent<EnemySpriteAnimator>() == null)
                 gameObject.AddComponent<EnemySpriteAnimator>();
+            // Ordinary enemies stay in their room (bosses have their own arena)
+            if (destroyOnDeath && GetComponent<EnemyRoomLeash>() == null)
+                gameObject.AddComponent<EnemyRoomLeash>();
         }
 
         void Update()
