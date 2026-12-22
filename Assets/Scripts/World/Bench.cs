@@ -4,7 +4,9 @@ namespace Shiftshape
 {
     /// <summary>
     /// Checkpoint. Stand in its trigger and press F (gamepad: North) to rest:
-    /// full heal, respawn point set here, game saved.
+    /// full heal, respawn point set here, game saved. Resting also adds the bench to the fast-travel list,
+    /// and once two or more benches are known it opens the travel menu (TravelMenu) to go to another one.
+    /// The training area's benches (zone "training") never join the list.
     /// Needs a Collider2D with "Is Trigger" checked. Place it on the floor, a bit wider than the sprite.
     /// </summary>
     [RequireComponent(typeof(Collider2D))]
@@ -12,6 +14,8 @@ namespace Shiftshape
     {
         [Tooltip("Where the player respawns, relative to this object. Raise Y if he spawns inside the floor.")]
         [SerializeField] Vector2 respawnOffset = new Vector2(0f, 1f);
+        [Tooltip("Name in the fast-travel list. Empty = the room's name (\"Shiftshape-MossyWell\" shows as \"Mossy Well\").")]
+        [SerializeField] string benchName;
 
         GameSession session;
         PlayerHealth player;
@@ -63,6 +67,18 @@ namespace Shiftshape
             if (session != null) session.SaveNow();
 
             if (GameHUD.Instance != null) GameHUD.Instance.Message("Rested. Game saved.", 2f);
+
+            // Fast travel: remember this bench, then offer the others
+            if (session == null || session.Training) return;
+            var room = Room.Current;
+            string zone = room != null ? room.ZoneId : null;
+            if (zone == "training") return;
+
+            string scene = gameObject.scene.name;
+            string name = !string.IsNullOrEmpty(benchName) ? benchName : TravelMenu.PrettyName(scene);
+            session.RememberBench(scene, zone, name, point);
+            session.SaveNow();
+            if (session.Benches.Count > 1) TravelMenu.Show(session.Benches, scene, point, player);
         }
 
         void OnDrawGizmosSelected()
