@@ -10,7 +10,7 @@ namespace Shiftshape
     /// Same setup as EnemyController: layer Enemy, Rigidbody2D Dynamic, BoxCollider2D, AbsorbTarget (Reward = Dash).
     /// </summary>
     [RequireComponent(typeof(Rigidbody2D), typeof(Collider2D), typeof(AbsorbTarget))]
-    public class ChargerEnemyController : MonoBehaviour
+    public class ChargerEnemyController : MonoBehaviour, IEnemyArt
     {
         enum State { Patrol, Telegraph, Charge, Recover, Staggered }
 
@@ -39,6 +39,7 @@ namespace Shiftshape
         Rigidbody2D body;
         Collider2D col;
         AbsorbTarget target;
+        EnemyRoomLeash leash;
         Transform player;
 
         State state = State.Patrol;
@@ -65,6 +66,7 @@ namespace Shiftshape
 
         void Start()
         {
+            leash = GetComponent<EnemyRoomLeash>();
             var p = FindFirstObjectByType<PlayerHealth>();
             if (p != null) player = p.transform;
             target.Hit += OnHit;
@@ -180,7 +182,8 @@ namespace Shiftshape
         {
             Bounds b = col.bounds;
             Vector2 size = new Vector2(0.02f, b.size.y * 0.6f);
-            return Physics2D.BoxCast(b.center, size, 0f, Vector2.right * facing, b.extents.x + 0.1f, groundMask);
+            return Physics2D.BoxCast(b.center, size, 0f, Vector2.right * facing, b.extents.x + 0.1f, groundMask)
+                   || (leash != null && leash.AtEdge(facing));   // the room's edge (a doorway) counts as a wall
         }
 
         bool GroundAhead()
@@ -195,6 +198,22 @@ namespace Shiftshape
             var v = body.linearVelocity;   // Unity 6. On 2022/2023 use body.velocity
             v.x = x;
             body.linearVelocity = v;
+        }
+
+        // The Dash donor is the Beetle-Bull; ordinary chargers are Shard Beetles
+        public string ArtSet => target != null && target.Reward != null ? "bull" : "beetle";
+        public string ArtClip
+        {
+            get
+            {
+                switch (state)
+                {
+                    case State.Telegraph: return "windup";
+                    case State.Charge: return "charge";
+                    case State.Recover: return "dazed";
+                    default: return body != null && Mathf.Abs(body.linearVelocity.x) > 0.2f ? "walk" : "idle";
+                }
+            }
         }
 
         void Face(int dir)
