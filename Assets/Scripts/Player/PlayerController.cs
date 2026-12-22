@@ -70,9 +70,15 @@ namespace Shiftshape
             if (GetComponent<PlayerSpriteAnimator>() == null) gameObject.AddComponent<PlayerSpriteAnimator>();
         }
 
+        bool wasGrounded = true;
+        float fallSpeed;   // fastest downward speed since leaving the ground, for the landing sound
+
         void FixedUpdate()
         {
             Sense();
+            if (Context.IsGrounded && !wasGrounded && fallSpeed > 6f) Sfx.Play("land", Mathf.Clamp01(fallSpeed / 20f) + 0.3f);
+            wasGrounded = Context.IsGrounded;
+            fallSpeed = Context.IsGrounded ? 0f : Mathf.Max(fallSpeed, -Context.Velocity.y);
             TickTimers();
 
             // Reset tunables, then let abilities adjust them (wall slide, glide, ...)
@@ -141,6 +147,7 @@ namespace Shiftshape
                     isJumping = true;
                     coyoteTimer = 0f;
                     jumpBufferTimer = 0f;
+                    Sfx.Play("jump");
                 }
                 else if (abilities.TryHandleJump(Context))
                 {

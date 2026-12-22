@@ -82,6 +82,7 @@ namespace Shiftshape
                 if (to.magnitude <= CollectDistance)
                 {
                     wallet.Add(value);
+                    Sfx.Play("shard", 1f, 0.12f);
                     Destroy(gameObject);
                     return;
                 }

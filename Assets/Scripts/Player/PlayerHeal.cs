@@ -58,6 +58,7 @@ namespace Shiftshape
                 return;
             }
 
+            if (!IsHealing || hold == 0f) Sfx.Play("heal_charge", 1f, 0f);
             IsHealing = true;
             hold += Time.deltaTime;
             ProgressChanged?.Invoke(Mathf.Clamp01(hold / holdTime));
@@ -65,9 +66,8 @@ namespace Shiftshape
             if (hold >= holdTime)
             {
                 hold = 0f;
-                if (essence.TrySpend(essenceCost)) health.Heal(heartsPerHeal);
+                if (essence.TrySpend(essenceCost) && health.Heal(heartsPerHeal)) Sfx.Play("heal", 1f, 0f);
                 ProgressChanged?.Invoke(0f);
-                // TODO: heal VFX / sound
             }
         }
 
@@ -81,6 +81,7 @@ namespace Shiftshape
         void Stop()
         {
             if (!IsHealing && hold == 0f) return;
+            Sfx.Stop("heal_charge");
             IsHealing = false;
             hold = 0f;
             ProgressChanged?.Invoke(0f);

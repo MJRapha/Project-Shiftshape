@@ -79,6 +79,7 @@ namespace Shiftshape
             }
             var hud = GameHUD.Instance;
             if (hud != null) hud.Banner(title, description, 3.5f);
+            Sfx.Play("item_get", 1f, 0f);
 
             var session = GameSession.Instance;
             if (session != null) session.SetFlag(Flag);   // also saves the new max health / Essence

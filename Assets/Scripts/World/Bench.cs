@@ -64,6 +64,7 @@ namespace Shiftshape
 
             player.SetSpawnPoint(point, gameObject.scene.name);
             player.RestoreFull();
+            Sfx.Play("bench", 1f, 0f);
             if (session != null) session.SaveNow();
 
             if (GameHUD.Instance != null) GameHUD.Instance.Message("Rested. Game saved.", 2f);

@@ -46,7 +46,7 @@ namespace Shiftshape
             var session = GameSession.Instance;
             if (session != null) session.MarkBroken(id);
 
-            // TODO: particles / sound / screen shake
+            Sfx.PlayAt("wall_break", transform.position, 1f, 0f);
             gameObject.SetActive(false);
             return true;
         }

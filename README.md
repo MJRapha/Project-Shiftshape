@@ -119,6 +119,26 @@ First-pass pixel art, made in code so it can be remade or replaced. 32 px = 1 un
   - Remaking them: `python3 Tools/Art/enemies.py <out_dir> [set ...]` writes the sets plus previews in `<out_dir>/_preview`;
     copy the set folders into `Assets/Resources/Characters/Enemies`.
 
+## Sound effects
+
+Every sound is synthesized from code (no recordings), so it can be tweaked and rebuilt: `Tools/Audio/sfx.py` (Python + numpy)
+writes `Assets/Resources/Audio/SFX/<name>.wav`. Nothing to set up in a scene: `Sfx` makes its own player the first time a sound plays.
+
+- **Playing one:** `Sfx.Play("jump")` for the player's own and menu sounds, `Sfx.PlayAt("enemy_die", position)` for sounds
+  from a place in the room (full volume near the middle of the screen, silent about 22 units away). Menu sounds pass `ui: true`
+  so they still play while the pause menu has paused the game's audio. A missing clip is just silent.
+- **What makes a sound:** jumping, landing (louder after a long fall), swings, hits and pogos, getting hurt and dying, healing,
+  Dash, Wall Jump, flaps, Shift Forms on and off, the Absorb charge-up and steal, a new ability, the Shift Window opening,
+  enemies dying, Shards, benches, doors, cracked walls, levers and gates, heart and Essence upgrades, buying maps,
+  the map screen and every menu.
+- **Enemies and bosses:** `EnemySpriteAnimator` plays `<art set>_<clip>` when an animation starts (e.g. `bull_charge`,
+  `mantis_roar`, `golem_slam`), and the shared `roar` / `charge` when a set has none. Shockwaves, orbs and falling shards
+  have their own. So a new move only needs a sound named after its animation.
+- **Volume:** `Sfx.Volume` (0..1, saved in PlayerPrefs). Each sound's own level is set in `LEVEL` in `sfx.py`
+  (sounds heard all the time, like the jump, are quieter).
+- **Remaking them:** `python3 Tools/Audio/sfx.py Assets/Resources/Audio/SFX` (all), or add names to rebuild only those.
+  The same sounds come out every time.
+
 ## Code layout (`Assets/Scripts`, namespace `Shiftshape`)
 
 | Folder | Contents |
@@ -133,6 +153,7 @@ First-pass pixel art, made in code so it can be remade or replaced. 32 px = 1 un
 | `Map/` | `WorldMap` (asset with every room's shape), `MapScreen` (the map: zones you have a map of, visited rooms brighter, benches, your position, stolen abilities), `MapSeller` (sells a zone's map for Shards), `MapPiece` (pickup that reveals a zone, for maps found lying around; only the Level1 training area uses one now), `MapCapture` |
 | `Editor/` | `WorldMapBuilder` (menu **Shiftshape > Rebuild World Map**) |
 | `Save/` | `SaveSystem` (JSON in `Application.persistentDataPath`: abilities, last bench and its room, broken walls, visited rooms, found maps, benches rested at) and `GameSession` (load on start, continue in the bench's room, autosave on steal) |
+| `Audio/` | `Sfx` (plays the sound effects by name, a small pool of AudioSources, volume) |
 | `Camera/` | `CameraFollow2D` (smooth follow, look-ahead, level bounds) |
 | `UI/` | `GameHUD` (hearts, Essence orbs, stolen abilities, Absorb bar, prompts, messages, new-ability banner), `PauseMenu`, `TravelMenu` (fast travel), `UIKit` (builds UI from code, generated shapes). `AbilityPopup` sends to the HUD banner. `DebugHUD` is the old text HUD, no longer in the scene |
 
@@ -336,7 +357,9 @@ Done (Alpha, economy): Shards dropped by enemies, a HUD counter, a map seller in
 
 Done (Alpha, fast travel): rest at a bench to travel to any other bench you have rested at.
 
-Not yet: other things to buy, more bosses, audio.
+Done (Alpha, sound effects): every action, enemy move, boss attack and menu has a synthesized sound.
+
+Not yet: other things to buy, more bosses, music.
 
 Jump: `jumpVelocity` 17 with `gravityScale` 4 reaches the GDD's 3.5 units at full hold (a tap is about 1.1).
 The platform steps up to the Grasshopper's room are about 3 units high, so they are built around this value: lowering it locks the player out.

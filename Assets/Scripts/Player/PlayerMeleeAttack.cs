@@ -127,6 +127,7 @@ namespace Shiftshape
             }
 
             if (landed) HitStop.Trigger(hitStop);
+            Sfx.Play(landed ? (pogo ? "pogo" : "attack_hit") : pogo ? "pogo" : "attack");
 
             if (pogo)
             {

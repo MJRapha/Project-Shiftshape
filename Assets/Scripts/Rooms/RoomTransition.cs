@@ -50,7 +50,9 @@ namespace Shiftshape
         /// <summary>Load another room and place the player at the door with this id.</summary>
         public void GoThroughDoor(string scene, string doorId)
         {
-            if (!IsBusy) StartCoroutine(Run(scene, doorId, null));
+            if (IsBusy) return;
+            Sfx.Play("door", 1f, 0.05f);
+            StartCoroutine(Run(scene, doorId, null));
         }
 
         /// <summary>New game: cover the screen at once (the first scene is never seen) and go to the start room.</summary>

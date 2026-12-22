@@ -143,6 +143,7 @@ namespace Shiftshape
             AudioListener.pause = true;
             IsOpen = true;
             selected = 0;
+            Sfx.Play("pause", 1f, 0f, ui: true);
             ShowControls(false);
             canvas.gameObject.SetActive(true);
         }
@@ -199,16 +200,22 @@ namespace Shiftshape
 
             if (showingControls)
             {
-                if (back || confirm || ClickedAnywhere()) ShowControls(false);
+                if (back || confirm || ClickedAnywhere())
+                {
+                    Sfx.Play("ui_back", 1f, 0f, ui: true);
+                    ShowControls(false);
+                }
                 return;
             }
 
             if (back)
             {
+                Sfx.Play("ui_back", 1f, 0f, ui: true);
                 Close();
                 return;
             }
 
+            int was = selected;
             int move = NavigationStep(kb, pad);
             if (move != 0) selected = (selected + move + Items.Length) % Items.Length;
 
@@ -216,8 +223,13 @@ namespace Shiftshape
             int hovered = MouseItem(out bool moved, out bool clicked);
             if (hovered >= 0 && (moved || clicked)) selected = hovered;
             if (hovered >= 0 && clicked) confirm = true;
+            if (selected != was) Sfx.Play("ui_move", 1f, 0f, ui: true);
 
-            if (confirm) Choose(selected);
+            if (confirm)
+            {
+                Sfx.Play("ui_confirm", 1f, 0f, ui: true);
+                Choose(selected);
+            }
             if (IsOpen && !showingControls) RefreshSelection();
         }
 
