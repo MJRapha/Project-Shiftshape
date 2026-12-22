@@ -1208,12 +1208,12 @@ MonoBehaviour:
   windupTime: 0.35
   wallSeekRange: 4
   wallSeekHeight: 3
-  wallLeapVelocity: {x: 6, y: 13}
+  wallLeapVelocity: {x: 6, y: 16}
   hopVelocity: {x: 6, y: 10}
   leapCooldown: 1.2
   clingTime: 0.3
   clingSlideSpeed: 1
-  wallJumpVelocity: {x: 8, y: 12}
+  wallJumpVelocity: {x: 8, y: 14}
   kickVelocity: {x: 10, y: 5}
   maxWallJumps: 3
   maxClimbHeight: 6

@@ -39,7 +39,7 @@ namespace Shiftshape
         [Tooltip("Height of the band, from its feet up, searched for walls. Lets it find shaft walls that start above its head.")]
         [SerializeField] float wallSeekHeight = 3f;
         [Tooltip("Leap toward a wall.")]
-        [SerializeField] Vector2 wallLeapVelocity = new Vector2(6f, 13f);
+        [SerializeField] Vector2 wallLeapVelocity = new Vector2(6f, 16f);
         [Tooltip("Hop straight at the player when no wall is in reach.")]
         [SerializeField] Vector2 hopVelocity = new Vector2(6f, 10f);
         [Tooltip("Seconds between leaps, counted from the moment it takes off.")]
@@ -49,7 +49,7 @@ namespace Shiftshape
         [SerializeField] float clingTime = 0.3f;
         [SerializeField] float clingSlideSpeed = 1f;
         [Tooltip("Kick across to the opposite wall. Same feel as the player's wall jump.")]
-        [SerializeField] Vector2 wallJumpVelocity = new Vector2(8f, 12f);
+        [SerializeField] Vector2 wallJumpVelocity = new Vector2(8f, 14f);
         [Tooltip("Last kick of an attack: flatter and faster, toward the player.")]
         [SerializeField] Vector2 kickVelocity = new Vector2(10f, 5f);
         [Tooltip("Wall-to-wall jumps in one attack before the final kick.")]
