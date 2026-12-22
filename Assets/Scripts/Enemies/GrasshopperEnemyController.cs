@@ -185,7 +185,8 @@ namespace Shiftshape
 
                 case State.Airborne:
                     airTime += dt;
-                    if (clingsLeft > 0 && airTime > ReclingDelay && TouchingWall(airDir))
+                    // Only grab a wall that is level with its body (not the bottom tip of a wall over a doorway)
+                    if (clingsLeft > 0 && airTime > ReclingDelay && TouchingWall(airDir) && WallAtCenter(airDir))
                         EnterCling();
                     else if ((airTime > 0.1f && IsGrounded() && body.linearVelocity.y <= 0.01f) || airTime > MaxAirTime)
                         EnterRecover();
@@ -195,6 +196,7 @@ namespace Shiftshape
                     SetVelocity(new Vector2(0f, -clingSlideSpeed));
                     timer -= dt;
                     if (IsGrounded()) EnterRecover();   // slid all the way down
+                    else if (!WallAtCenter(airDir)) LetGo();   // slid off the bottom of the wall (a doorway below)
                     else if (timer <= 0f) KickOffWall();
                     break;
 
@@ -293,6 +295,15 @@ namespace Shiftshape
             Launch(away, attacking ? kickVelocity : wallJumpVelocity);
         }
 
+        void LetGo()
+        {
+            state = State.Airborne;
+            airTime = 0f;
+            clingsLeft = 0;
+            body.gravityScale = gravityScale;
+            SetVelocity(Vector2.zero);
+        }
+
         void EnterRecover()
         {
             state = State.Recover;
@@ -376,6 +387,12 @@ namespace Shiftshape
             Bounds b = col.bounds;
             var size = new Vector2(0.02f, b.size.y * 0.6f);
             return Physics2D.BoxCast(b.center, size, 0f, new Vector2(dir, 0f), b.extents.x + 0.08f, groundMask);
+        }
+
+        bool WallAtCenter(int dir)
+        {
+            Bounds b = col.bounds;
+            return Physics2D.Raycast(b.center, new Vector2(dir, 0f), b.extents.x + 0.15f, groundMask);
         }
 
         bool GroundAhead()
