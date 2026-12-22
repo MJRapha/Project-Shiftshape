@@ -176,6 +176,7 @@ namespace Shiftshape
             if (essence == null || !essence.TrySpend(essenceCost))
             {
                 if (hud != null) hud.Message($"Not enough Essence ({essenceCost} needed). Hit enemies to gain it.", 2.5f);
+                Sfx.Play("no_essence", 1f, 0f);
                 return;
             }
 
@@ -188,6 +189,7 @@ namespace Shiftshape
             form.StartForm(player.Context, upgraded);
 
             CameraFollow2D.Shake(0.1f, 0.15f);
+            Sfx.Play("form_on", 1f, 0f);
             if (hud != null) hud.Message(form.Data.formName + (upgraded ? " (upgraded)" : ""), 1.5f);
             Started?.Invoke(form);
         }
@@ -226,6 +228,7 @@ namespace Shiftshape
             TimeLeft = 0f;
             if (sprite != null) sprite.color = baseColor;
             if (player != null) form.EndForm(player.Context);
+            Sfx.Play("form_off", 1f, 0f);
             Ended?.Invoke(form);
         }
 

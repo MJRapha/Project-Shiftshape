@@ -39,6 +39,7 @@ namespace Shiftshape
                 dir = ctx.Facing == 0 ? 1 : ctx.Facing;
                 if (!ctx.IsGrounded) airDashesUsed++;
                 rammed.Clear();
+                Sfx.Play("dash");
             }
 
             timer -= dt;

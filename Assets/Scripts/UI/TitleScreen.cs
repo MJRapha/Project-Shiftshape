@@ -178,15 +178,22 @@ namespace Shiftshape
 
             if (confirming)
             {
+                int wasConfirm = confirmSelected;
                 int step = MenuInput.Step(ref stickDir);
                 if (step != 0) confirmSelected = 1 - confirmSelected;
                 int over = MenuInput.MouseOver(confirmRects, 2, out bool moved, out bool clicked);
                 if (over >= 0 && (moved || clicked)) confirmSelected = over;
+                if (confirmSelected != wasConfirm) Sfx.Play("ui_move", 1f, 0f, ui: true);
                 bool pick = MenuInput.Confirm() || (over >= 0 && clicked);
 
-                if (MenuInput.Back()) ShowConfirm(false);
+                if (MenuInput.Back())
+                {
+                    Sfx.Play("ui_back", 1f, 0f, ui: true);
+                    ShowConfirm(false);
+                }
                 else if (pick)
                 {
+                    Sfx.Play("ui_confirm", 1f, 0f, ui: true);
                     if (confirmSelected == 1) Begin(GameSession.StartMode.NewGame);
                     else ShowConfirm(false);
                 }
@@ -194,12 +201,18 @@ namespace Shiftshape
                 return;
             }
 
+            int was = selected;
             int move = MenuInput.Step(ref stickDir);
             if (move != 0) selected = (selected + move + items.Count) % items.Count;
             int hovered = MenuInput.MouseOver(itemRects, items.Count, out bool mMoved, out bool mClicked);
             if (hovered >= 0 && (mMoved || mClicked)) selected = hovered;
+            if (selected != was) Sfx.Play("ui_move", 1f, 0f, ui: true);
 
-            if (MenuInput.Confirm() || (hovered >= 0 && mClicked)) Choose(items[selected]);
+            if (MenuInput.Confirm() || (hovered >= 0 && mClicked))
+            {
+                Sfx.Play("ui_confirm", 1f, 0f, ui: true);
+                Choose(items[selected]);
+            }
             if (IsOpen) Refresh();
         }
 

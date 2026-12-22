@@ -23,6 +23,7 @@ namespace Shiftshape
 
         public static BossOrb Spawn(Sprite shape, Vector2 position, Vector2 velocity, int damage, float minX, float maxX, float minY, float maxY, Color color)
         {
+            Sfx.PlayAt("orb", position, 0.8f, 0.15f);
             var go = new GameObject("Boss Orb");
             go.layer = 2;   // Ignore Raycast: attacks and sensors don't notice it
             go.transform.position = position;

@@ -137,10 +137,12 @@ namespace Shiftshape
 
             Fill();
             canvas.gameObject.SetActive(true);
+            Sfx.Play("map_open", 1f, 0.05f, ui: true);
         }
 
         void Close()
         {
+            if (IsOpen) Sfx.Play("map_open", 0.7f, 0.05f, ui: true);
             Time.timeScale = savedTimeScale;
             IsOpen = false;
             canvas.gameObject.SetActive(false);

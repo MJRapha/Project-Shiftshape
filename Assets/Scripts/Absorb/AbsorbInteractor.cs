@@ -50,6 +50,7 @@ namespace Shiftshape
                 }
             }
 
+            if (hold == 0f) Sfx.Play("absorb_charge", 1f, 0f);
             hold += Time.deltaTime;
             ProgressChanged?.Invoke(Mathf.Clamp01(hold / holdTime));
 
@@ -75,6 +76,7 @@ namespace Shiftshape
         public void Cancel()
         {
             if (current == null && hold == 0f) return;
+            if (hold > 0f) Sfx.Stop("absorb_charge");
             current = null;
             hold = 0f;
             ProgressChanged?.Invoke(0f);

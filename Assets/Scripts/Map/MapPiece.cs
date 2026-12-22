@@ -33,6 +33,7 @@ namespace Shiftshape
 
             var session = GameSession.Instance;
             if (session != null) session.RevealZone(zoneId);
+            Sfx.Play("item_get", 1f, 0f);
 
             string zoneName = MapData.Asset != null ? MapData.Asset.ZoneName(zoneId) : zoneId;
             MapScreen.Notify($"Found the map of {zoneName}. Press Tab to view it.");

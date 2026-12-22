@@ -71,6 +71,8 @@ namespace Shiftshape
         void Open()
         {
             SetOpen();
+            Sfx.Play("lever", 1f, 0f);
+            Sfx.Play("gate_open", 1f, 0f);
             CameraFollow2D.Shake(0.2f, 0.35f);
             if (GameHUD.Instance != null) GameHUD.Instance.Message("A shortcut opened", 2.5f);
             var session = GameSession.Instance;

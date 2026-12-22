@@ -161,10 +161,12 @@ namespace Shiftshape
         {
             if (MenuInput.Back())
             {
+                Sfx.Play("ui_back", 1f, 0f, ui: true);
                 Close();
                 return;
             }
 
+            int was = selected;
             int move = MenuInput.Step(ref stickDir);
             if (move != 0) selected = (selected + move + spots.Count) % spots.Count;
 
@@ -172,9 +174,11 @@ namespace Shiftshape
             int hovered = MenuInput.MouseOver(rows, rows.Length, out bool moved, out bool clicked);
             if (hovered >= 0 && (moved || clicked)) selected = hovered;
             if (hovered >= 0 && clicked) confirm = true;
+            if (selected != was) Sfx.Play("ui_move", 1f, 0f, ui: true);
 
             if (confirm)
             {
+                Sfx.Play(selected == here ? "ui_back" : "ui_confirm", 1f, 0f, ui: true);
                 Choose(selected);
                 return;
             }

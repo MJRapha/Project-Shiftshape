@@ -106,6 +106,7 @@ namespace Shiftshape
             else if (health <= 0)
             {
                 DropShards();
+                Sfx.PlayAt(destroyOnDeath ? "enemy_die" : "boss_die", transform.position, 1f, destroyOnDeath ? 0.08f : 0f);
                 Died?.Invoke(this);
                 if (destroyOnDeath) Destroy(gameObject);
             }
@@ -122,6 +123,8 @@ namespace Shiftshape
         {
             if (!CanBeAbsorbed || player == null) return false;
 
+            Sfx.Stop("absorb_charge");
+            Sfx.Play("absorb", 1f, 0f);
             player.Unlock(reward);
             DropShards();
             Absorbed?.Invoke(this);
@@ -150,6 +153,7 @@ namespace Shiftshape
             CanBeAbsorbed = true;
             windowTimer = shiftWindowDuration;
             if (sprite != null) sprite.color = staggerColor;
+            Sfx.PlayAt("stagger", transform.position, 1f, 0f);
             WindowOpened?.Invoke(this);
             // TODO: freeze enemy AI here (disable its state machine / set animator trigger)
         }

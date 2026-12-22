@@ -27,6 +27,7 @@ namespace Shiftshape
         public static BossShockwave Spawn(Sprite shape, Vector2 bottomCenter, int direction, float speed, float height,
                                           int damage, float minX, float maxX, Color color)
         {
+            Sfx.PlayAt("shockwave", bottomCenter, 1f, 0.05f);
             var go = new GameObject("Shockwave");
             go.layer = 2;   // Ignore Raycast: attacks and sensors don't notice it
             go.transform.position = new Vector3(bottomCenter.x, bottomCenter.y + height / 2f, 0f);

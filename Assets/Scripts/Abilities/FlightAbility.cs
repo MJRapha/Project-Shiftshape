@@ -35,6 +35,7 @@ namespace Shiftshape
             {
                 diving = true;
                 ctx.Velocity = new Vector2(0f, -d.diveSpeed);
+                Sfx.Play("mantis_dive", 0.6f);
                 return true;
             }
 
@@ -46,6 +47,7 @@ namespace Shiftshape
             v.y = FlapVelocity;
             ctx.Velocity = v;
             ctx.AirJumpsUsed++;
+            Sfx.Play("flap", 1f, 0.1f);
             return true;
         }
 

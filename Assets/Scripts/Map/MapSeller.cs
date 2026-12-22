@@ -61,11 +61,13 @@ namespace Shiftshape
             if (wallet == null || !wallet.TrySpend(price))
             {
                 if (hud != null) hud.Message($"Not enough Shards. Defeat enemies to collect them.", 2.5f);
+                Sfx.Play("no_essence", 1f, 0f);
                 return;
             }
 
             var session = GameSession.Instance;
             if (session != null) session.RevealZone(zoneId);   // saves (the Shards spent too)
+            Sfx.Play("buy", 1f, 0f);
             MapScreen.Notify($"Bought the map of {ZoneName}. Press Tab to view it.");
         }
     }

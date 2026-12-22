@@ -131,8 +131,23 @@ namespace Shiftshape
         void Play(string clip)
         {
             if (clip == current) return;
+            bool first = current == null;
             current = clip;
             time = 0f;
+            if (!first) PlayClipSound(clip);
+        }
+
+        /// <summary>
+        /// A sound when an animation starts: "[set]_[clip]" (e.g. "bull_charge", "mantis_roar"), else for a few
+        /// big moves the shared "[clip]" (roar, charge). Clips are in Resources/Audio/SFX (Tools/Audio/sfx.py).
+        /// </summary>
+        void PlayClipSound(string clip)
+        {
+            if (clip == null || clip == "stagger") return;   // AbsorbTarget plays the stagger sound
+            string key = clip.StartsWith("armor_") ? clip.Substring(6) : clip;
+            Vector2 at = transform.position;
+            if (Sfx.PlayAt(source.ArtSet + "_" + key, at)) return;
+            if ((key == "roar" || key == "charge") && Sfx.Has(key)) Sfx.PlayAt(key, at);
         }
 
         void LateUpdate()

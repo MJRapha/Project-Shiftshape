@@ -49,12 +49,14 @@ namespace Shiftshape
                 var v = ctx.Velocity;
                 v.y = d.formAirJumpVelocity;
                 ctx.Velocity = v;
+                Sfx.Play("jump", 1f, 0.1f);
                 return true;
             }
 
             int away = -ctx.WallDirection;
             ctx.Velocity = new Vector2(away * d.jumpVelocity.x, d.jumpVelocity.y);
             ctx.LockControl(d.controlLockTime);
+            Sfx.Play("walljump");
 
             if (KickDamage > 0)
             {

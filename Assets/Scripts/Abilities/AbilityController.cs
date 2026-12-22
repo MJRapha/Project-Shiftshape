@@ -46,6 +46,7 @@ namespace Shiftshape
             active.Sort((a, b) => b.Data.priority.CompareTo(a.Data.priority));
 
             ability.OnUnlock(ctx);
+            Sfx.Play("ability_get", 1f, 0f);
             Unlocked?.Invoke(data);
             return true;
         }

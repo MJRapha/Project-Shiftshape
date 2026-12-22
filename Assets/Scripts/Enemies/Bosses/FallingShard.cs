@@ -39,6 +39,7 @@ namespace Shiftshape
         public static FallingShard Spawn(Sprite shape, float x, float ceilingY, float floorY, float warnTime, float maxFallSpeed,
                                          int damage, Color color, Color markColor)
         {
+            Sfx.PlayAt("falling_shard", new Vector2(x, ceilingY), 0.7f, 0.2f);
             var go = new GameObject("Falling Shard");
             go.layer = 2;   // Ignore Raycast: attacks and sensors don't notice it
             go.transform.position = new Vector3(x, ceilingY - Size.y / 2f, 0f);
@@ -128,6 +129,7 @@ namespace Shiftshape
 
         void Shatter()
         {
+            Sfx.PlayAt("porcelain_crack", transform.position, 0.8f, 0.15f);
             CameraFollow2D.Shake(0.06f, 0.1f);
             if (sprite != null) Bits(new Vector2(body.position.x, floorY + 0.2f), sprite.sprite, sprite.color);
             if (mark != null) Destroy(mark.gameObject);
