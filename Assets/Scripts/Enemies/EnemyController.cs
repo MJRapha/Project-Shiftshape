@@ -32,6 +32,7 @@ namespace Shiftshape
         Collider2D col;
         AbsorbTarget target;
         Transform player;
+        EnemyRoomLeash leash;
 
         int facing = 1;
         bool chasing;
@@ -53,6 +54,7 @@ namespace Shiftshape
 
         void Start()
         {
+            leash = GetComponent<EnemyRoomLeash>();
             var p = FindFirstObjectByType<PlayerHealth>();
             if (p != null) player = p.transform;
         }
@@ -112,7 +114,8 @@ namespace Shiftshape
         {
             Bounds b = col.bounds;
             Vector2 size = new Vector2(0.02f, b.size.y * 0.6f);
-            return Physics2D.BoxCast(b.center, size, 0f, Vector2.right * facing, b.extents.x + 0.1f, groundMask);
+            return Physics2D.BoxCast(b.center, size, 0f, Vector2.right * facing, b.extents.x + 0.1f, groundMask)
+                   || (leash != null && leash.AtEdge(facing));   // the room's edge (a doorway) counts as a wall
         }
 
         bool GroundAhead()

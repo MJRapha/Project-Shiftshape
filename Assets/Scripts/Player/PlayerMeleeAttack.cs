@@ -23,10 +23,11 @@ namespace Shiftshape
 
         [Header("Hit areas (relative to the player)")]
         [Tooltip("Centre of the forward hit. X is flipped to the side the player faces.")]
-        [SerializeField] Vector2 hitOffset = new Vector2(0.9f, 0f);
-        [SerializeField] Vector2 upOffset = new Vector2(0f, 1.1f);
-        [SerializeField] Vector2 downOffset = new Vector2(0f, -1.1f);
-        [SerializeField] float hitRadius = 0.7f;
+        [SerializeField] Vector2 hitOffset = new Vector2(0.7f, 0f);
+        [SerializeField] Vector2 upOffset = new Vector2(0f, 0.95f);
+        [SerializeField] Vector2 downOffset = new Vector2(0f, -0.95f);
+        [Tooltip("The slash art is drawn for 0.65: its edge is where hits stop.")]
+        [SerializeField] float hitRadius = 0.65f;
 
         [Header("Feel")]
         [Tooltip("The game freezes this long when a hit lands (GDD: 0.05 s).")]

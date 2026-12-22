@@ -84,6 +84,7 @@ namespace Shiftshape
         Rigidbody2D body;
         Collider2D col;
         AbsorbTarget target;
+        EnemyRoomLeash leash;
         Transform player;
 
         State state = State.Patrol;
@@ -120,6 +121,7 @@ namespace Shiftshape
 
         void Start()
         {
+            leash = GetComponent<EnemyRoomLeash>();
             var p = FindFirstObjectByType<PlayerHealth>();
             if (p != null) player = p.transform;
         }
@@ -302,7 +304,7 @@ namespace Shiftshape
         void DoPatrol()
         {
             if (!IsGrounded()) return;   // falling: let gravity work
-            if (TouchingWall(facing) || !GroundAhead()) Face(-facing);
+            if (TouchingWall(facing) || !GroundAhead() || (leash != null && leash.AtEdge(facing))) Face(-facing);
             SetVelocityX(facing * patrolSpeed);
         }
 

@@ -203,14 +203,14 @@ def frames():
 
 def slash_frames():
     """The attack slash: a crescent 48x48 (1.5 units), bulging right, centre on the hit point.
-    Its outer edge and its tips sit on the edge of the hit circle (radius 0.7 units = 22 px), so what it
+    Its outer edge and its tips sit on the edge of the hit circle (radius 0.65 units = 21 px), so what it
     touches is what gets hit. Rotated by the game for up and down attacks, flipped when facing left."""
     out = {}
     S = 48
-    for i, (inner, alpha, broken) in enumerate([(14.0, 255, False), (17.0, 210, False), (20.0, 140, True)]):
+    for i, (inner, alpha, broken) in enumerate([(13.0, 255, False), (16.0, 210, False), (19.0, 140, True)]):
         img = Image.new('RGBA', (S, S), (0, 0, 0, 0))
-        outer = 25.0
-        ox, oy = 24 + 22.4 - outer, 24   # the arc's centre: its outer edge 22 px right of the frame centre
+        outer = 23.5
+        ox, oy = 24 + 20.8 - outer, 24   # the arc's centre: its outer edge 21 px right of the frame centre
         for y in range(S):
             for x in range(S):
                 dx, dy = x + 0.5 - ox, (S - 1 - y) + 0.5 - oy
