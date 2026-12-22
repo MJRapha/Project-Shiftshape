@@ -41,6 +41,7 @@ namespace Shiftshape
         readonly HashSet<string> visitedRooms = new HashSet<string>();
         readonly HashSet<string> mapZones = new HashSet<string>();
         readonly HashSet<string> flags = new HashSet<string>();
+        readonly List<BenchSpot> benches = new List<BenchSpot>();
         SaveData loaded;
 
         public IReadOnlyCollection<string> VisitedRooms => visitedRooms;
@@ -62,6 +63,7 @@ namespace Shiftshape
                 if (loaded.visitedRooms != null) foreach (var id in loaded.visitedRooms) visitedRooms.Add(id);
                 if (loaded.mapZones != null) foreach (var id in loaded.mapZones) mapZones.Add(id);
                 if (loaded.flags != null) foreach (var id in loaded.flags) flags.Add(id);
+                if (loaded.benches != null) foreach (var b in loaded.benches) if (b != null && !string.IsNullOrEmpty(b.scene)) benches.Add(b);
             }
         }
 
@@ -102,6 +104,7 @@ namespace Shiftshape
                 visitedRooms.Clear();
                 mapZones.Clear();
                 flags.Clear();
+                benches.Clear();
             }
 
             if (mode == StartMode.Training)
@@ -192,11 +195,30 @@ namespace Shiftshape
             SaveNow();
         }
 
+        /// <summary>Benches rested at, in the order they were found: the fast-travel list.</summary>
+        public IReadOnlyList<BenchSpot> Benches => benches;
+
+        /// <summary>A bench was rested at: add it to the fast-travel list (or update it). Written on the next save.</summary>
+        public void RememberBench(string scene, string zoneId, string name, Vector2 point)
+        {
+            if (string.IsNullOrEmpty(scene) || Training) return;
+            BenchSpot spot = null;
+            foreach (var b in benches)
+                if (b.scene == scene && (new Vector2(b.x, b.y) - point).sqrMagnitude < 4f) { spot = b; break; }
+            if (spot == null) benches.Add(spot = new BenchSpot());
+            spot.scene = scene;
+            spot.zoneId = zoneId;
+            spot.name = name;
+            spot.x = point.x;
+            spot.y = point.y;
+        }
+
         public void SaveNow()
         {
             if (player == null || abilities == null || Training || !begun) return;
             SaveSystem.Save(abilities, player.SpawnPoint, player.SpawnScene, brokenIds, visitedRooms, mapZones,
-                            flags, player.BonusHearts, essence != null ? essence.BonusMax : 0, Wallet != null ? Wallet.Shards : 0);
+                            flags, player.BonusHearts, essence != null ? essence.BonusMax : 0, Wallet != null ? Wallet.Shards : 0,
+                            benches);
         }
 
         [ContextMenu("Delete Save")]

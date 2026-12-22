@@ -182,7 +182,8 @@ namespace Shiftshape
 
             if (!IsOpen)
             {
-                if (pausePressed) openRequestedAt = Time.unscaledTime;
+                // The Esc / B that closes the travel menu must not open this one too
+                if (pausePressed && !TravelMenu.JustUsed) openRequestedAt = Time.unscaledTime;
                 // A press during a hit stop waits for it to end (hit stops last a few hundredths of a second)
                 if (Time.unscaledTime - openRequestedAt < 0.25f && CanOpen())
                 {

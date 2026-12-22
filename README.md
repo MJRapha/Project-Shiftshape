@@ -128,13 +128,13 @@ First-pass pixel art, made in code so it can be remade or replaced. 32 px = 1 un
 | `Abilities/` | `AbilityData` (ScriptableObject) + `PlayerAbility` (runtime logic) per ability, `AbilityController`, `AbilityDatabase` (id lookup for saves). Ability assets live in `Abilities Databases/` |
 | `Absorb/` | `AbsorbTarget` (on every enemy: health, knockback, and for donors stagger, Shift Window, reward) and `AbsorbInteractor` (on the player: hold to absorb) |
 | `Enemies/` | Patrol/chase enemy (for ordinary enemies), Grasshopper (leaps at walls, clings, zig-zags up shafts, kicks off at the player; hops between walls when idle), Charger (telegraph, charge, recover), Bat (figure-eight patrol, dive, retreat) |
-| `World/` | `Bench` (heal, respawn point, save), `BreakableWall` (Dash gate), `KillZone` (pits, spikes, dew pools: back to where you entered the room), `ShortcutGate` (one-way shortcut, lever on one side), `HeartUpgrade` (Heart or Essence Vessel pickup) |
+| `World/` | `Bench` (heal, respawn point, save, fast travel), `BreakableWall` (Dash gate), `KillZone` (pits, spikes, dew pools: back to where you entered the room), `ShortcutGate` (one-way shortcut, lever on one side), `HeartUpgrade` (Heart or Essence Vessel pickup) |
 | `Rooms/` | `RoomTransition` (fade, load a room, place the player, camera limits, visited rooms), `RoomDoor` (Touch, Interact, or Arrival: only a place to arrive at, like the start point), `Room` (room id + camera bounds), `PersistentObject` (keeps Player, camera, GameSession and UI alive across rooms) |
 | `Map/` | `WorldMap` (asset with every room's shape), `MapScreen` (the map: zones you have a map of, visited rooms brighter, benches, your position, stolen abilities), `MapSeller` (sells a zone's map for Shards), `MapPiece` (pickup that reveals a zone, for maps found lying around; only the Level1 training area uses one now), `MapCapture` |
 | `Editor/` | `WorldMapBuilder` (menu **Shiftshape > Rebuild World Map**) |
-| `Save/` | `SaveSystem` (JSON in `Application.persistentDataPath`: abilities, last bench and its room, broken walls, visited rooms, found maps) and `GameSession` (load on start, continue in the bench's room, autosave on steal) |
+| `Save/` | `SaveSystem` (JSON in `Application.persistentDataPath`: abilities, last bench and its room, broken walls, visited rooms, found maps, benches rested at) and `GameSession` (load on start, continue in the bench's room, autosave on steal) |
 | `Camera/` | `CameraFollow2D` (smooth follow, look-ahead, level bounds) |
-| `UI/` | `GameHUD` (hearts, Essence orbs, stolen abilities, Absorb bar, prompts, messages, new-ability banner), `PauseMenu`, `UIKit` (builds UI from code, generated shapes). `AbilityPopup` sends to the HUD banner. `DebugHUD` is the old text HUD, no longer in the scene |
+| `UI/` | `GameHUD` (hearts, Essence orbs, stolen abilities, Absorb bar, prompts, messages, new-ability banner), `PauseMenu`, `TravelMenu` (fast travel), `UIKit` (builds UI from code, generated shapes). `AbilityPopup` sends to the HUD banner. `DebugHUD` is the old text HUD, no longer in the scene |
 
 ### Adding a new ability
 
@@ -163,6 +163,15 @@ Rooms you have been in are brighter than those you haven't. Broken cracked walls
 Buying maps from a seller is not in yet (the GDD has no currency so far).
 
 Dying reloads the room of your last bench (its enemies reset). Spikes and pits send you back to where you entered the current room.
+
+### Fast travel
+
+Resting at a bench (F / gamepad Y) adds it to your list of benches. Once you know two or more, resting opens the **Travel** menu:
+every bench you have rested at, with its zone, and **You are here** on the one you sit at. Pick another bench to go there
+(it becomes your respawn point, you are healed and the game is saved); Esc / B, or picking your own bench, just stays.
+The list is saved. A bench's name in the list is its room's name (`Shiftshape-MossyWell` shows as **Mossy Well**);
+set **Bench Name** on the `Bench` to change it. The training area's benches (Level1) never join the list.
+Saves from before fast travel start with an empty list: rest at each bench once to add it.
 
 ### The title screen
 
@@ -325,8 +334,9 @@ Done (Alpha, Shift Forms): Grasshopper, Bat and Beetle Forms paid with Essence, 
 
 Done (Alpha, economy): Shards dropped by enemies, a HUD counter, a map seller in each zone.
 
-Not yet: other things to buy, more bosses, a hit flash on enemies,
-fast travel between benches, art and audio.
+Done (Alpha, fast travel): rest at a bench to travel to any other bench you have rested at.
+
+Not yet: other things to buy, more bosses, audio.
 
 Jump: `jumpVelocity` 17 with `gravityScale` 4 reaches the GDD's 3.5 units at full hold (a tap is about 1.1).
 The platform steps up to the Grasshopper's room are about 3 units high, so they are built around this value: lowering it locks the player out.

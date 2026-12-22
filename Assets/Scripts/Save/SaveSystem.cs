@@ -20,6 +20,17 @@ namespace Shiftshape
         public int bonusHearts;                       // extra max health from heart upgrades
         public int bonusEssence;                      // extra Essence capacity from Essence Vessels
         public int shards;                            // money (PlayerWallet)
+        public BenchSpot[] benches = new BenchSpot[0]; // benches rested at: the fast-travel list
+    }
+
+    /// <summary>A bench the player has rested at: where it is, so fast travel can go there.</summary>
+    [Serializable]
+    public class BenchSpot
+    {
+        public string scene;    // the bench's room
+        public string zoneId;   // for the travel list (e.g. dew_fields)
+        public string name;     // shown in the travel list
+        public float x, y;      // where the player appears (the bench's respawn point)
     }
 
     /// <summary>Tiny JSON save. One-time events (bosses beaten, items taken) go in `flags`.</summary>
@@ -29,7 +40,8 @@ namespace Shiftshape
 
         public static void Save(AbilityController abilities, Vector2 spawn, string spawnScene,
                                 IEnumerable<string> brokenIds, IEnumerable<string> visitedRooms, IEnumerable<string> mapZones,
-                                IEnumerable<string> flags, int bonusHearts, int bonusEssence, int shards)
+                                IEnumerable<string> flags, int bonusHearts, int bonusEssence, int shards,
+                                IEnumerable<BenchSpot> benches)
         {
             var ids = new string[abilities.UnlockedIds.Count];
             int i = 0;
@@ -50,7 +62,8 @@ namespace Shiftshape
                 flags = new List<string>(flags).ToArray(),
                 bonusHearts = bonusHearts,
                 bonusEssence = bonusEssence,
-                shards = shards
+                shards = shards,
+                benches = new List<BenchSpot>(benches).ToArray()
             };
 
             File.WriteAllText(FilePath, JsonUtility.ToJson(data, true));
