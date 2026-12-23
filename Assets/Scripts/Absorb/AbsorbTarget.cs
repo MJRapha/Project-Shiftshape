@@ -107,6 +107,9 @@ namespace Shiftshape
             {
                 DropShards();
                 Sfx.PlayAt(destroyOnDeath ? "enemy_die" : "boss_die", transform.position, 1f, destroyOnDeath ? 0.08f : 0f);
+                var b = sprite != null ? sprite.bounds : new Bounds(transform.position, Vector3.one);
+                Fx.DeathBurst(b.center, baseColor, destroyOnDeath ? Mathf.Max(b.size.x, b.size.y) : 3f);
+                if (!destroyOnDeath) Fx.ScreenFlash(new Color(1f, 1f, 1f, 0.6f), 0.8f);
                 Died?.Invoke(this);
                 if (destroyOnDeath) Destroy(gameObject);
             }
@@ -125,6 +128,7 @@ namespace Shiftshape
 
             Sfx.Stop("absorb_charge");
             Sfx.Play("absorb", 1f, 0f);
+            Fx.AbsorbComplete(sprite != null ? (Vector2)sprite.bounds.center : (Vector2)transform.position, player.transform);
             player.Unlock(reward);
             DropShards();
             Absorbed?.Invoke(this);

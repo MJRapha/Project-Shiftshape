@@ -116,6 +116,10 @@ namespace Shiftshape
                     if (target.TakeHit(damage, abilities, Knockback(dir, ctx.Facing)))
                     {
                         landed = true;
+                        // sparks where the swing meets the enemy, thrown the way it was going
+                        Vector2 at = h.ClosestPoint(center);
+                        Vector2 swing = dir == Direction.Up ? Vector2.up : dir == Direction.Down ? Vector2.down : new Vector2(ctx.Facing, 0f);
+                        Fx.HitSparks(at, swing, h.bounds.size.x > 2.2f);
                         if (essence != null) essence.Add(essencePerHit);
                     }
                     if (dir == Direction.Down) pogo = true;   // bounce even off a staggered (invulnerable) enemy

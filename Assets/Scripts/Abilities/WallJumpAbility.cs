@@ -50,6 +50,7 @@ namespace Shiftshape
                 v.y = d.formAirJumpVelocity;
                 ctx.Velocity = v;
                 Sfx.Play("jump", 1f, 0.1f);
+                Fx.DustPuff(ctx.Body.position + Vector2.down * 0.5f, 0.6f);
                 return true;
             }
 
@@ -57,6 +58,7 @@ namespace Shiftshape
             ctx.Velocity = new Vector2(away * d.jumpVelocity.x, d.jumpVelocity.y);
             ctx.LockControl(d.controlLockTime);
             Sfx.Play("walljump");
+            Fx.WallKick(ctx.Body.position - new Vector2(away * 0.3f, 0f), away);
 
             if (KickDamage > 0)
             {

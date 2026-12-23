@@ -190,6 +190,7 @@ namespace Shiftshape
 
             CameraFollow2D.Shake(0.1f, 0.15f);
             Sfx.Play("form_on", 1f, 0f);
+            Fx.FormBurst(transform.position, form.Data.formColor);
             if (hud != null) hud.Message(form.Data.formName + (upgraded ? " (upgraded)" : ""), 1.5f);
             Started?.Invoke(form);
         }

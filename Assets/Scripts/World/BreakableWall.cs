@@ -47,6 +47,10 @@ namespace Shiftshape
             if (session != null) session.MarkBroken(id);
 
             Sfx.PlayAt("wall_break", transform.position, 1f, 0f);
+            var sr = GetComponent<SpriteRenderer>();
+            var c = GetComponent<Collider2D>();
+            Fx.Debris(c != null ? c.bounds : new Bounds(transform.position, Vector3.one), sr != null ? sr.color : Color.gray, 36);
+            CameraFollow2D.Shake(0.25f, 0.3f);
             gameObject.SetActive(false);
             return true;
         }

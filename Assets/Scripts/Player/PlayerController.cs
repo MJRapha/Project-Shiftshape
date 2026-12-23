@@ -76,7 +76,11 @@ namespace Shiftshape
         void FixedUpdate()
         {
             Sense();
-            if (Context.IsGrounded && !wasGrounded && fallSpeed > 6f) Sfx.Play("land", Mathf.Clamp01(fallSpeed / 20f) + 0.3f);
+            if (Context.IsGrounded && !wasGrounded && fallSpeed > 6f)
+            {
+                Sfx.Play("land", Mathf.Clamp01(fallSpeed / 20f) + 0.3f);
+                Fx.DustPuff(Feet, Mathf.Clamp(fallSpeed / 12f, 0.6f, 2f));
+            }
             wasGrounded = Context.IsGrounded;
             fallSpeed = Context.IsGrounded ? 0f : Mathf.Max(fallSpeed, -Context.Velocity.y);
             TickTimers();
@@ -148,6 +152,7 @@ namespace Shiftshape
                     coyoteTimer = 0f;
                     jumpBufferTimer = 0f;
                     Sfx.Play("jump");
+                    Fx.DustPuff(Feet, 0.8f);
                 }
                 else if (abilities.TryHandleJump(Context))
                 {
@@ -199,6 +204,9 @@ namespace Shiftshape
                 Context.Velocity = v;
             }
         }
+
+        /// <summary>The middle of the player's feet (for dust).</summary>
+        public Vector2 Feet => col != null ? new Vector2(col.bounds.center.x, col.bounds.min.y) : (Vector2)transform.position;
 
         public void SetFacing(int dir)
         {

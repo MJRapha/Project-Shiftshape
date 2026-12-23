@@ -187,14 +187,72 @@ namespace Shiftshape
             }
         }
 
-        // Temporary full-screen fade, replace with a UI Canvas later
+        // ---------------------------------------------------------------- iris wipe
+
+        Texture2D iris;          // black with a round hole in the middle
+        Vector2 irisCenter;      // where the circle closes to and opens from, in GUI pixels
+
+        /// <summary>
+        /// The screen closes in a circle around the player and opens again around them in the new room.
+        /// `fade` 0 = fully open, 1 = fully black.
+        /// </summary>
         void OnGUI()
         {
             if (fade <= 0f) return;
             GUI.depth = -1000;   // on top of the other temporary UI
-            GUI.color = new Color(fadeColor.r, fadeColor.g, fadeColor.b, fade);
-            GUI.DrawTexture(new Rect(0f, 0f, Screen.width, Screen.height), Texture2D.whiteTexture);
+            GUI.color = fadeColor;
+
+            if (fade >= 0.999f)
+            {
+                GUI.DrawTexture(new Rect(0f, 0f, Screen.width, Screen.height), Texture2D.whiteTexture);
+                GUI.color = Color.white;
+                return;
+            }
+
+            if (Event.current.type == EventType.Repaint) TrackPlayer();
+            float maxR = new Vector2(Mathf.Max(irisCenter.x, Screen.width - irisCenter.x),
+                                     Mathf.Max(irisCenter.y, Screen.height - irisCenter.y)).magnitude;
+            float t = 1f - fade;
+            float r = maxR * t * t * (3f - 2f * t);   // eased
+            var hole = new Rect(irisCenter.x - r, irisCenter.y - r, r * 2f, r * 2f);
+
+            GUI.DrawTexture(hole, Iris());
+            // black everywhere around the hole's square
+            GUI.DrawTexture(new Rect(0f, 0f, Screen.width, Mathf.Max(0f, hole.yMin)), Texture2D.whiteTexture);
+            GUI.DrawTexture(new Rect(0f, hole.yMax, Screen.width, Mathf.Max(0f, Screen.height - hole.yMax)), Texture2D.whiteTexture);
+            GUI.DrawTexture(new Rect(0f, hole.yMin, Mathf.Max(0f, hole.xMin), hole.height), Texture2D.whiteTexture);
+            GUI.DrawTexture(new Rect(hole.xMax, hole.yMin, Mathf.Max(0f, Screen.width - hole.xMax), hole.height), Texture2D.whiteTexture);
             GUI.color = Color.white;
+        }
+
+        void TrackPlayer()
+        {
+            var cam = Camera.main;
+            if (cam == null || player == null)
+            {
+                irisCenter = new Vector2(Screen.width * 0.5f, Screen.height * 0.5f);
+                return;
+            }
+            Vector3 sp = cam.WorldToScreenPoint(player.transform.position);
+            irisCenter = new Vector2(Mathf.Clamp(sp.x, 0f, Screen.width), Mathf.Clamp(Screen.height - sp.y, 0f, Screen.height));
+        }
+
+        Texture2D Iris()
+        {
+            if (iris != null) return iris;
+            const int size = 256;
+            iris = new Texture2D(size, size, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+            var px = new Color[size * size];
+            float c = (size - 1) / 2f;
+            for (int y = 0; y < size; y++)
+                for (int x = 0; x < size; x++)
+                {
+                    float d = new Vector2(x - c, y - c).magnitude;
+                    px[y * size + x] = new Color(1f, 1f, 1f, Mathf.Clamp01(d - (size / 2f - 1.5f)));   // soft 1-pixel edge
+                }
+            iris.SetPixels(px);
+            iris.Apply();
+            return iris;
         }
     }
 }
