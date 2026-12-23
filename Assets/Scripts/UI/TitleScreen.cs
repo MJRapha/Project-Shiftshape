@@ -51,6 +51,7 @@ namespace Shiftshape
             IsOpen = true;   // set before GameSession.Start, so it waits for the choice
             Time.timeScale = 0f;
             AudioListener.pause = true;
+            Music.Play("title", 1f);
             Build();
         }
 

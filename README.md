@@ -139,6 +139,29 @@ writes `Assets/Resources/Audio/SFX/<name>.wav`. Nothing to set up in a scene: `S
 - **Remaking them:** `python3 Tools/Audio/sfx.py Assets/Resources/Audio/SFX` (all), or add names to rebuild only those.
   The same sounds come out every time.
 
+## Music
+
+Composed and synthesized from code too: `Tools/Audio/music.py` writes one seamless loop per track to
+`Assets/Resources/Audio/Music/<track>.ogg` (needs numpy and ffmpeg; `--wav` writes WAV instead).
+
+| Track | Where | Feel |
+|---|---|---|
+| `title` | Title screen | Slow and mysterious, D minor, bells over a soft pad |
+| `dew_fields` | Dew Fields (and the Level1 training area) | Morning fields: D major, harp arpeggios, a bell melody, a shaker later on |
+| `twilight_caves` | Twilight Caves | Dark and sparse: A minor drones, glowworm bells and water drips with long echoes |
+| `porcelain_quarry` | Porcelain Quarry | A working rhythm: E minor/Phrygian marimbas, distant hammer toms, porcelain clinks |
+| `boss` | Every boss fight | 140 BPM, C minor: drums, driving bass, a reedy lead |
+
+- `Music` picks the track on every room arrival: the room's **Music** field if set (a track name, or `none` for silence),
+  else its zone's track. Walking between rooms of one zone never restarts the music; a track that comes back later
+  carries on where it stopped. Changes cross-fade.
+- Boss arenas are silent until the fight starts, play `boss` during it, and go quiet when the boss falls (the zone's
+  music returns in the next room).
+- The pause menu turns the music down rather than stopping it. `Music.Volume` (0..1, default 0.7) is saved in PlayerPrefs.
+- **Changing a track:** edit its function in `music.py` (chords, melody, instruments, tempo) and run
+  `python3 Tools/Audio/music.py Assets/Resources/Audio/Music <track>`. Or drop in your own `<track>.ogg` with the same name.
+  A new zone's track: add it to `TRACKS` in `music.py` and to `ZoneTracks` in `Music.cs`.
+
 ## Code layout (`Assets/Scripts`, namespace `Shiftshape`)
 
 | Folder | Contents |
@@ -153,7 +176,7 @@ writes `Assets/Resources/Audio/SFX/<name>.wav`. Nothing to set up in a scene: `S
 | `Map/` | `WorldMap` (asset with every room's shape), `MapScreen` (the map: zones you have a map of, visited rooms brighter, benches, your position, stolen abilities), `MapSeller` (sells a zone's map for Shards), `MapPiece` (pickup that reveals a zone, for maps found lying around; only the Level1 training area uses one now), `MapCapture` |
 | `Editor/` | `WorldMapBuilder` (menu **Shiftshape > Rebuild World Map**) |
 | `Save/` | `SaveSystem` (JSON in `Application.persistentDataPath`: abilities, last bench and its room, broken walls, visited rooms, found maps, benches rested at) and `GameSession` (load on start, continue in the bench's room, autosave on steal) |
-| `Audio/` | `Sfx` (plays the sound effects by name, a small pool of AudioSources, volume) |
+| `Audio/` | `Sfx` (plays the sound effects by name, a small pool of AudioSources, volume), `Music` (one looping track per zone, boss and title, cross-fades) |
 | `Camera/` | `CameraFollow2D` (smooth follow, look-ahead, level bounds) |
 | `UI/` | `GameHUD` (hearts, Essence orbs, stolen abilities, Absorb bar, prompts, messages, new-ability banner), `PauseMenu`, `TravelMenu` (fast travel), `UIKit` (builds UI from code, generated shapes). `AbilityPopup` sends to the HUD banner. `DebugHUD` is the old text HUD, no longer in the scene |
 
@@ -359,7 +382,9 @@ Done (Alpha, fast travel): rest at a bench to travel to any other bench you have
 
 Done (Alpha, sound effects): every action, enemy move, boss attack and menu has a synthesized sound.
 
-Not yet: other things to buy, more bosses, music.
+Done (Alpha, music): a looping track per zone, the boss fights and the title screen.
+
+Not yet: other things to buy, more bosses.
 
 Jump: `jumpVelocity` 17 with `gravityScale` 4 reaches the GDD's 3.5 units at full hold (a tap is about 1.1).
 The platform steps up to the Grasshopper's room are about 3 units high, so they are built around this value: lowering it locks the player out.

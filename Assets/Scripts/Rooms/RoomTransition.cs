@@ -141,6 +141,7 @@ namespace Shiftshape
 
             var session = GameSession.Instance;
             if (session != null) session.MarkVisited(room != null ? room.Id : SceneManager.GetActiveScene().name);
+            Music.ForRoom(room);
 
             LastArrivalTime = Time.time;
         }
