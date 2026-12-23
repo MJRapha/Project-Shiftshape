@@ -222,6 +222,10 @@ Saves from before fast travel start with an empty list: rest at each bench once 
 `TitleScreen` sits on `UIForNow` in Level1 next to `PauseMenu` and builds its own Canvas. The game is stopped while it is open, and `GameSession` waits for the choice (`GameSession.Begin`). Keyboard, gamepad and mouse all work (shared with the pause menu through `MenuInput`). The title text, tagline and colors are on the component.
 - **Training Area** reloads Level1 from scratch and turns saving off for the whole run (`GameSession.Training`), so testing never touches your real save. Level1's door still leads into the Dewfall Glade.
 - Without a `TitleScreen` in the scene, the game continues the save straight away.
+- **Settings** (on the title screen and in the pause menu, `SettingsMenu`): Music and Sound Effects volume (bars of 10 steps),
+  Fullscreen, and Screen Shake. Changes apply at once and are remembered between runs (PlayerPrefs, not the save file).
+  A/D or arrows (D-pad, stick) change a value, Enter / A flips a toggle, the mouse can click a bar. Fullscreen does nothing
+  in the Editor's Game view; it works in a build.
 - **Main Menu** in the pause menu goes back here: it removes the kept objects (`PersistentObject.DestroyAll`) and reloads Level1 fresh. Like Quit Game, it loses what happened since the last bench.
 
 ### The HUD
@@ -372,7 +376,7 @@ Done (Alpha, start of zone 3): the Bull's area in the Porcelain Quarry (Dash don
 
 Done (Vertical Slice, zone): Dew Fields rooms (Meadow, Mossy Well, Canopy Walk, Dew Hollow), three future locks, a one-way shortcut, a second bench, the Hidden Heart and an Essence Vessel.
 
-Done (Vertical Slice, UI): HUD with hearts, Essence orbs and stolen abilities, prompts and messages, new-ability banner, pause menu with the controls list, title screen (Continue / New Game / Training Area / Quit).
+Done (Vertical Slice, UI): HUD with hearts, Essence orbs and stolen abilities, prompts and messages, new-ability banner, pause menu with the controls list, title screen (Continue / New Game / Training Area / Settings / Quit), a Settings page (volumes, fullscreen, screen shake).
 
 Done (Alpha, Shift Forms): Grasshopper, Bat and Beetle Forms paid with Essence, a form wheel, and boss upgrades.
 

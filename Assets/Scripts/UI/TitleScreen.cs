@@ -5,7 +5,7 @@ using UnityEngine.UI;
 namespace Shiftshape
 {
     /// <summary>
-    /// The title screen, shown when the game starts: Continue (only with a save), New Game, Training Area, Quit.
+    /// The title screen, shown when the game starts: Continue (only with a save), New Game, Training Area, Settings, Quit.
     /// - Continue: back to the last bench, with everything saved.
     /// - New Game: starts in the Dewfall Glade. If there is a save, it asks first, then erases it.
     /// - Training Area: the Level1 test area with all three donor enemies, from scratch. Nothing is saved there.
@@ -25,12 +25,13 @@ namespace Shiftshape
         [SerializeField] Color selectedColor = Color.white;
         [SerializeField] Color itemColor = new Color(0.62f, 0.66f, 0.72f, 1f);
 
-        enum Item { Continue, NewGame, Training, Quit }
+        enum Item { Continue, NewGame, Training, Settings, Quit }
 
-        const int MaxItems = 4;
+        const int MaxItems = 5;
         const float ItemHeight = 70f;
 
         Canvas canvas;
+        SettingsMenu settings;
         RectTransform menu, confirmPanel, highlight, confirmHighlight;
         readonly RectTransform[] itemRects = new RectTransform[MaxItems];
         readonly Text[] itemTexts = new Text[MaxItems];
@@ -62,6 +63,7 @@ namespace Shiftshape
             if (session != null && session.HasSave) items.Add(Item.Continue);
             items.Add(Item.NewGame);
             items.Add(Item.Training);
+            items.Add(Item.Settings);
             items.Add(Item.Quit);
 
             for (int i = 0; i < MaxItems; i++)
@@ -87,6 +89,7 @@ namespace Shiftshape
                 case Item.Continue: return "Continue";
                 case Item.NewGame: return "New Game";
                 case Item.Training: return "Training Area";
+                case Item.Settings: return "Settings";
                 default: return "Quit";
             }
         }
@@ -98,6 +101,7 @@ namespace Shiftshape
                 case Item.Continue: return "Back to your last bench.";
                 case Item.NewGame: return "Wake up in the Dewfall Glade.";
                 case Item.Training: return "Every donor enemy in one place, from scratch. Nothing here is saved.";
+                case Item.Settings: return "Music and sound volume, fullscreen, screen shake.";
                 default: return "Close the game.";
             }
         }
@@ -160,6 +164,8 @@ namespace Shiftshape
                 confirmRects[i] = UIKit.Node(row, labels[i], top, new Vector2(0f, -i * ItemHeight), new Vector2(460f, 60f));
                 confirmTexts[i] = UIKit.AddText(confirmRects[i], labels[i], 34, TextAnchor.MiddleCenter, itemColor);
             }
+
+            settings = SettingsMenu.Create(canvas.transform, -120f);   // below the game's name
         }
 
         RectTransform Highlight(RectTransform parent)
@@ -176,6 +182,14 @@ namespace Shiftshape
         {
             if (!IsOpen) return;
             AnimateDrops();
+
+            // The Settings page handles its own keys; hide the menu behind it
+            if (settings.Busy)
+            {
+                menu.gameObject.SetActive(!settings.IsOpen);
+                noteText.enabled = !settings.IsOpen;
+                return;
+            }
 
             if (confirming)
             {
@@ -231,6 +245,9 @@ namespace Shiftshape
                     break;
                 case Item.Training:
                     Begin(GameSession.StartMode.Training);
+                    break;
+                case Item.Settings:
+                    settings.Open();
                     break;
                 case Item.Quit:
                     MenuInput.QuitGame();
