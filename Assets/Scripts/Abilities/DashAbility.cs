@@ -19,6 +19,9 @@ namespace Shiftshape
 
         public DashAbility(DashAbilityData data) : base(data) => d = data;
 
+        int ghostTick;
+        SpriteRenderer playerSprite;
+
         public override void Tick(PlayerContext ctx)
         {
             float dt = Time.fixedDeltaTime;
@@ -40,6 +43,15 @@ namespace Shiftshape
                 if (!ctx.IsGrounded) airDashesUsed++;
                 rammed.Clear();
                 Sfx.Play("dash");
+                if (ctx.IsGrounded) Fx.DustPuff(ctx.Body.position + Vector2.down * 0.5f, 1.2f, -dir);
+                ghostTick = 0;
+            }
+
+            // afterimages along the dash, every other physics step
+            if (ghostTick++ % 2 == 0)
+            {
+                if (playerSprite == null) playerSprite = ctx.Body.GetComponent<SpriteRenderer>();
+                Fx.Ghost(playerSprite, new Color(1f, 0.7f, 0.35f, 0.55f));
             }
 
             timer -= dt;

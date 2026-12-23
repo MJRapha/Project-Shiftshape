@@ -53,6 +53,7 @@ namespace Shiftshape
             if (hold == 0f) Sfx.Play("absorb_charge", 1f, 0f);
             hold += Time.deltaTime;
             ProgressChanged?.Invoke(Mathf.Clamp01(hold / holdTime));
+            Fx.AbsorbStream(current.transform.position, transform, Mathf.Clamp01(hold / holdTime));
 
             if (hold >= holdTime)
             {

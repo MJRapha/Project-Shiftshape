@@ -48,6 +48,7 @@ namespace Shiftshape
             ctx.Velocity = v;
             ctx.AirJumpsUsed++;
             Sfx.Play("flap", 1f, 0.1f);
+            Fx.DustPuff(ctx.Body.position + Vector2.down * 0.4f, 0.5f);
             return true;
         }
 

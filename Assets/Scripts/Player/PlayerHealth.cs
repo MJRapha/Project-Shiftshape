@@ -85,6 +85,7 @@ namespace Shiftshape
             Changed?.Invoke(Current, Max);
 
             Sfx.Play(Current <= 0 ? "die" : "hurt", 1f, 0.02f);
+            Fx.PlayerHurt(transform.position);
             if (Current <= 0) Die();
             return true;
         }

@@ -61,12 +61,17 @@ namespace Shiftshape
             if (!IsHealing || hold == 0f) Sfx.Play("heal_charge", 1f, 0f);
             IsHealing = true;
             hold += Time.deltaTime;
+            if (UnityEngine.Random.value < Time.deltaTime * 14f) Fx.HealMotes(transform.position, 1);
             ProgressChanged?.Invoke(Mathf.Clamp01(hold / holdTime));
 
             if (hold >= holdTime)
             {
                 hold = 0f;
-                if (essence.TrySpend(essenceCost) && health.Heal(heartsPerHeal)) Sfx.Play("heal", 1f, 0f);
+                if (essence.TrySpend(essenceCost) && health.Heal(heartsPerHeal))
+                {
+                    Sfx.Play("heal", 1f, 0f);
+                    Fx.HealMotes(transform.position, 14);
+                }
                 ProgressChanged?.Invoke(0f);
             }
         }

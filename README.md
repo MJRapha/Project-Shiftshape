@@ -162,6 +162,23 @@ Composed and synthesized from code too: `Tools/Audio/music.py` writes one seamle
   `python3 Tools/Audio/music.py Assets/Resources/Audio/Music <track>`. Or drop in your own `<track>.ogg` with the same name.
   A new zone's track: add it to `TRACKS` in `music.py` and to `ZoneTracks` in `Music.cs`.
 
+## Visual effects
+
+All from code, nothing to set up: `Fx` (`Assets/Scripts/Effects`) draws square-pixel particles (32 per unit, like the art),
+afterimages and screen flashes. They run on game time, so they freeze in hit stops and in menus.
+
+- **Combat:** sparks where a swing meets an enemy (bigger on bosses), a burst in the enemy's colour with a puff of smoke
+  when it dies, a white flash when a boss falls, a red edge on the screen when you are hit.
+- **Stealing:** while you hold Absorb, motes stream from the enemy into the Shifter; the steal ends in a burst of light
+  pulled into you and a white flash.
+- **Movement:** dust on jumps and landings (more after a long fall), on Wall Jump kicks, air jumps and flaps; Dash leaves
+  amber afterimages and kicks up dust on the ground; a Shift Form starts with a ring in the form's colour.
+- **World:** cracked walls break into falling chunks with a camera shake, the Golem's falling shards shatter, Shards and
+  upgrades sparkle, healing gives off rising motes.
+- **Rooms:** doors, benches and deaths close the screen in a circle around the Shifter and open it again around them in
+  the new room (`RoomTransition`).
+- Screen Shake in Settings turns off every camera shake; flashes and particles stay.
+
 ## Code layout (`Assets/Scripts`, namespace `Shiftshape`)
 
 | Folder | Contents |
@@ -177,6 +194,7 @@ Composed and synthesized from code too: `Tools/Audio/music.py` writes one seamle
 | `Editor/` | `WorldMapBuilder` (menu **Shiftshape > Rebuild World Map**) |
 | `Save/` | `SaveSystem` (JSON in `Application.persistentDataPath`: abilities, last bench and its room, broken walls, visited rooms, found maps, benches rested at) and `GameSession` (load on start, continue in the bench's room, autosave on steal) |
 | `Audio/` | `Sfx` (plays the sound effects by name, a small pool of AudioSources, volume), `Music` (one looping track per zone, boss and title, cross-fades) |
+| `Effects/` | `Fx` (particles, afterimages, screen flashes) |
 | `Camera/` | `CameraFollow2D` (smooth follow, look-ahead, level bounds) |
 | `UI/` | `GameHUD` (hearts, Essence orbs, stolen abilities, Absorb bar, prompts, messages, new-ability banner), `PauseMenu`, `TravelMenu` (fast travel), `UIKit` (builds UI from code, generated shapes). `AbilityPopup` sends to the HUD banner. `DebugHUD` is the old text HUD, no longer in the scene |
 
@@ -387,6 +405,8 @@ Done (Alpha, fast travel): rest at a bench to travel to any other bench you have
 Done (Alpha, sound effects): every action, enemy move, boss attack and menu has a synthesized sound.
 
 Done (Alpha, music): a looping track per zone, the boss fights and the title screen.
+
+Done (Alpha, polish): hit sparks, death bursts, the Absorb stream, dust, Dash afterimages, debris, screen flashes, an iris room transition.
 
 Not yet: other things to buy, more bosses.
 

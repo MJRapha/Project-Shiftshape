@@ -83,6 +83,7 @@ namespace Shiftshape
                 {
                     wallet.Add(value);
                     Sfx.Play("shard", 1f, 0.12f);
+                    Fx.Sparkle(transform.position, new Color(1f, 0.85f, 0.4f, 1f), 4);
                     Destroy(gameObject);
                     return;
                 }

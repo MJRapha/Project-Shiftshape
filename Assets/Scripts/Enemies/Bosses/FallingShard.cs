@@ -130,6 +130,7 @@ namespace Shiftshape
         void Shatter()
         {
             Sfx.PlayAt("porcelain_crack", transform.position, 0.8f, 0.15f);
+            Fx.Debris(new Bounds(transform.position, new Vector3(0.6f, 0.6f, 0f)), new Color(0.92f, 0.94f, 0.96f, 1f), 8);
             CameraFollow2D.Shake(0.06f, 0.1f);
             if (sprite != null) Bits(new Vector2(body.position.x, floorY + 0.2f), sprite.sprite, sprite.color);
             if (mark != null) Destroy(mark.gameObject);
