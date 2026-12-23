@@ -18,6 +18,10 @@ namespace Shiftshape
         [Tooltip("Camera zoom in this room (orthographic size, e.g. 8 to see a whole boss arena). 0 = the normal zoom.")]
         [SerializeField] float cameraSize;
 
+        [Tooltip("Music for this room: a track in Resources/Audio/Music (e.g. \"boss\"), or \"none\" for silence. " +
+                 "Empty = the zone's track.")]
+        [SerializeField] string music;
+
         [Header("Map")]
         [Tooltip("Zone this room belongs to (e.g. dew_fields). Finding that zone's map reveals the room.")]
         [SerializeField] string zoneId = "dew_fields";
@@ -30,6 +34,7 @@ namespace Shiftshape
         public float CameraSize => cameraSize;
         public string ZoneId => zoneId;
         public Vector2 MapOffset => mapOffset;
+        public string MusicTrack => music;
 
         /// <summary>The room of the scene that is loaded now, or null.</summary>
         public static Room Current => FindFirstObjectByType<Room>();

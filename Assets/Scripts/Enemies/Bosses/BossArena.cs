@@ -36,6 +36,11 @@ namespace Shiftshape
 
         string Flag => "boss:" + bossId;
 
+        /// <summary>The boss arena in the room loaded now, if any (for the music).</summary>
+        public static BossArena Current { get; private set; }
+        public bool Fighting => phase == Phase.Fighting;
+        public bool Won => phase == Phase.Won;
+
         void Reset()
         {
             GetComponent<Collider2D>().isTrigger = true;
@@ -43,6 +48,7 @@ namespace Shiftshape
 
         void Start()
         {
+            Current = this;
             SetGates(false);
             if (boss != null)
             {
@@ -62,6 +68,7 @@ namespace Shiftshape
 
         void OnDestroy()
         {
+            if (Current == this) Current = null;
             if (boss != null) boss.Defeated -= OnBossDefeated;
             if (phase == Phase.Fighting && GameHUD.Instance != null) GameHUD.Instance.HideBossBar();   // left mid-fight (died)
         }
@@ -86,6 +93,7 @@ namespace Shiftshape
 
             phase = Phase.Fighting;
             boss.BeginFight(bossPassesThrough);
+            Music.Play("boss", 0.5f);
             var hud = GameHUD.Instance;
             if (hud != null)
             {
@@ -99,6 +107,7 @@ namespace Shiftshape
             phase = Phase.Won;
             SetGates(false);
             if (reward != null) reward.SetActive(true);
+            Music.Play(null, 2.5f);   // a moment of quiet after the win; the zone's music returns on leaving the room
 
             var hud = GameHUD.Instance;
             if (hud != null)
