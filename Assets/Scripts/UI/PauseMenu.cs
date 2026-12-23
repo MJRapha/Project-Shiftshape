@@ -5,7 +5,8 @@ using UnityEngine.UI;
 namespace Shiftshape
 {
     /// <summary>
-    /// Pause menu: Esc or P / gamepad Start. Resume, Controls (the key list), Main Menu (back to the title screen), Quit Game.
+    /// Pause menu: Esc or P / gamepad Start. Resume, Settings (SettingsMenu: volumes, fullscreen, screen shake),
+    /// Controls (the key list), Main Menu (back to the title screen), Quit Game.
     /// Keyboard (W/S or arrows, Enter or Space), gamepad (stick or D-pad, A to choose, B to go back) and mouse all work.
     /// The game stops while it is open. Built from code; put it on the UI object that survives room loads (UIForNow).
     /// Progress is saved at benches only, so Main Menu and Quit Game lose what happened since the last bench.
@@ -19,7 +20,7 @@ namespace Shiftshape
         [Tooltip("Scene with the title screen (and the Player, camera and UI): Main Menu reloads it.")]
         [SerializeField] string titleScene = "Shiftshape-Level1";
 
-        static readonly string[] Items = { "Resume", "Controls", "Main Menu", "Quit Game" };
+        static readonly string[] Items = { "Resume", "Settings", "Controls", "Main Menu", "Quit Game" };
 
         static readonly string[,] ControlsList =
         {
@@ -37,6 +38,7 @@ namespace Shiftshape
         };
 
         Canvas canvas;
+        SettingsMenu settings;
         RectTransform mainPanel, controlsPanel;
         RectTransform highlight;
         readonly Text[] itemTexts = new Text[Items.Length];
@@ -68,7 +70,7 @@ namespace Shiftshape
             UIKit.AddImage(UIKit.Stretch(canvas.transform, "Dim"), UIKit.Square, new Color(0.01f, 0.02f, 0.04f, 0.6f));
 
             // ---- main list
-            mainPanel = UIKit.Node(canvas.transform, "Main", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(900f, 540f));
+            mainPanel = UIKit.Node(canvas.transform, "Main", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(900f, 620f));
             Panel(mainPanel);
             UIKit.AddText(mainPanel, "Title", new Vector2(0.5f, 1f), Vector2.zero, new Vector2(900f, 90f),
                           "Paused", 64, TextAnchor.MiddleCenter, Color.white);
@@ -87,6 +89,8 @@ namespace Shiftshape
             UIKit.AddText(mainPanel, "Hint", new Vector2(0.5f, 0f), new Vector2(0f, 10f), new Vector2(860f, 30f),
                           "W/S, arrows or D-pad to choose  -  Enter / Space / A to select  -  Esc / B to resume",
                           20, TextAnchor.MiddleCenter, new Color(1f, 1f, 1f, 0.55f));
+
+            settings = SettingsMenu.Create(canvas.transform);
 
             // ---- controls page
             int rows = ControlsList.GetLength(0);
@@ -144,6 +148,7 @@ namespace Shiftshape
             IsOpen = true;
             selected = 0;
             Sfx.Play("pause", 1f, 0f, ui: true);
+            if (settings.IsOpen) settings.Close();
             ShowControls(false);
             canvas.gameObject.SetActive(true);
         }
@@ -160,7 +165,7 @@ namespace Shiftshape
         void ShowControls(bool show)
         {
             showingControls = show;
-            mainPanel.gameObject.SetActive(!show);
+            mainPanel.gameObject.SetActive(!show && !settings.IsOpen);
             controlsPanel.gameObject.SetActive(show);
         }
 
@@ -191,6 +196,13 @@ namespace Shiftshape
                     openRequestedAt = -10f;
                     Open();
                 }
+                return;
+            }
+
+            // The Settings page handles its own keys; its Esc must not close this menu too
+            if (settings.Busy)
+            {
+                mainPanel.gameObject.SetActive(!settings.IsOpen);
                 return;
             }
 
@@ -238,9 +250,10 @@ namespace Shiftshape
             switch (index)
             {
                 case 0: Close(); break;
-                case 1: ShowControls(true); break;
-                case 2: ReturnToTitle(); break;
-                case 3: Quit(); break;
+                case 1: mainPanel.gameObject.SetActive(false); settings.Open(); break;
+                case 2: ShowControls(true); break;
+                case 3: ReturnToTitle(); break;
+                case 4: Quit(); break;
             }
         }
 

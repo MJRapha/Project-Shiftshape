@@ -50,7 +50,7 @@ namespace Shiftshape
         /// <summary>Shakes the camera (landings, big hits). Overlapping shakes keep the stronger one.</summary>
         public static void Shake(float amount, float seconds)
         {
-            if (instance == null || seconds <= 0f) return;
+            if (instance == null || seconds <= 0f || !GameSettings.ScreenShake) return;
             if (instance.shakeTimer > 0f && instance.shakeAmount * (instance.shakeTimer / instance.shakeTime) > amount) return;
             instance.shakeAmount = amount;
             instance.shakeTime = instance.shakeTimer = seconds;
