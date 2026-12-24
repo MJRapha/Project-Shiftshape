@@ -177,14 +177,31 @@ nothing stored in the scenes. Build rooms with plain blocks as before; the art f
   vines), as a child of the block, so it shows exactly when the block is there, even if it starts switched off.
 - **Doors and levers:** a RoomDoor with a visible sprite is drawn as a door (a plank door in a mossy stone arch), and
   a ShortcutGate lever as a lever on a stone base that tips over when pulled.
+- **Decorations:** a sprite with no script and no solid collider (named like "Crystals (1)", "Geode", "Stalactite",
+  "Glowworm", "Crystal Glow") is drawn by the zone if it knows the name, glow included, filling the same box. A crystal
+  hangs from the ceiling when a block sits right above it, otherwise it grows up. Unknown names keep their flat look.
 - **Pools:** a visible KillZone (trigger with a SpriteRenderer) is drawn as the zone's hazard. In the Dew Fields that
   is water sunk half a unit into the ground, with a rippling surface, and reeds and a cattail on each bank. Keep a
   pool's KillZone thin and straddling the floor line (the Dew pools are 0.25 tall, centred on the floor's top) so the
   water sits flush with the grass.
-- **Background:** each zone adds layers that move slower than the room (parallax) behind everything.
+- **Past the room's edges:** when the camera shows more than the room (a room smaller than the screen, or a boss room
+  zoomed out with Camera Size), the room's edges are carried straight out: walls, floors and ceilings go on and
+  openings stay open, so the view never shows empty background around the room.
+- **Background:** each zone adds layers that move slower than the room (parallax) behind everything, sized for the
+  room's Camera Size.
 - **Dew Fields** (`DewFieldsStyle`): dark soil with pebbles under moss, grass with dew drops and flowers, hanging
   vines; behind it a morning sky with a soft sun, two rows of hills, giant grass stalks and light shafts.
-- Zones with no style yet (Twilight Caves, Porcelain Quarry, the training room) keep the flat blocks.
+- **Twilight Caves** (`TwilightCavesStyle`): layered purple rock with cracks, glowing teal lichen on its edges, violet
+  crystals growing from floors and hanging under ledges; behind it dark cave walls, rock columns, a fringe of
+  stalactites and stalagmites near the room's ceiling and floor (in a tall shaft they slide out of sight in the
+  middle), glowworm lights, and the screen's edges in
+  shadow. The Crystal Spikes are a bed of crystal points on the floor (not sunk), the Sealed Gate a stone slab with
+  a crystal seam and a rune, the Cracked Wall loose pale stones, the lever a crystal-tipped rod that turns teal when
+  pulled. The caves have no doors, so there is no door art.
+- **Art Style (per room):** a Room's **Art Style** field draws it in another style than its zone's. Dew Hollow, the
+  Dew Fields room next to the caves, uses `dew_hollow`: the cave rock under Dew moss, grass and vines, Dew water in
+  its pool, a few crystals, and a green dusk behind the cave walls, so the fields fade into the caves.
+- Zones with no style yet (Porcelain Quarry, Firefly Marsh, Broken Sky, the training room) keep the flat blocks.
 - A room is always drawn the same way (the pattern is seeded by its id). Painting takes well under 0.1 s, while the
   screen is closed between rooms.
 
@@ -220,7 +237,7 @@ afterimages and screen flashes. They run on game time, so they freeze in hit sto
 | `Editor/` | `WorldMapBuilder` (menu **Shiftshape > Rebuild World Map**) |
 | `Save/` | `SaveSystem` (JSON in `Application.persistentDataPath`: abilities, last bench and its room, broken walls, visited rooms, found maps, benches rested at) and `GameSession` (load on start, continue in the bench's room, autosave on steal) |
 | `Audio/` | `Sfx` (plays the sound effects by name, a small pool of AudioSources, volume), `Music` (one looping track per zone, boss and title, cross-fades) |
-| `Art/` | `ZoneArt` (dresses rooms when they load), `DewFieldsStyle` |
+| `Art/` | `ZoneArt` (dresses rooms when they load), `ArtLayers` (parallax building blocks), `DewFieldsStyle`, `TwilightCavesStyle` |
 | `Effects/` | `Fx` (particles, afterimages, screen flashes) |
 | `Camera/` | `CameraFollow2D` (smooth follow, look-ahead, level bounds) |
 | `UI/` | `GameHUD` (hearts, Essence orbs, stolen abilities, Absorb bar, prompts, messages, new-ability banner), `PauseMenu`, `TravelMenu` (fast travel), `UIKit` (builds UI from code, generated shapes). `AbilityPopup` sends to the HUD banner. `DebugHUD` is the old text HUD, no longer in the scene |
@@ -435,7 +452,8 @@ Done (Alpha, music): a looping track per zone, the boss fights and the title scr
 
 Done (Alpha, polish): hit sparks, death bursts, the Absorb stream, dust, Dash afterimages, debris, screen flashes, an iris room transition.
 
-Done (Alpha, zone art): Dew Fields ground and background art.
+Done (Alpha, zone art): Dew Fields ground and background art. Twilight Caves art (ground, crystals, spikes, gate,
+lever, breakable wall, stalactites, glowworms, background), and Dew Hollow blended into the caves.
 
 Not yet: art for the Twilight Caves and Porcelain Quarry, other things to buy, more bosses.
 

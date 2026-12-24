@@ -1,4 +1,5 @@
 using UnityEngine;
+using static Shiftshape.ArtLayers;
 
 namespace Shiftshape
 {
@@ -89,7 +90,7 @@ namespace Shiftshape
             }
         }
 
-        void Grass(Color[] c, GroundMask m, int x, int y, ArtRandom rng)
+        internal void Grass(Color[] c, GroundMask m, int x, int y, ArtRandom rng)
         {
             if (rng.Value < 0.55f)
             {
@@ -114,7 +115,7 @@ namespace Shiftshape
             }
         }
 
-        void Hang(Color[] c, GroundMask m, int x, int y, ArtRandom rng)
+        internal void Hang(Color[] c, GroundMask m, int x, int y, ArtRandom rng)
         {
             int gap = 0;
             while (gap < 200 && !m.Solid(x, y + 1 + gap)) gap++;
@@ -167,6 +168,14 @@ namespace Shiftshape
                 }
             }
             return c;
+        }
+
+        public float HazardSink => 0.5f;   // pools sit in the ground
+
+        public Color[] PaintDecoration(string name, int w, int h, bool hanging, int seed, out int pad)
+        {
+            pad = 0;
+            return null;   // no decorations in the Dew Fields yet
         }
 
         // ================================================================ gates, doors, levers
@@ -315,10 +324,9 @@ namespace Shiftshape
 
         // ================================================================ background
 
-        static Sprite sky, sun, farHills, midHills, stalks, stalkBase, shafts, white;
-        const float ViewW = 34f, ViewH = 20f;   // a generous camera view (bosses zoom out)
+        static Sprite sky, sun, farHills, midHills, stalks, stalkBase, shafts;
 
-        public void BuildBackground(Transform parent, Rect room)
+        public void BuildBackground(Transform parent, Rect room, Rect roomBounds)
         {
             MakeTiles();
             Vector2 center = room.center;
@@ -341,46 +349,6 @@ namespace Shiftshape
             dsr.size = new Vector2(st.GetComponent<SpriteRenderer>().size.x, depth);
             down.transform.localPosition = new Vector3(0f, -depth * 0.5f, 0f);
             Tiled(parent, "Light", shafts, -95, center + new Vector2(0f, ViewH * 0.5f), center, new Vector2(0.95f, 1f), room, null);
-        }
-
-        static GameObject Layer(Transform parent, string name, Sprite sprite, int order, Vector2 anchor, Vector2 center, Vector2 factor)
-        {
-            var go = new GameObject(name);
-            go.transform.SetParent(parent, false);
-            var sr = go.AddComponent<SpriteRenderer>();
-            sr.sprite = sprite;
-            sr.sortingOrder = order;
-            var p = go.AddComponent<ParallaxLayer>();
-            p.anchor = anchor; p.roomCenter = center; p.factor = factor;
-            go.transform.position = anchor;
-            return go;
-        }
-
-        /// <summary>A tiling strip wide enough for the room's parallax travel, with a plain fill below it if needed.</summary>
-        static GameObject Tiled(Transform parent, string name, Sprite sprite, int order, Vector2 anchor, Vector2 center, Vector2 factor,
-                          Rect room, Color? fillBelow, bool bottomAnchored = false)
-        {
-            var go = Layer(parent, name, sprite, order, anchor, center, factor);
-            var sr = go.GetComponent<SpriteRenderer>();
-            float width = ViewW + room.width * (1f - factor.x) + 4f;
-            sr.drawMode = SpriteDrawMode.Tiled;
-            sr.size = new Vector2(width, sprite.bounds.size.y);
-
-            if (fillBelow.HasValue)
-            {
-                var fill = new GameObject("Fill");
-                fill.transform.SetParent(go.transform, false);
-                var fsr = fill.AddComponent<SpriteRenderer>();
-                fsr.sprite = white;
-                fsr.color = fillBelow.Value;
-                fsr.sortingOrder = order;
-                float depth = ViewH + room.height + 4f;
-                // the strip's sprite is centred on the layer (pivot 0.5, 0.5 for strips, bottom for stalks)
-                float bottomOfStrip = bottomAnchored ? 0f : -sprite.bounds.size.y * 0.5f;
-                fill.transform.localPosition = new Vector3(0f, bottomOfStrip - depth * 0.5f + 1f / ZoneArt.PPU, 0f);
-                fill.transform.localScale = new Vector3(width, depth, 1f);
-            }
-            return go;
         }
 
         // ---------------------------------------------------------------- the shared tiles
@@ -420,20 +388,6 @@ namespace Shiftshape
                 stalkBase = Keep(ZoneArt.MakeTexture(448, 32, px), new Vector2(0.5f, 0.5f), ZoneArt.PPU, tiled: true);
             }
             shafts = Keep(Shafts(256, 384), new Vector2(0.5f, 1f), ZoneArt.PPU, tiled: true);
-            {
-                var px = new Color[16];
-                for (int i = 0; i < 16; i++) px[i] = Color.white;
-                white = Keep(ZoneArt.MakeTexture(4, 4, px), new Vector2(0.5f, 0.5f), 4f);
-            }
-        }
-
-        static Sprite Keep(Texture2D tex, Vector2 pivot, float ppu, bool tiled = false)
-        {
-            tex.hideFlags = HideFlags.DontUnloadUnusedAsset;   // shared by every room in the zone
-            var s = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), pivot, ppu, 0,
-                                  tiled ? SpriteMeshType.FullRect : SpriteMeshType.Tight);
-            s.hideFlags = HideFlags.DontUnloadUnusedAsset;
-            return s;
         }
 
         /// <summary>A strip of rolling hills that tiles left to right; solid colour below the crest.</summary>

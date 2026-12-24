@@ -297,6 +297,7 @@ MonoBehaviour:
   roomId: 
   cameraBounds: {fileID: 1219615211}
   cameraSize: 0
+  artStyle: dew_hollow
   zoneId: dew_fields
   mapOffset: {x: -168.5, y: -5.5}
 --- !u!1 &746087786

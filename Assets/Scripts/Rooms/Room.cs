@@ -22,6 +22,10 @@ namespace Shiftshape
                  "Empty = the zone's track.")]
         [SerializeField] string music;
 
+        [Tooltip("Art for this room instead of its zone's, e.g. \"dew_hollow\" (Dew moss on cave rock, for rooms next to " +
+                 "the caves). Empty = the zone's art. See Art/ZoneArt.cs.")]
+        [SerializeField] string artStyle;
+
         [Header("Map")]
         [Tooltip("Zone this room belongs to (e.g. dew_fields). Finding that zone's map reveals the room.")]
         [SerializeField] string zoneId = "dew_fields";
@@ -35,6 +39,7 @@ namespace Shiftshape
         public string ZoneId => zoneId;
         public Vector2 MapOffset => mapOffset;
         public string MusicTrack => music;
+        public string ArtStyle => artStyle;
 
         /// <summary>The room of the scene that is loaded now, or null.</summary>
         public static Room Current => FindFirstObjectByType<Room>();
