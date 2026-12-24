@@ -170,8 +170,13 @@ nothing stored in the scenes. Build rooms with plain blocks as before; the art f
 - **What gets painted:** every enabled, non-trigger collider on the **Ground** layer that has a visible SpriteRenderer
   and no script on it or its parents. Their flat sprites are hidden and one picture of the room's ground is drawn
   from their shapes (tops get grass, undersides get moss and vines, edges get an outline). Collision never changes.
-- **Not painted:** anything with a script (gates, moving parts, pickups) keeps its own look. Breakable walls get a
-  cracked block of their own, which goes away with the wall.
+- **Not painted into the ground:** anything with a script (moving parts, pickups) keeps its own look. Breakable walls
+  get a cracked block of their own, which goes away with the wall.
+- **Gates and barriers:** a Ground block that a script holds in a GameObject field (a BossArena's Gates, a
+  ShortcutGate's Barrier) or that has a ShortcutGate on it gets its own art (in the Dew Fields: logs lashed with
+  vines), as a child of the block, so it shows exactly when the block is there, even if it starts switched off.
+- **Doors and levers:** a RoomDoor with a visible sprite is drawn as a door (a plank door in a mossy stone arch), and
+  a ShortcutGate lever as a lever on a stone base that tips over when pulled.
 - **Pools:** a visible KillZone (trigger with a SpriteRenderer) is drawn as the zone's hazard. In the Dew Fields that
   is water sunk half a unit into the ground, with a rippling surface, and reeds and a cattail on each bank. Keep a
   pool's KillZone thin and straddling the floor line (the Dew pools are 0.25 tall, centred on the floor's top) so the

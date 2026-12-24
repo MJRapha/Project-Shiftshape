@@ -25,6 +25,12 @@ namespace Shiftshape
             Color[] PaintBreakable(int w, int h, int seed);
             /// <summary>Paints one frame of a hazard pool (w x h pixels, y = 0 at the top). Null = keep the flat look.</summary>
             Color[] PaintHazard(int w, int h, int frame, int seed);
+            /// <summary>Paints a block that a script opens or closes (boss gates, shortcut barriers). Null = keep the flat look.</summary>
+            Color[] PaintGate(int w, int h, int seed);
+            /// <summary>Paints a doorway into another room (w x h pixels). Null = keep the flat look.</summary>
+            Color[] PaintDoor(int w, int h, int seed);
+            /// <summary>Paints a lever, closed or pulled. Returns null to keep the flat look.</summary>
+            Color[] PaintLever(bool pulled, out int w, out int h);
             /// <summary>Builds the background behind the room.</summary>
             void BuildBackground(Transform parent, Rect room);
         }
@@ -50,18 +56,30 @@ namespace Shiftshape
             var hide = new List<SpriteRenderer>();
             var breakables = new List<(BreakableWall wall, Rect rect, SpriteRenderer sr)>();
             var hazards = new List<(KillZone zone, Rect rect, SpriteRenderer sr)>();
+            var gates = new List<(GameObject go, Rect rect, SpriteRenderer sr)>();
+            var doors = new List<(RoomDoor door, Rect rect, SpriteRenderer sr)>();
+            var levers = new List<(ShortcutGate gate, Rect rect, SpriteRenderer sr)>();
+            var toggled = ToggledObjects(room.gameObject.scene);
 
             foreach (var root in room.gameObject.scene.GetRootGameObjects())
             {
-                foreach (var col in root.GetComponentsInChildren<Collider2D>())
+                // inactive ones too: a boss gate starts switched off and appears when the fight begins
+                foreach (var col in root.GetComponentsInChildren<Collider2D>(true))
                 {
                     if (!col.enabled) continue;
                     var sr = col.GetComponent<SpriteRenderer>();
                     if (sr == null || !sr.enabled) continue;
+                    bool switchable = IsToggled(col.gameObject, toggled) || col.GetComponentInParent<ShortcutGate>() != null;
+                    if (!col.gameObject.activeInHierarchy && !switchable) continue;
+
                     if (col.isTrigger)
                     {
                         var zone = col.GetComponentInParent<KillZone>();
-                        if (zone != null) hazards.Add((zone, MapCapture.WorldRect(col), sr));   // pools: painted below
+                        if (zone != null) { hazards.Add((zone, MapCapture.WorldRect(col), sr)); continue; }   // pools
+                        var lever = col.GetComponent<ShortcutGate>();
+                        if (lever != null && lever.HasLever) { levers.Add((lever, MapCapture.WorldRect(col), sr)); continue; }
+                        var door = col.GetComponent<RoomDoor>();
+                        if (door != null) doors.Add((door, MapCapture.WorldRect(col), sr));
                         continue;
                     }
 
@@ -72,7 +90,13 @@ namespace Shiftshape
                         continue;
                     }
                     if (col.gameObject.layer != ground) continue;
-                    if (col.GetComponentInParent<MonoBehaviour>() != null) continue;   // gates, platforms...
+                    if (switchable)
+                    {
+                        // opened or closed by a script: its own art, switched on and off with it
+                        gates.Add((col.gameObject, MapCapture.WorldRect(col), sr));
+                        continue;
+                    }
+                    if (col.GetComponentInParent<MonoBehaviour>() != null) continue;   // moving platforms and the like
                     if (col.GetComponentInParent<Rigidbody2D>() != null) continue;
                     solids.Add(MapCapture.WorldRect(col));
                     hide.Add(sr);
@@ -122,6 +146,45 @@ namespace Shiftshape
                 b.AddComponent<ArtTextureOwner>().Own(btex);
             }
 
+            // ---- gates and barriers: a child of the block, so it shows exactly when the block is there
+            foreach (var (go, rect, sr) in gates)
+            {
+                int w = Mathf.Max(1, Mathf.RoundToInt(rect.width * PPU)), h = Mathf.Max(1, Mathf.RoundToInt(rect.height * PPU));
+                var gpx = style.PaintGate(w, h, seed ^ Hash(go.name));
+                if (gpx == null) continue;
+                AttachArt(go.transform, "Gate Art", rect, MakeTexture(w, h, gpx), sr);
+            }
+
+            // ---- doorways into other rooms
+            foreach (var (door, rect, sr) in doors)
+            {
+                int w = Mathf.Max(1, Mathf.RoundToInt(rect.width * PPU)), h = Mathf.Max(1, Mathf.RoundToInt(rect.height * PPU));
+                var dpx = style.PaintDoor(w, h, seed ^ Hash(door.name));
+                if (dpx == null) continue;
+                AttachArt(door.transform, "Door Art", rect, MakeTexture(w, h, dpx), sr);
+            }
+
+            // ---- levers: their own object (the lever tips over when pulled, the art shouldn't skew with it)
+            foreach (var (gate, rect, sr) in levers)
+            {
+                var up = style.PaintLever(false, out int lw, out int lh);
+                if (up == null) continue;
+                var down = style.PaintLever(true, out _, out _);
+                var t0 = MakeTexture(lw, lh, up);
+                var t1 = MakeTexture(lw, lh, down);
+                var go = new GameObject("Lever Art");
+                go.transform.SetParent(rootGo.transform, false);
+                go.transform.position = new Vector3(rect.center.x, rect.yMin, 0f);
+                var lsr = go.AddComponent<SpriteRenderer>();
+                lsr.sortingOrder = sr.sortingOrder;
+                var art = go.AddComponent<LeverArt>();
+                art.Init(gate, Sprite.Create(t0, new Rect(0, 0, lw, lh), new Vector2(0.5f, 0f), PPU),
+                               Sprite.Create(t1, new Rect(0, 0, lw, lh), new Vector2(0.5f, 0f), PPU));
+                var owner = go.AddComponent<ArtTextureOwner>();
+                owner.Own(t0); owner.Own(t1);
+                sr.enabled = false;
+            }
+
             // ---- hazard pools: animated, a child of the zone so they share its fate
             foreach (var (zone, rect, sr) in hazards)
             {
@@ -153,6 +216,58 @@ namespace Shiftshape
             // ---- background
             style.BuildBackground(rootGo.transform, area);
             rootGo.AddComponent<ArtTextureOwner>().Own(tex);
+        }
+
+        /// <summary>Puts a painted sprite over `rect` as an unscaled child of `parent` and hides the flat sprite.</summary>
+        static void AttachArt(Transform parent, string name, Rect rect, Texture2D tex, SpriteRenderer flat)
+        {
+            var b = new GameObject(name);
+            b.transform.SetParent(parent, true);
+            b.transform.position = new Vector3(rect.xMin, rect.yMin, 0f);
+            b.transform.rotation = Quaternion.identity;
+            Vector3 ls = parent.lossyScale;
+            b.transform.localScale = new Vector3(1f / Mathf.Max(0.0001f, Mathf.Abs(ls.x)), 1f / Mathf.Max(0.0001f, Mathf.Abs(ls.y)), 1f);
+            var bsr = b.AddComponent<SpriteRenderer>();
+            bsr.sprite = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), Vector2.zero, PPU);
+            bsr.sortingOrder = flat.sortingOrder;
+            flat.enabled = false;
+            b.AddComponent<ArtTextureOwner>().Own(tex);
+        }
+
+        /// <summary>
+        /// GameObjects that a script in the scene holds in a GameObject field (BossArena's gates, a ShortcutGate's
+        /// barrier...): a script may switch them on or off, so they are never baked into the room's ground.
+        /// </summary>
+        static HashSet<GameObject> ToggledObjects(UnityEngine.SceneManagement.Scene scene)
+        {
+            var set = new HashSet<GameObject>();
+            const System.Reflection.BindingFlags flags = System.Reflection.BindingFlags.Instance |
+                System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic;
+            foreach (var root in scene.GetRootGameObjects())
+                foreach (var mb in root.GetComponentsInChildren<MonoBehaviour>(true))
+                {
+                    if (mb == null) continue;
+                    for (var t = mb.GetType(); t != null && t != typeof(MonoBehaviour); t = t.BaseType)
+                        foreach (var f in t.GetFields(flags | System.Reflection.BindingFlags.DeclaredOnly))
+                        {
+                            if (!f.IsPublic && !System.Attribute.IsDefined(f, typeof(SerializeField))) continue;
+                            if (f.FieldType == typeof(GameObject))
+                            {
+                                var g = f.GetValue(mb) as GameObject;
+                                if (g != null) set.Add(g);
+                            }
+                            else if (f.FieldType == typeof(GameObject[]) && f.GetValue(mb) is GameObject[] arr)
+                                foreach (var g in arr) if (g != null) set.Add(g);
+                        }
+                }
+            return set;
+        }
+
+        static bool IsToggled(GameObject g, HashSet<GameObject> set)
+        {
+            for (var t = g.transform; t != null; t = t.parent)
+                if (set.Contains(t.gameObject)) return true;
+            return false;
         }
 
         public static Texture2D MakeTexture(int w, int h, Color[] topDown, bool smooth = false)
@@ -313,6 +428,27 @@ namespace Shiftshape
         public float Value { get { state ^= state << 13; state ^= state >> 17; state ^= state << 5; return (state & 0xFFFFFF) / 16777216f; } }
         public float Range(float a, float b) => a + (b - a) * Value;
         public int Range(int a, int b) => a + Mathf.Min(b - a - 1, (int)(Value * (b - a)));
+    }
+
+    /// <summary>Shows a lever's art up or pulled, following its ShortcutGate.</summary>
+    public class LeverArt : MonoBehaviour
+    {
+        ShortcutGate gate;
+        Sprite up, down;
+        SpriteRenderer sr;
+
+        public void Init(ShortcutGate g, Sprite closed, Sprite pulled)
+        {
+            gate = g; up = closed; down = pulled;
+            sr = GetComponent<SpriteRenderer>();
+            sr.sprite = up;
+        }
+
+        void LateUpdate()
+        {
+            if (gate == null) return;
+            sr.sprite = gate.IsOpen ? down : up;
+        }
     }
 
     /// <summary>Cycles through sprites (animated pools).</summary>

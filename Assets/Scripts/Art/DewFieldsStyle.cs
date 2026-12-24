@@ -169,6 +169,135 @@ namespace Shiftshape
             return c;
         }
 
+        // ================================================================ gates, doors, levers
+
+        static readonly Color Bark = ArtNoise.Hex("#6b4a2b"), BarkLight = ArtNoise.Hex("#8a6238"), BarkDark = ArtNoise.Hex("#47301c");
+        static readonly Color EndGrain = ArtNoise.Hex("#c29a6a"), EndRing = ArtNoise.Hex("#9b7448");
+
+        /// <summary>Logs lashed together with vines, laid along the block's long side.</summary>
+        public Color[] PaintGate(int w, int h, int seed)
+        {
+            var c = new Color[w * h];
+            bool upright = h >= w;
+            int across = upright ? w : h, along = upright ? h : w;
+            int logs = Mathf.Max(1, Mathf.RoundToInt(across / 10f));
+            for (int y = 0; y < h; y++)
+                for (int x = 0; x < w; x++)
+                {
+                    int a = upright ? x : y, l = upright ? y : x;        // across / along the logs
+                    float fa = a * logs / (float)across;
+                    int log = Mathf.Min(logs - 1, (int)fa);
+                    float inLog = fa - log;                              // 0..1 across this log
+                    Color col = Bark;
+                    if (inLog < 0.2f) col = BarkLight;
+                    else if (inLog > 0.8f) col = BarkDark;
+                    // bark grain running along the log, and a knot here and there
+                    if (Mathf.Abs(ArtNoise.Value(a * 3f, l * 0.25f, 3f, seed + log) - 0.5f) < 0.06f) col = BarkDark;
+                    if (ArtNoise.Value(a, l, 5f, seed + 31 + log) > 0.86f) col = BarkDark;
+                    // cut ends of the logs
+                    int end = Mathf.Min(l, along - 1 - l);
+                    if (end < 3) col = (inLog > 0.3f && inLog < 0.7f && end == 1) ? EndRing : EndGrain;
+                    // vine lashings a quarter of the way in from each end
+                    int band = Mathf.Min(Mathf.Abs(l - along / 4), Mathf.Abs(l - along * 3 / 4));
+                    if (band <= 1 && along > 20) col = (band == 0) ? Vine : VineLeaf;
+                    if (inLog < 0.07f && log > 0 || a == 0 || a == across - 1 || l == 0 || l == along - 1) col = Outline;   // seams and outline
+                    c[x + y * w] = col;
+                }
+            return c;
+        }
+
+        /// <summary>A plank door with iron bands in a mossy stone arch.</summary>
+        public Color[] PaintDoor(int w, int h, int seed)
+        {
+            var c = new Color[w * h];
+            Color stone = ArtNoise.Hex("#7d7a6c"), stoneDark = ArtNoise.Hex("#5c5a4f"), stoneLight = ArtNoise.Hex("#9a9786");
+            Color plank = ArtNoise.Hex("#5a3c22"), plankLight = ArtNoise.Hex("#6e4b2c"), seam = ArtNoise.Hex("#3a2614"), iron = ArtNoise.Hex("#3d3d42"), rivet = ArtNoise.Hex("#8c8c94");
+            float r = w / 2f;                       // the arch is a half circle across the top
+            float cx = (w - 1) / 2f, cy = r;        // its centre, in rows from the top
+            int frame = Mathf.Max(3, w / 9);
+            for (int y = 0; y < h; y++)
+                for (int x = 0; x < w; x++)
+                {
+                    float d = y < cy ? new Vector2(x - cx, y - cy).magnitude : Mathf.Abs(x - cx);
+                    if (d > r) continue;                                   // outside the arch: see-through
+                    Color col;
+                    if (d > r - frame)
+                    {
+                        // arch stones: blocks with dark joints, moss on the upper ones
+                        int ring = (int)((y < cy ? Mathf.Atan2(cy - y, x - cx) * 6f : -(y - cy) / 5f) + 50);
+                        col = ring % 2 == 0 ? stone : stoneLight;
+                        if (d > r - 1f || d < r - frame + 1f) col = stoneDark;
+                        if (y < cy && ArtNoise.Value(x, y, 3f, seed) > 0.55f) col = d > r - 2f ? MossTop : Moss;
+                    }
+                    else
+                    {
+                        // planks, banded with iron and riveted
+                        int px = x - frame;
+                        col = (px / 6) % 2 == 0 ? plank : plankLight;
+                        if (px % 6 == 0) col = seam;
+                        int b1 = (int)(h * 0.38f), b2 = (int)(h * 0.78f);
+                        if (Mathf.Abs(y - b1) <= 1 || Mathf.Abs(y - b2) <= 1)
+                        {
+                            col = iron;
+                            if ((y == b1 || y == b2) && px % 6 == 3) col = rivet;
+                        }
+                    }
+                    if (d > r - 0.8f) col = Outline;
+                    c[x + y * w] = col;
+                }
+            // a ring handle
+            int hx = Mathf.RoundToInt(w * 0.68f), hy = (int)(h * 0.58f);
+            foreach (var (dx, dy) in new[] { (0, -1), (-1, 0), (1, 0), (0, 1), (-1, 1), (1, 1) })
+                if (hx + dx >= 0 && hx + dx < w && hy + dy < h) c[hx + dx + (hy + dy) * w] = ArtNoise.Hex("#b9a25a");
+            return c;
+        }
+
+        /// <summary>A wooden lever with a brass knob on a mossy stone base; pulled = tipped over to the right.</summary>
+        public Color[] PaintLever(bool pulled, out int w, out int h)
+        {
+            w = 52; h = 44;   // wide enough for the handle tipped over
+            int W = w, H = h;
+            var c = new Color[w * h];
+            Color stone = ArtNoise.Hex("#6b5d47"), stoneLight = ArtNoise.Hex("#857559");
+            Color brass = pulled ? ArtNoise.Hex("#b9a25a") : ArtNoise.Hex("#e0b040"), shine = ArtNoise.Hex("#ffe07a");
+
+            void Put(int x, int y, Color col) { if (x >= 0 && x < W && y >= 0 && y < H) c[x + y * W] = col; }
+
+            // handle: from the pivot on top of the base, leaning left when up, tipped right when pulled
+            int pivotX = w / 2, pivotY = h - 9;
+            float ang = (pulled ? 55f : -18f) * Mathf.Deg2Rad;
+            const int len = 26;
+            Vector2 dir = new Vector2(Mathf.Sin(ang), -Mathf.Cos(ang));
+            for (float t = 0; t <= len; t += 0.5f)
+            {
+                int x = Mathf.RoundToInt(pivotX + dir.x * t), y = Mathf.RoundToInt(pivotY + dir.y * t);
+                Put(x, y, BarkLight); Put(x + 1, y, Bark); Put(x - 1, y, BarkDark);
+            }
+            int kx = Mathf.RoundToInt(pivotX + dir.x * len), ky = Mathf.RoundToInt(pivotY + dir.y * len);
+            for (int y = -2; y <= 2; y++)
+                for (int x = -2; x <= 2; x++)
+                    if (x * x + y * y <= 5) Put(kx + x, ky + y, (x < 0 && y < 0) ? shine : brass);
+            Put(kx - 3, ky, Outline); Put(kx + 3, ky, Outline); Put(kx, ky - 3, Outline); Put(kx, ky + 3, Outline);
+
+            // the base: a squat stone block with moss on top
+            int bx0 = w / 2 - 11, bx1 = w / 2 + 11;
+            for (int y = h - 10; y < h; y++)
+                for (int x = bx0; x <= bx1; x++)
+                {
+                    // two rows of stones with dark joints
+                    int row = (y - (h - 10)) / 5, off = row % 2 == 0 ? 0 : 4;
+                    Color col = ArtNoise.Value(x, y, 4f, 77) > 0.5f ? stone : stoneLight;
+                    if ((x + off - bx0) % 8 == 0 || y == h - 5) col = ArtNoise.Hex("#4a4033");
+                    if (y == h - 10) col = MossTop;
+                    else if (y == h - 9) col = Moss;
+                    if (x == bx0 || x == bx1 || y == h - 1) col = Outline;
+                    c[x + y * w] = col;
+                }
+            // the pivot pin
+            Put(pivotX, pivotY - 1, ArtNoise.Hex("#3d3d42"));
+            return c;
+        }
+
         public Color[] PaintBreakable(int w, int h, int seed)
         {
             var c = new Color[w * h];
