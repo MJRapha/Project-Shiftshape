@@ -5,8 +5,21 @@ namespace Shiftshape
     /// <summary>Building blocks for zone backgrounds: parallax layers, tiling strips and shared sprites.</summary>
     public static class ArtLayers
     {
-        /// <summary>A generous camera view (bosses zoom out), used to size the layers.</summary>
-        public const float ViewW = 34f, ViewH = 20f;
+        /// <summary>The widest screen the layers are sized for (21:9 and a bit).</summary>
+        public const float MaxAspect = 2.4f;
+
+        /// <summary>A generous camera view for the room being dressed, used to size the layers (set by ZoneArt).</summary>
+        public static float ViewW { get; private set; } = 34f;
+        public static float ViewH { get; private set; } = 20f;
+        /// <summary>Half the camera's view height in the room being dressed (its orthographic size).</summary>
+        public static float HalfH { get; private set; } = 5f;
+
+        public static void SetView(float halfHeight)
+        {
+            HalfH = halfHeight;
+            ViewH = Mathf.Max(20f, halfHeight * 2f + 4f);
+            ViewW = Mathf.Max(34f, halfHeight * 2f * MaxAspect + 4f);
+        }
 
         static Sprite white;
 

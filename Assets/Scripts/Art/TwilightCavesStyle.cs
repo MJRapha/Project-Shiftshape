@@ -427,7 +427,7 @@ namespace Shiftshape
         static Sprite sky, mossySky, columns, ceiling, floorRocks, worms, shadow;
         static readonly Color CeilingCol = ArtNoise.Hex("#2a2250"), FloorCol = ArtNoise.Hex("#18132e");
 
-        public void BuildBackground(Transform parent, Rect room)
+        public void BuildBackground(Transform parent, Rect room, Rect roomBounds)
         {
             MakeTiles();
             Vector2 center = room.center;
@@ -437,11 +437,15 @@ namespace Shiftshape
             Tint(Tiled(parent, "Rock Columns", columns, -99, center, center, new Vector2(0.9f, 0.9f), room, null, tileDown: true),
                  mossy ? ArtNoise.Hex("#22363c") : ArtNoise.Hex("#2b2450"));
             Tiled(parent, "Glowworms", worms, -98, center + new Vector2(0f, ViewH * 0.15f), center, new Vector2(0.85f, 0.88f), room, null);
-            // a fringe of rock along the top and bottom of the view, moving almost with the camera so tall rooms keep it
+            // a fringe of rock near the room's ceiling and floor: at the top and bottom of the view when the camera is
+            // at the top or bottom of the room, sliding out of sight in the middle of a tall shaft
+            const float fringeFy = 0.3f;
+            float travel = Mathf.Max(0f, roomBounds.height * 0.5f - HalfH);   // how far the camera moves from the middle
+            float ceilingY = travel * (1f - fringeFy) + HalfH - 1.9f, floorY = -(travel * (1f - fringeFy) + HalfH - 1.7f);
             Color ceilingCol = mossy ? ArtNoise.Hex("#1f2c36") : CeilingCol, floorCol = mossy ? ArtNoise.Hex("#121c22") : FloorCol;
-            Tint(Tiled(parent, "Stalactites", ceiling, -97, center + new Vector2(0f, 3.1f), center, new Vector2(0.8f, 0.96f), room,
+            Tint(Tiled(parent, "Stalactites", ceiling, -97, center + new Vector2(0f, ceilingY), center, new Vector2(0.8f, fringeFy), room,
                        null, fillAbove: ceilingCol * 0.85f), ceilingCol);
-            Tint(Tiled(parent, "Stalagmites", floorRocks, -96, center + new Vector2(0f, -3.3f), center, new Vector2(0.7f, 0.96f), room,
+            Tint(Tiled(parent, "Stalagmites", floorRocks, -96, center + new Vector2(0f, floorY), center, new Vector2(0.7f, fringeFy), room,
                        floorCol * 0.85f), floorCol);
             if (!mossy)
             {

@@ -38,8 +38,11 @@ namespace Shiftshape
             /// pixels plus `pad` on every side for glow. hanging: something solid sits right above it. Null = keep it flat.
             /// </summary>
             Color[] PaintDecoration(string name, int w, int h, bool hanging, int seed, out int pad);
-            /// <summary>Builds the background behind the room.</summary>
-            void BuildBackground(Transform parent, Rect room);
+            /// <summary>
+            /// Builds the background behind the room. area: everything that gets painted (the room plus a margin the
+            /// camera may see when it shows more than the room); room: the room's camera bounds.
+            /// </summary>
+            void BuildBackground(Transform parent, Rect area, Rect room);
         }
 
         static IStyle dew, caves, dewHollow;
@@ -130,14 +133,21 @@ namespace Shiftshape
             if (area.width <= 0f || area.height <= 0f) return;
             // snap to the pixel grid and add a pixel border so outer walls are painted to the edge
             float px = 1f / PPU;
-            area = Rect.MinMaxRect(Mathf.Floor(area.xMin / px) * px - px, Mathf.Floor(area.yMin / px) * px - px,
-                                   Mathf.Ceil(area.xMax / px) * px + px, Mathf.Ceil(area.yMax / px) * px + px);
+            Rect roomRect = area;
+            // a room smaller than the view, or a zoomed-out boss room, shows what is around it: paint a margin there,
+            // the room's edges carried straight out (walls go on, openings stay open)
+            float halfH = room.CameraSize > 0f ? room.CameraSize : 5f;
+            ArtLayers.SetView(halfH);
+            float mx = Mathf.Ceil(Mathf.Max(0f, halfH * ArtLayers.MaxAspect - area.width * 0.5f)) + 1f;
+            float my = Mathf.Ceil(Mathf.Max(0f, halfH - area.height * 0.5f)) + 1f;
+            area = Rect.MinMaxRect(Mathf.Floor(area.xMin / px) * px - mx, Mathf.Floor(area.yMin / px) * px - my,
+                                   Mathf.Ceil(area.xMax / px) * px + mx, Mathf.Ceil(area.yMax / px) * px + my);
 
             int seed = Hash(room.Id);
             var rootGo = new GameObject("Zone Art");
 
             // ---- ground
-            var mask = new GroundMask(area, solids);
+            var mask = new GroundMask(area, solids, roomRect);
             // hazard pools sink half a unit into the ground; keep grass and flowers out of them
             float sink = style.HazardSink;
             foreach (var hz in hazards)
@@ -251,7 +261,7 @@ namespace Shiftshape
             }
 
             // ---- background
-            style.BuildBackground(rootGo.transform, area);
+            style.BuildBackground(rootGo.transform, area, roomRect);
             rootGo.AddComponent<ArtTextureOwner>().Own(tex);
         }
 
@@ -355,7 +365,8 @@ namespace Shiftshape
         /// <summary>Pixel areas of hazard pools (x0, y0 = top-left, x1, y1 exclusive), drawn over by the pool's own art.</summary>
         public readonly List<RectInt> pools = new List<RectInt>();
 
-        public GroundMask(Rect area, List<Rect> rects)
+        /// <param name="room">Pixels outside this rect copy the nearest pixel inside it (the room's edges carried out).</param>
+        public GroundMask(Rect area, List<Rect> rects, Rect room)
         {
             W = Mathf.RoundToInt(area.width * ZoneArt.PPU);
             H = Mathf.RoundToInt(area.height * ZoneArt.PPU);
@@ -368,6 +379,19 @@ namespace Shiftshape
                 int y1 = Mathf.Clamp(Mathf.RoundToInt((area.yMax - r.yMin) * ZoneArt.PPU), 0, H);
                 for (int y = y0; y < y1; y++)
                     for (int x = x0; x < x1; x++) solid[x + y * W] = true;
+            }
+            {
+                int rx0 = Mathf.Clamp(Mathf.CeilToInt((room.xMin - area.xMin) * ZoneArt.PPU - 0.01f), 0, W - 1);
+                int rx1 = Mathf.Clamp(Mathf.FloorToInt((room.xMax - area.xMin) * ZoneArt.PPU + 0.01f) - 1, rx0, W - 1);
+                int ry0 = Mathf.Clamp(Mathf.CeilToInt((area.yMax - room.yMax) * ZoneArt.PPU - 0.01f), 0, H - 1);
+                int ry1 = Mathf.Clamp(Mathf.FloorToInt((area.yMax - room.yMin) * ZoneArt.PPU + 0.01f) - 1, ry0, H - 1);
+                for (int y = 0; y < H; y++)
+                    for (int x = 0; x < W; x++)
+                    {
+                        if (x >= rx0 && x <= rx1 && y >= ry0 && y <= ry1) continue;
+                        int cx = Mathf.Clamp(x, rx0, rx1), cy = Mathf.Clamp(y, ry0, ry1);
+                        solid[x + y * W] = solid[cx + cy * W];
+                    }
             }
             // the area's 1-pixel border is outside the room: a block touching it gets no top, edge or outline there
             top = new byte[W * H]; bottom = new byte[W * H]; left = new byte[W * H]; right = new byte[W * H];

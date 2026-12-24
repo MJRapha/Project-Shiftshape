@@ -326,7 +326,7 @@ namespace Shiftshape
 
         static Sprite sky, sun, farHills, midHills, stalks, stalkBase, shafts;
 
-        public void BuildBackground(Transform parent, Rect room)
+        public void BuildBackground(Transform parent, Rect room, Rect roomBounds)
         {
             MakeTiles();
             Vector2 center = room.center;

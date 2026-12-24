@@ -184,12 +184,17 @@ nothing stored in the scenes. Build rooms with plain blocks as before; the art f
   is water sunk half a unit into the ground, with a rippling surface, and reeds and a cattail on each bank. Keep a
   pool's KillZone thin and straddling the floor line (the Dew pools are 0.25 tall, centred on the floor's top) so the
   water sits flush with the grass.
-- **Background:** each zone adds layers that move slower than the room (parallax) behind everything.
+- **Past the room's edges:** when the camera shows more than the room (a room smaller than the screen, or a boss room
+  zoomed out with Camera Size), the room's edges are carried straight out: walls, floors and ceilings go on and
+  openings stay open, so the view never shows empty background around the room.
+- **Background:** each zone adds layers that move slower than the room (parallax) behind everything, sized for the
+  room's Camera Size.
 - **Dew Fields** (`DewFieldsStyle`): dark soil with pebbles under moss, grass with dew drops and flowers, hanging
   vines; behind it a morning sky with a soft sun, two rows of hills, giant grass stalks and light shafts.
 - **Twilight Caves** (`TwilightCavesStyle`): layered purple rock with cracks, glowing teal lichen on its edges, violet
   crystals growing from floors and hanging under ledges; behind it dark cave walls, rock columns, a fringe of
-  stalactites and stalagmites along the top and bottom of the view, glowworm lights, and the screen's edges in
+  stalactites and stalagmites near the room's ceiling and floor (in a tall shaft they slide out of sight in the
+  middle), glowworm lights, and the screen's edges in
   shadow. The Crystal Spikes are a bed of crystal points on the floor (not sunk), the Sealed Gate a stone slab with
   a crystal seam and a rune, the Cracked Wall loose pale stones, the lever a crystal-tipped rod that turns teal when
   pulled. The caves have no doors, so there is no door art.
