@@ -42,6 +42,7 @@ namespace Shiftshape
         void Start()
         {
             MapData.RememberIfMissing(this);   // safety net if the World Map asset wasn't rebuilt
+            ZoneArt.Dress(this);               // the zone's ground and background art (Art/ZoneArt.cs)
         }
 
         void Reset()
