@@ -162,6 +162,32 @@ Composed and synthesized from code too: `Tools/Audio/music.py` writes one seamle
   `python3 Tools/Audio/music.py Assets/Resources/Audio/Music <track>`. Or drop in your own `<track>.ogg` with the same name.
   A new zone's track: add it to `TRACKS` in `music.py` and to `ZoneTracks` in `Music.cs`.
 
+## Zone art
+
+Rooms are dressed in their zone's art when they load (`Assets/Scripts/Art`), so there is nothing to set up and
+nothing stored in the scenes. Build rooms with plain blocks as before; the art follows any change to the layout.
+
+- **What gets painted:** every enabled, non-trigger collider on the **Ground** layer that has a visible SpriteRenderer
+  and no script on it or its parents. Their flat sprites are hidden and one picture of the room's ground is drawn
+  from their shapes (tops get grass, undersides get moss and vines, edges get an outline). Collision never changes.
+- **Not painted into the ground:** anything with a script (moving parts, pickups) keeps its own look. Breakable walls
+  get a cracked block of their own, which goes away with the wall.
+- **Gates and barriers:** a Ground block that a script holds in a GameObject field (a BossArena's Gates, a
+  ShortcutGate's Barrier) or that has a ShortcutGate on it gets its own art (in the Dew Fields: logs lashed with
+  vines), as a child of the block, so it shows exactly when the block is there, even if it starts switched off.
+- **Doors and levers:** a RoomDoor with a visible sprite is drawn as a door (a plank door in a mossy stone arch), and
+  a ShortcutGate lever as a lever on a stone base that tips over when pulled.
+- **Pools:** a visible KillZone (trigger with a SpriteRenderer) is drawn as the zone's hazard. In the Dew Fields that
+  is water sunk half a unit into the ground, with a rippling surface, and reeds and a cattail on each bank. Keep a
+  pool's KillZone thin and straddling the floor line (the Dew pools are 0.25 tall, centred on the floor's top) so the
+  water sits flush with the grass.
+- **Background:** each zone adds layers that move slower than the room (parallax) behind everything.
+- **Dew Fields** (`DewFieldsStyle`): dark soil with pebbles under moss, grass with dew drops and flowers, hanging
+  vines; behind it a morning sky with a soft sun, two rows of hills, giant grass stalks and light shafts.
+- Zones with no style yet (Twilight Caves, Porcelain Quarry, the training room) keep the flat blocks.
+- A room is always drawn the same way (the pattern is seeded by its id). Painting takes well under 0.1 s, while the
+  screen is closed between rooms.
+
 ## Visual effects
 
 All from code, nothing to set up: `Fx` (`Assets/Scripts/Effects`) draws square-pixel particles (32 per unit, like the art),
@@ -194,6 +220,7 @@ afterimages and screen flashes. They run on game time, so they freeze in hit sto
 | `Editor/` | `WorldMapBuilder` (menu **Shiftshape > Rebuild World Map**) |
 | `Save/` | `SaveSystem` (JSON in `Application.persistentDataPath`: abilities, last bench and its room, broken walls, visited rooms, found maps, benches rested at) and `GameSession` (load on start, continue in the bench's room, autosave on steal) |
 | `Audio/` | `Sfx` (plays the sound effects by name, a small pool of AudioSources, volume), `Music` (one looping track per zone, boss and title, cross-fades) |
+| `Art/` | `ZoneArt` (dresses rooms when they load), `DewFieldsStyle` |
 | `Effects/` | `Fx` (particles, afterimages, screen flashes) |
 | `Camera/` | `CameraFollow2D` (smooth follow, look-ahead, level bounds) |
 | `UI/` | `GameHUD` (hearts, Essence orbs, stolen abilities, Absorb bar, prompts, messages, new-ability banner), `PauseMenu`, `TravelMenu` (fast travel), `UIKit` (builds UI from code, generated shapes). `AbilityPopup` sends to the HUD banner. `DebugHUD` is the old text HUD, no longer in the scene |
@@ -408,7 +435,9 @@ Done (Alpha, music): a looping track per zone, the boss fights and the title scr
 
 Done (Alpha, polish): hit sparks, death bursts, the Absorb stream, dust, Dash afterimages, debris, screen flashes, an iris room transition.
 
-Not yet: other things to buy, more bosses.
+Done (Alpha, zone art): Dew Fields ground and background art.
+
+Not yet: art for the Twilight Caves and Porcelain Quarry, other things to buy, more bosses.
 
 Jump: `jumpVelocity` 17 with `gravityScale` 4 reaches the GDD's 3.5 units at full hold (a tap is about 1.1).
 The platform steps up to the Grasshopper's room are about 3 units high, so they are built around this value: lowering it locks the player out.

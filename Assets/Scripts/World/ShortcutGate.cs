@@ -30,6 +30,9 @@ namespace Shiftshape
 
         string Flag => "gate:" + gateId;
 
+        public bool IsOpen => open;
+        public bool HasLever => hasLever;
+
         void Reset()
         {
             GetComponent<Collider2D>().isTrigger = true;
