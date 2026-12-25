@@ -45,7 +45,7 @@ namespace Shiftshape
             void BuildBackground(Transform parent, Rect area, Rect room);
         }
 
-        static IStyle dew, caves, dewHollow;
+        static IStyle dew, caves, dewHollow, quarry;
 
         /// <summary>The art style for a zone id, or for a Room's Art Style override (e.g. "dew_hollow").</summary>
         public static IStyle StyleFor(string id)
@@ -55,6 +55,7 @@ namespace Shiftshape
                 case "dew_fields": return dew ??= new DewFieldsStyle();
                 case "twilight_caves": return caves ??= new TwilightCavesStyle(false);
                 case "dew_hollow": return dewHollow ??= new TwilightCavesStyle(true);   // cave rock under Dew moss
+                case "porcelain_quarry": return quarry ??= new PorcelainQuarryStyle();
                 default: return null;
             }
         }
