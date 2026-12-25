@@ -346,13 +346,18 @@ namespace Shiftshape
 
             var s = Layer(parent, "Quarry Dark", sky, -100, center, center, Vector2.one);
             s.GetComponent<ParallaxLayer>().stretchToView = true;
-            Tiled(parent, "Terraces", terraces, -99, center + new Vector2(0f, 1f), center, new Vector2(0.9f, 0.92f), room, TerraceCol);
+            // how far the camera moves up and down from the middle of the room (tall shafts)
+            float travel = Mathf.Max(0f, roomBounds.height * 0.5f - HalfH);
+            // the quarry walls stand on the room's floor: in a tall shaft they stay at the bottom and the scaffolding
+            // carries on above them, instead of a ridge drifting across the middle of the shaft
+            const float terraceFy = 0.5f;
+            float terraceY = 1f - travel * (1f - terraceFy);
+            Tiled(parent, "Terraces", terraces, -99, center + new Vector2(0f, terraceY), center, new Vector2(0.9f, terraceFy), room, TerraceCol);
             Tiled(parent, "Scaffolding", scaffold, -98, center, center, new Vector2(0.8f, 0.8f), room, null, tileDown: true);
             Tiled(parent, "Dust", dust, -97, center, center, new Vector2(0.9f, 0.9f), room, null, tileDown: true);
 
             // heaps of broken shards near the room's floor (out of sight in the middle of a tall shaft)
             const float fy = 0.3f;
-            float travel = Mathf.Max(0f, roomBounds.height * 0.5f - HalfH);
             float floorY = -(travel * (1f - fy) + HalfH - 1.7f);
             Tiled(parent, "Shard Heaps", heaps, -96, center + new Vector2(0f, floorY), center, new Vector2(0.7f, fy), room, HeapCol);
 

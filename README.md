@@ -200,7 +200,8 @@ nothing stored in the scenes. Build rooms with plain blocks as before; the art f
   pulled. The caves have no doors, so there is no door art.
 - **Porcelain Quarry** (`PorcelainQuarryStyle`): pale porcelain stone cut into big blocks, with a few cobalt-blue
   veins and hairline cracks, a dusty top with broken shards and blue-glazed chips, dust trickling from undersides;
-  behind it the stepped walls of the quarry, wooden mine scaffolding hung with warm lanterns, heaps of broken shards
+  behind it the stepped walls of the quarry rising from the room's floor (in a tall shaft only the scaffolding
+  carries on above them), wooden mine scaffolding hung with warm lanterns, heaps of broken shards
   near the floor, drifting dust and the screen's edges in shadow. The Shard Spikes are a bed of broken porcelain on
   the floor, hatches and the arena gate mine timbers with iron bands, the Cracked Walls porcelain plates broken into a
   web, the lever an iron rod with a red knob on a timber block. "Mine Prop" decorations are timber pit props and
