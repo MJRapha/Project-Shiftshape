@@ -198,10 +198,17 @@ nothing stored in the scenes. Build rooms with plain blocks as before; the art f
   shadow. The Crystal Spikes are a bed of crystal points on the floor (not sunk), the Sealed Gate a stone slab with
   a crystal seam and a rune, the Cracked Wall loose pale stones, the lever a crystal-tipped rod that turns teal when
   pulled. The caves have no doors, so there is no door art.
+- **Porcelain Quarry** (`PorcelainQuarryStyle`): pale porcelain stone cut into big blocks, with a few cobalt-blue
+  veins and hairline cracks, a dusty top with broken shards and blue-glazed chips, dust trickling from undersides;
+  behind it the stepped walls of the quarry, wooden mine scaffolding hung with warm lanterns, heaps of broken shards
+  near the floor, drifting dust and the screen's edges in shadow. The Shard Spikes are a bed of broken porcelain on
+  the floor, hatches and the arena gate mine timbers with iron bands, the Cracked Walls porcelain plates broken into a
+  web, the lever an iron rod with a red knob on a timber block. "Mine Prop" decorations are timber pit props and
+  "Embers" glowing coals. The quarry has no doors, so there is no door art.
 - **Art Style (per room):** a Room's **Art Style** field draws it in another style than its zone's. Dew Hollow, the
   Dew Fields room next to the caves, uses `dew_hollow`: the cave rock under Dew moss, grass and vines, Dew water in
   its pool, a few crystals, and a green dusk behind the cave walls, so the fields fade into the caves.
-- Zones with no style yet (Porcelain Quarry, Firefly Marsh, Broken Sky, the training room) keep the flat blocks.
+- Zones with no style yet (Firefly Marsh, Broken Sky, the training room) keep the flat blocks.
 - A room is always drawn the same way (the pattern is seeded by its id). Painting takes well under 0.1 s, while the
   screen is closed between rooms.
 
@@ -237,7 +244,7 @@ afterimages and screen flashes. They run on game time, so they freeze in hit sto
 | `Editor/` | `WorldMapBuilder` (menu **Shiftshape > Rebuild World Map**) |
 | `Save/` | `SaveSystem` (JSON in `Application.persistentDataPath`: abilities, last bench and its room, broken walls, visited rooms, found maps, benches rested at) and `GameSession` (load on start, continue in the bench's room, autosave on steal) |
 | `Audio/` | `Sfx` (plays the sound effects by name, a small pool of AudioSources, volume), `Music` (one looping track per zone, boss and title, cross-fades) |
-| `Art/` | `ZoneArt` (dresses rooms when they load), `ArtLayers` (parallax building blocks), `DewFieldsStyle`, `TwilightCavesStyle` |
+| `Art/` | `ZoneArt` (dresses rooms when they load), `ArtLayers` (parallax building blocks), `DewFieldsStyle`, `TwilightCavesStyle`, `PorcelainQuarryStyle` |
 | `Effects/` | `Fx` (particles, afterimages, screen flashes) |
 | `Camera/` | `CameraFollow2D` (smooth follow, look-ahead, level bounds) |
 | `UI/` | `GameHUD` (hearts, Essence orbs, stolen abilities, Absorb bar, prompts, messages, new-ability banner), `PauseMenu`, `TravelMenu` (fast travel), `UIKit` (builds UI from code, generated shapes). `AbilityPopup` sends to the HUD banner. `DebugHUD` is the old text HUD, no longer in the scene |
@@ -453,7 +460,8 @@ Done (Alpha, music): a looping track per zone, the boss fights and the title scr
 Done (Alpha, polish): hit sparks, death bursts, the Absorb stream, dust, Dash afterimages, debris, screen flashes, an iris room transition.
 
 Done (Alpha, zone art): Dew Fields ground and background art. Twilight Caves art (ground, crystals, spikes, gate,
-lever, breakable wall, stalactites, glowworms, background), and Dew Hollow blended into the caves.
+lever, breakable wall, stalactites, glowworms, background), and Dew Hollow blended into the caves. Porcelain Quarry
+art (ground, shard spikes, hatches and gate, lever, cracked walls, pit props, embers, background).
 
 Not yet: art for the Twilight Caves and Porcelain Quarry, other things to buy, more bosses.
 
