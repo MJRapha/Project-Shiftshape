@@ -37,7 +37,9 @@ namespace Shiftshape
 
         void OnEnable()
         {
-            if (sprite == null) sprite = GetComponent<SpriteRenderer>();
+            // the flat block becomes a drawn heart or vessel (the art is what bobs, glows and hides)
+            if (sprite == null) sprite = ObjectArt.Dress(GetComponent<SpriteRenderer>(),
+                                                         kind == Kind.Heart ? ObjectArt.Kind.Heart : ObjectArt.Kind.EssenceVessel);
             basePosition = transform.position;
 
             // Already taken in this save: stay hidden (switching the object off here would clash with it being switched on)

@@ -206,6 +206,10 @@ nothing stored in the scenes. Build rooms with plain blocks as before; the art f
   the floor, hatches and the arena gate mine timbers with iron bands, the Cracked Walls porcelain plates broken into a
   web, the lever an iron rod with a red knob on a timber block. "Mine Prop" decorations are timber pit props and
   "Embers" glowing coals. The quarry has no doors, so there is no door art.
+- **Objects** (`ObjectArt`, the same in every zone): hearts are glowing red hearts, Essence Vessels glass flasks of
+  rippling teal essence, benches carved wooden benches with a glowing rune, map sellers hooded cartographers with a
+  pack of rolled maps (they breathe, blink and turn to face you), map pieces tied scrolls that bob. The art takes the
+  flat sprite's box: keep a bench's and a seller's box standing on the floor.
 - **Art Style (per room):** a Room's **Art Style** field draws it in another style than its zone's. Dew Hollow, the
   Dew Fields room next to the caves, uses `dew_hollow`: the cave rock under Dew moss, grass and vines, Dew water in
   its pool, a few crystals, and a green dusk behind the cave walls, so the fields fade into the caves.
@@ -245,7 +249,7 @@ afterimages and screen flashes. They run on game time, so they freeze in hit sto
 | `Editor/` | `WorldMapBuilder` (menu **Shiftshape > Rebuild World Map**) |
 | `Save/` | `SaveSystem` (JSON in `Application.persistentDataPath`: abilities, last bench and its room, broken walls, visited rooms, found maps, benches rested at) and `GameSession` (load on start, continue in the bench's room, autosave on steal) |
 | `Audio/` | `Sfx` (plays the sound effects by name, a small pool of AudioSources, volume), `Music` (one looping track per zone, boss and title, cross-fades) |
-| `Art/` | `ZoneArt` (dresses rooms when they load), `ArtLayers` (parallax building blocks), `DewFieldsStyle`, `TwilightCavesStyle`, `PorcelainQuarryStyle` |
+| `Art/` | `ZoneArt` (dresses rooms when they load), `ArtLayers` (parallax building blocks), `DewFieldsStyle`, `TwilightCavesStyle`, `PorcelainQuarryStyle`, `ObjectArt` (hearts, vessels, benches, map sellers, map pieces) |
 | `Effects/` | `Fx` (particles, afterimages, screen flashes) |
 | `Camera/` | `CameraFollow2D` (smooth follow, look-ahead, level bounds) |
 | `UI/` | `GameHUD` (hearts, Essence orbs, stolen abilities, Absorb bar, prompts, messages, new-ability banner), `PauseMenu`, `TravelMenu` (fast travel), `UIKit` (builds UI from code, generated shapes). `AbilityPopup` sends to the HUD banner. `DebugHUD` is the old text HUD, no longer in the scene |
@@ -462,7 +466,8 @@ Done (Alpha, polish): hit sparks, death bursts, the Absorb stream, dust, Dash af
 
 Done (Alpha, zone art): Dew Fields ground and background art. Twilight Caves art (ground, crystals, spikes, gate,
 lever, breakable wall, stalactites, glowworms, background), and Dew Hollow blended into the caves. Porcelain Quarry
-art (ground, shard spikes, hatches and gate, lever, cracked walls, pit props, embers, background).
+art (ground, shard spikes, hatches and gate, lever, cracked walls, pit props, embers, background). Object art for
+hearts, Essence Vessels, benches, map sellers and map pieces.
 
 Not yet: art for the Twilight Caves and Porcelain Quarry, other things to buy, more bosses.
 
