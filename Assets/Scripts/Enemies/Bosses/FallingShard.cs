@@ -43,10 +43,10 @@ namespace Shiftshape
             var go = new GameObject("Falling Shard");
             go.layer = 2;   // Ignore Raycast: attacks and sensors don't notice it
             go.transform.position = new Vector3(x, ceilingY - Size.y / 2f, 0f);
-            go.transform.localScale = new Vector3(Size.x, Size.y, 1f);
 
+            // a crystal shard in the boss's colour (AttackArt), drawn at its size
             var sr = go.AddComponent<SpriteRenderer>();
-            sr.sprite = shape;
+            sr.sprite = AttackArt.Shard(Size.x, Size.y);
             sr.color = color;
             sr.sortingOrder = 5;
 
@@ -56,7 +56,7 @@ namespace Shiftshape
 
             var col = go.AddComponent<BoxCollider2D>();
             col.isTrigger = true;
-            col.size = new Vector2(0.9f, 0.9f);
+            col.size = new Vector2(Size.x * 0.9f, Size.y * 0.9f);
 
             // The landing mark: a thin flat line on the floor
             var markGo = new GameObject("Shard Mark");
@@ -64,7 +64,7 @@ namespace Shiftshape
             markGo.transform.position = new Vector3(x, floorY + 0.04f, 0f);
             markGo.transform.localScale = new Vector3(0.9f, 0.08f, 1f);
             var msr = markGo.AddComponent<SpriteRenderer>();
-            msr.sprite = shape;
+            msr.sprite = ArtLayers.White;   // a plain one-unit square, scaled to a thin line
             msr.color = markColor;
             msr.sortingOrder = 4;
 
@@ -145,7 +145,7 @@ namespace Shiftshape
                 var go = new GameObject("Shard Bit");
                 go.layer = 2;
                 go.transform.position = at;
-                go.transform.localScale = Vector3.one * 0.15f;
+                go.transform.localScale = Vector3.one * 0.4f;   // small copies of the shard
                 var sr = go.AddComponent<SpriteRenderer>();
                 sr.sprite = shape;
                 sr.color = color;

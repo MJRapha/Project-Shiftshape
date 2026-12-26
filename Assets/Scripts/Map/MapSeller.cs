@@ -17,6 +17,12 @@ namespace Shiftshape
         PlayerHealth player;
         PlayerInputReader input;
         PlayerWallet wallet;
+        SpriteRenderer art;
+
+        void Start()
+        {
+            art = ObjectArt.Dress(GetComponent<SpriteRenderer>(), ObjectArt.Kind.MapSeller);
+        }
 
         void Reset()
         {
@@ -47,6 +53,8 @@ namespace Shiftshape
         void Update()
         {
             if (player == null) return;
+            // turn to face the customer (the art faces right)
+            if (art != null) art.flipX = player.transform.position.x < transform.position.x;
 
             if (Sold) GameHUD.Prompt("Map seller: \"Safe travels.\"");
             else GameHUD.Prompt($"Press F to buy the map of {ZoneName} ({price} Shards)");

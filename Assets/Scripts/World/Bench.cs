@@ -28,6 +28,7 @@ namespace Shiftshape
 
         void Start()
         {
+            ObjectArt.Dress(GetComponent<SpriteRenderer>(), ObjectArt.Kind.Bench);
             session = FindFirstObjectByType<GameSession>();
         }
 

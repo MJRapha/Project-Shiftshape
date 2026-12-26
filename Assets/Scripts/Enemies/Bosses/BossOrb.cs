@@ -29,10 +29,13 @@ namespace Shiftshape
             go.transform.position = position;
             go.transform.localScale = new Vector3(Size, Size, 1f);
 
+            // a glowing orb in the boss's colour (AttackArt; one unit across, so the scale sizes it)
+            var frames = AttackArt.Orb();
             var sr = go.AddComponent<SpriteRenderer>();
-            sr.sprite = shape;
+            sr.sprite = frames[0];
             sr.color = color;
             sr.sortingOrder = 6;
+            go.AddComponent<SpriteFlipbook>().Play(frames, 8f);
 
             var body = go.AddComponent<Rigidbody2D>();
             body.bodyType = RigidbodyType2D.Kinematic;
