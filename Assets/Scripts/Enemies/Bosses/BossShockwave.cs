@@ -21,6 +21,7 @@ namespace Shiftshape
         const float Width = 0.7f;
         const float MaxLife = 4f;
 
+        /// <param name="shape">Unused (the wave has its own art, AttackArt); kept so callers don't change.</param>
         /// <param name="bottomCenter">Where the wave starts, on top of the floor.</param>
         /// <param name="minX">The wave disappears when it reaches this x (left wall)...</param>
         /// <param name="maxX">...or this one (right wall).</param>
@@ -31,12 +32,15 @@ namespace Shiftshape
             var go = new GameObject("Shockwave");
             go.layer = 2;   // Ignore Raycast: attacks and sensors don't notice it
             go.transform.position = new Vector3(bottomCenter.x, bottomCenter.y + height / 2f, 0f);
-            go.transform.localScale = new Vector3(Width, height, 1f);
 
+            // a crest of energy in the boss's colour, rolling the way it runs
+            var frames = AttackArt.Shockwave(Width, height);
             var sr = go.AddComponent<SpriteRenderer>();
-            sr.sprite = shape;
+            sr.sprite = frames[0];
+            sr.flipX = direction < 0;
             sr.color = color;
             sr.sortingOrder = 5;
+            go.AddComponent<SpriteFlipbook>().Play(frames, 14f);
 
             var body = go.AddComponent<Rigidbody2D>();
             body.bodyType = RigidbodyType2D.Kinematic;
@@ -44,7 +48,7 @@ namespace Shiftshape
 
             var col = go.AddComponent<BoxCollider2D>();
             col.isTrigger = true;
-            col.size = new Vector2(1f, 0.9f);
+            col.size = new Vector2(Width, height * 0.9f);
 
             var wave = go.AddComponent<BossShockwave>();
             wave.speed = speed;
