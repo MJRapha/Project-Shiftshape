@@ -123,13 +123,14 @@ namespace Shiftshape
             }
 
             var top = new Vector2(0.5f, 1f);
-            UIKit.AddText(canvas.transform, "Kicker", top, new Vector2(0f, -190f), new Vector2(1200f, 50f),
+            // Jersey 10's capitals sit in the middle of each text box, so the line goes clearly below the title's box centre
+            UIKit.AddText(canvas.transform, "Kicker", top, new Vector2(0f, -175f), new Vector2(1200f, 50f),
                           kicker, 34, TextAnchor.MiddleCenter, accentColor);
-            UIKit.AddText(canvas.transform, "Title", top, new Vector2(0f, -250f), new Vector2(1600f, 150f),
-                          gameTitle, 140, TextAnchor.MiddleCenter, Color.white);
-            UIKit.AddImage(canvas.transform, "Line", top, new Vector2(0f, -340f), new Vector2(520f, 3f), UIKit.Square,
+            UIKit.AddText(canvas.transform, "Title", top, new Vector2(0f, -200f), new Vector2(1600f, 180f),
+                          gameTitle, 130, TextAnchor.MiddleCenter, Color.white);
+            UIKit.AddImage(canvas.transform, "Line", top, new Vector2(0f, -360f), new Vector2(620f, 3f), UIKit.Square,
                            new Color(accentColor.r, accentColor.g, accentColor.b, 0.8f));
-            UIKit.AddText(canvas.transform, "Tagline", top, new Vector2(0f, -370f), new Vector2(1400f, 44f),
+            UIKit.AddText(canvas.transform, "Tagline", top, new Vector2(0f, -372f), new Vector2(1400f, 44f),
                           tagline, 28, TextAnchor.MiddleCenter, new Color(1f, 1f, 1f, 0.6f));
 
             // ---- menu
