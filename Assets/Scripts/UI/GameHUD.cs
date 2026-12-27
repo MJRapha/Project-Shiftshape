@@ -153,6 +153,10 @@ namespace Shiftshape
         {
             messageText.text = text;
             messageUntil = Time.unscaledTime + seconds;
+            // Fit the box to the text: wider for long messages (one line if it fits), taller if it still wraps
+            float w = Mathf.Clamp(messageText.preferredWidth + 60f, 720f, 1200f);
+            messageBox.sizeDelta = new Vector2(w, messageBox.sizeDelta.y);
+            messageBox.sizeDelta = new Vector2(w, Mathf.Max(52f, messageText.preferredHeight + 20f));
         }
 
         /// <summary>A big banner in the upper middle (new ability).</summary>
@@ -259,14 +263,17 @@ namespace Shiftshape
             // Message (top centre)
             messageBox = UIKit.Node(canvas.transform, "Message", new Vector2(0.5f, 1f), new Vector2(0f, -36f), new Vector2(720f, 52f));
             UIKit.AddImage(UIKit.Stretch(messageBox, "Back"), UIKit.Square, new Color(0f, 0f, 0f, 0.65f));
-            messageText = UIKit.AddText(UIKit.Stretch(messageBox, "Text"), "", 26, TextAnchor.MiddleCenter, Color.white);
+            var messageRt = UIKit.Stretch(messageBox, "Text");
+            messageRt.offsetMin = new Vector2(24f, 0f);
+            messageRt.offsetMax = new Vector2(-24f, 0f);
+            messageText = UIKit.AddText(messageRt, "", 26, TextAnchor.MiddleCenter, Color.white);
             messageBox.gameObject.SetActive(false);
 
             // Banner (new ability)
             var banner = UIKit.Node(canvas.transform, "Banner", new Vector2(0.5f, 1f), new Vector2(0f, -190f), new Vector2(900f, 170f));
             bannerGroup = banner.gameObject.AddComponent<CanvasGroup>();
             UIKit.AddImage(UIKit.Stretch(banner, "Back"), UIKit.Square, new Color(0.03f, 0.04f, 0.07f, 0.82f));
-            UIKit.AddImage(banner, "Line", new Vector2(0.5f, 1f), new Vector2(0f, -78f), new Vector2(520f, 2f), UIKit.Square,
+            UIKit.AddImage(banner, "Line", new Vector2(0.5f, 1f), new Vector2(0f, -82f), new Vector2(520f, 2f), UIKit.Square,
                            new Color(essenceColor.r, essenceColor.g, essenceColor.b, 0.8f));
             bannerTitle = UIKit.AddText(banner, "Title", new Vector2(0.5f, 1f), new Vector2(0f, -16f), new Vector2(860f, 56f),
                                         "", 42, TextAnchor.MiddleCenter, Color.white);
@@ -610,20 +617,26 @@ namespace Shiftshape
                 {
                     // The animal's name (Bat and Beetle share a first letter)
                     string animal = data.formName.Replace(" Form", "");
-                    UIKit.AddText(UIKit.Stretch(slot, "Name"), animal, animal.Length > 8 ? 16 : 20,
-                                  TextAnchor.MiddleCenter, data.formColor);
+                    // inside the ring, shrunk to fit if the name is long (Grasshopper)
+                    var nameRt = UIKit.Stretch(slot, "Name");
+                    nameRt.offsetMin = new Vector2(16f, 0f);
+                    nameRt.offsetMax = new Vector2(-16f, 0f);
+                    var name = UIKit.AddText(nameRt, animal, 20, TextAnchor.MiddleCenter, data.formColor);
+                    name.resizeTextForBestFit = true;
+                    name.resizeTextMinSize = 10;
+                    name.resizeTextMaxSize = name.fontSize;
                 }
                 wheelSlots.Add(slot);
             }
 
             // Centre text: name, an "Upgraded" line, then what it does. Kept inside the ring of slots.
-            wheelTitle = UIKit.AddText(center, "Title", new Vector2(0.5f, 0.5f), new Vector2(0f, 62f), new Vector2(300f, 40f),
-                                       "", 30, TextAnchor.MiddleCenter, Color.white);
+            wheelTitle = UIKit.AddText(center, "Title", new Vector2(0.5f, 0.5f), new Vector2(0f, 100f), new Vector2(300f, 40f),
+                                       "", 32, TextAnchor.MiddleCenter, Color.white);
             wheelTitle.horizontalOverflow = HorizontalWrapMode.Overflow;
-            wheelUpgraded = UIKit.AddText(center, "Upgraded", new Vector2(0.5f, 0.5f), new Vector2(0f, 28f), new Vector2(300f, 26f),
-                                          "Upgraded", 18, TextAnchor.MiddleCenter, new Color(1f, 0.85f, 0.4f, 1f));
-            wheelBody = UIKit.AddText(center, "Body", new Vector2(0.5f, 0.5f), new Vector2(0f, -55f), new Vector2(250f, 120f),
-                                      "", 17, TextAnchor.MiddleCenter, new Color(0.85f, 0.88f, 0.9f, 1f));
+            wheelUpgraded = UIKit.AddText(center, "Upgraded", new Vector2(0.5f, 0.5f), new Vector2(0f, 66f), new Vector2(300f, 28f),
+                                          "Upgraded", 21, TextAnchor.MiddleCenter, new Color(1f, 0.85f, 0.4f, 1f));
+            wheelBody = UIKit.AddText(center, "Body", new Vector2(0.5f, 0.5f), new Vector2(0f, -10f), new Vector2(320f, 130f),
+                                      "", 22, TextAnchor.MiddleCenter, new Color(0.85f, 0.88f, 0.9f, 1f));
             UIKit.AddText(wheel, "Hint", new Vector2(0.5f, 0.5f), new Vector2(0f, -360f), new Vector2(1000f, 34f),
                           $"Point with the move keys / stick, let go of Q / LT to choose.   Tap Q / LT to use ({shift.EssenceCost} Essence).",
                           22, TextAnchor.MiddleCenter, new Color(1f, 1f, 1f, 0.85f));

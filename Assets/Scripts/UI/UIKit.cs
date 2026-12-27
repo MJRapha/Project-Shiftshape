@@ -15,14 +15,25 @@ namespace Shiftshape
         static Font font;
         static Sprite heart, heartOutline, circle, ring, square, diamond;
 
+        /// <summary>
+        /// The game's font: Jersey 10, a pixel font (Resources/Fonts, SIL Open Font Licence in Jersey10-OFL.txt).
+        /// Falls back to Unity's built-in font if the file is missing. Every text made with AddText uses it.
+        /// </summary>
         public static Font Font
         {
             get
             {
+                if (font == null) font = Resources.Load<Font>("Fonts/Jersey10-Regular");
                 if (font == null) font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
                 return font;
             }
         }
+
+        /// <summary>
+        /// Jersey 10's letters are smaller than the built-in font's at the same size, so sizes given to AddText are
+        /// scaled by this to keep text as tall as it was laid out.
+        /// </summary>
+        public const float FontScale = 1.3f;
 
         /// <summary>A screen-space canvas that scales with the screen (designed at 1920x1080).</summary>
         public static Canvas CreateCanvas(Transform parent, string name, int sortingOrder)
@@ -82,7 +93,7 @@ namespace Shiftshape
             var t = rt.gameObject.AddComponent<Text>();
             t.font = Font;
             t.text = text;
-            t.fontSize = size;
+            t.fontSize = Mathf.RoundToInt(size * FontScale);
             t.alignment = alignment;
             t.color = color;
             t.horizontalOverflow = HorizontalWrapMode.Wrap;
