@@ -630,13 +630,13 @@ namespace Shiftshape
             }
 
             // Centre text: name, an "Upgraded" line, then what it does. Kept inside the ring of slots.
-            wheelTitle = UIKit.AddText(center, "Title", new Vector2(0.5f, 0.5f), new Vector2(0f, 62f), new Vector2(300f, 40f),
-                                       "", 30, TextAnchor.MiddleCenter, Color.white);
+            wheelTitle = UIKit.AddText(center, "Title", new Vector2(0.5f, 0.5f), new Vector2(0f, 100f), new Vector2(300f, 40f),
+                                       "", 32, TextAnchor.MiddleCenter, Color.white);
             wheelTitle.horizontalOverflow = HorizontalWrapMode.Overflow;
-            wheelUpgraded = UIKit.AddText(center, "Upgraded", new Vector2(0.5f, 0.5f), new Vector2(0f, 28f), new Vector2(300f, 26f),
-                                          "Upgraded", 18, TextAnchor.MiddleCenter, new Color(1f, 0.85f, 0.4f, 1f));
-            wheelBody = UIKit.AddText(center, "Body", new Vector2(0.5f, 0.5f), new Vector2(0f, -55f), new Vector2(250f, 120f),
-                                      "", 17, TextAnchor.MiddleCenter, new Color(0.85f, 0.88f, 0.9f, 1f));
+            wheelUpgraded = UIKit.AddText(center, "Upgraded", new Vector2(0.5f, 0.5f), new Vector2(0f, 66f), new Vector2(300f, 28f),
+                                          "Upgraded", 21, TextAnchor.MiddleCenter, new Color(1f, 0.85f, 0.4f, 1f));
+            wheelBody = UIKit.AddText(center, "Body", new Vector2(0.5f, 0.5f), new Vector2(0f, -10f), new Vector2(320f, 130f),
+                                      "", 22, TextAnchor.MiddleCenter, new Color(0.85f, 0.88f, 0.9f, 1f));
             UIKit.AddText(wheel, "Hint", new Vector2(0.5f, 0.5f), new Vector2(0f, -360f), new Vector2(1000f, 34f),
                           $"Point with the move keys / stick, let go of Q / LT to choose.   Tap Q / LT to use ({shift.EssenceCost} Essence).",
                           22, TextAnchor.MiddleCenter, new Color(1f, 1f, 1f, 0.85f));
