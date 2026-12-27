@@ -220,6 +220,13 @@ nothing stored in the scenes. Build rooms with plain blocks as before; the art f
 - A room is always drawn the same way (the pattern is seeded by its id). Painting takes well under 0.1 s, while the
   screen is closed between rooms.
 
+## Font
+
+All text uses **Jersey 10**, a pixel font (`Assets/Resources/Fonts`, free under the SIL Open Font Licence: keep
+`Jersey10-OFL.txt` next to it). `UIKit.Font` loads it, and `UIKit.AddText` scales every size by `UIKit.FontScale` (1.3)
+so text stays as tall as it was laid out with Unity's built-in font. The font's import setting is **Hinted Raster**
+for sharp pixel edges; set **Rendering Mode** to Smooth on the font file if you prefer softer edges.
+
 ## Visual effects
 
 All from code, nothing to set up: `Fx` (`Assets/Scripts/Effects`) draws square-pixel particles (32 per unit, like the art),
@@ -255,7 +262,7 @@ afterimages and screen flashes. They run on game time, so they freeze in hit sto
 | `Art/` | `ZoneArt` (dresses rooms when they load), `ArtLayers` (parallax building blocks), `DewFieldsStyle`, `TwilightCavesStyle`, `PorcelainQuarryStyle`, `ObjectArt` (hearts, vessels, benches, map sellers, map pieces), `AttackArt` (boss shockwaves, orbs, falling shards) |
 | `Effects/` | `Fx` (particles, afterimages, screen flashes) |
 | `Camera/` | `CameraFollow2D` (smooth follow, look-ahead, level bounds) |
-| `UI/` | `GameHUD` (hearts, Essence orbs, stolen abilities, Absorb bar, prompts, messages, new-ability banner), `PauseMenu`, `TravelMenu` (fast travel), `UIKit` (builds UI from code, generated shapes). `AbilityPopup` sends to the HUD banner. `DebugHUD` is the old text HUD, no longer in the scene |
+| `UI/` | `GameHUD` (hearts, Essence orbs, stolen abilities, Absorb bar, prompts, messages, new-ability banner), `PauseMenu`, `TravelMenu` (fast travel), `UIKit` (builds UI from code, the game's font, generated shapes). `AbilityPopup` sends to the HUD banner. `DebugHUD` is the old text HUD, no longer in the scene |
 
 ### Adding a new ability
 
@@ -473,7 +480,9 @@ art (ground, shard spikes, hatches and gate, lever, cracked walls, pit props, em
 hearts, Essence Vessels, benches, map sellers and map pieces, and for the bosses' shockwaves, orbs and falling shards.
 Map sellers moved next to the benches.
 
-Not yet: art for the Twilight Caves and Porcelain Quarry, other things to buy, more bosses.
+Done (Alpha, font): the Jersey 10 pixel font for all text.
+
+Not yet: art for the Firefly Marsh and Broken Sky, other things to buy, more bosses.
 
 Jump: `jumpVelocity` 17 with `gravityScale` 4 reaches the GDD's 3.5 units at full hold (a tap is about 1.1).
 The platform steps up to the Grasshopper's room are about 3 units high, so they are built around this value: lowering it locks the player out.

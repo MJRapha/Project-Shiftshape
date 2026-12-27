@@ -56,7 +56,8 @@ namespace Shiftshape
                 style = new GUIStyle(GUI.skin.box)
                 {
                     alignment = TextAnchor.MiddleCenter,
-                    fontSize = 18,
+                    font = UIKit.Font,
+                    fontSize = Mathf.RoundToInt(18 * UIKit.FontScale),
                     wordWrap = true
                 };
             }
