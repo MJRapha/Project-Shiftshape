@@ -153,6 +153,10 @@ namespace Shiftshape
         {
             messageText.text = text;
             messageUntil = Time.unscaledTime + seconds;
+            // Fit the box to the text: wider for long messages (one line if it fits), taller if it still wraps
+            float w = Mathf.Clamp(messageText.preferredWidth + 60f, 720f, 1200f);
+            messageBox.sizeDelta = new Vector2(w, messageBox.sizeDelta.y);
+            messageBox.sizeDelta = new Vector2(w, Mathf.Max(52f, messageText.preferredHeight + 20f));
         }
 
         /// <summary>A big banner in the upper middle (new ability).</summary>
@@ -259,14 +263,17 @@ namespace Shiftshape
             // Message (top centre)
             messageBox = UIKit.Node(canvas.transform, "Message", new Vector2(0.5f, 1f), new Vector2(0f, -36f), new Vector2(720f, 52f));
             UIKit.AddImage(UIKit.Stretch(messageBox, "Back"), UIKit.Square, new Color(0f, 0f, 0f, 0.65f));
-            messageText = UIKit.AddText(UIKit.Stretch(messageBox, "Text"), "", 26, TextAnchor.MiddleCenter, Color.white);
+            var messageRt = UIKit.Stretch(messageBox, "Text");
+            messageRt.offsetMin = new Vector2(24f, 0f);
+            messageRt.offsetMax = new Vector2(-24f, 0f);
+            messageText = UIKit.AddText(messageRt, "", 26, TextAnchor.MiddleCenter, Color.white);
             messageBox.gameObject.SetActive(false);
 
             // Banner (new ability)
             var banner = UIKit.Node(canvas.transform, "Banner", new Vector2(0.5f, 1f), new Vector2(0f, -190f), new Vector2(900f, 170f));
             bannerGroup = banner.gameObject.AddComponent<CanvasGroup>();
             UIKit.AddImage(UIKit.Stretch(banner, "Back"), UIKit.Square, new Color(0.03f, 0.04f, 0.07f, 0.82f));
-            UIKit.AddImage(banner, "Line", new Vector2(0.5f, 1f), new Vector2(0f, -78f), new Vector2(520f, 2f), UIKit.Square,
+            UIKit.AddImage(banner, "Line", new Vector2(0.5f, 1f), new Vector2(0f, -82f), new Vector2(520f, 2f), UIKit.Square,
                            new Color(essenceColor.r, essenceColor.g, essenceColor.b, 0.8f));
             bannerTitle = UIKit.AddText(banner, "Title", new Vector2(0.5f, 1f), new Vector2(0f, -16f), new Vector2(860f, 56f),
                                         "", 42, TextAnchor.MiddleCenter, Color.white);
@@ -610,8 +617,14 @@ namespace Shiftshape
                 {
                     // The animal's name (Bat and Beetle share a first letter)
                     string animal = data.formName.Replace(" Form", "");
-                    UIKit.AddText(UIKit.Stretch(slot, "Name"), animal, animal.Length > 8 ? 16 : 20,
-                                  TextAnchor.MiddleCenter, data.formColor);
+                    // inside the ring, shrunk to fit if the name is long (Grasshopper)
+                    var nameRt = UIKit.Stretch(slot, "Name");
+                    nameRt.offsetMin = new Vector2(16f, 0f);
+                    nameRt.offsetMax = new Vector2(-16f, 0f);
+                    var name = UIKit.AddText(nameRt, animal, 20, TextAnchor.MiddleCenter, data.formColor);
+                    name.resizeTextForBestFit = true;
+                    name.resizeTextMinSize = 10;
+                    name.resizeTextMaxSize = name.fontSize;
                 }
                 wheelSlots.Add(slot);
             }
