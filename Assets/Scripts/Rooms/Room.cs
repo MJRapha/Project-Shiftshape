@@ -50,6 +50,34 @@ namespace Shiftshape
             ZoneArt.Dress(this);               // the zone's ground and background art (Art/ZoneArt.cs)
         }
 
+        // Safety net: a player who somehow leaves the room (through a gap in its walls, past a door) is put back
+        // where they entered it, instead of falling forever out of sight
+        const float LostMargin = 2f;
+        PlayerHealth player;
+
+        void Update()
+        {
+            if (cameraBounds == null) return;
+            if (player == null)
+            {
+                player = FindFirstObjectByType<PlayerHealth>();
+                if (player == null) return;
+            }
+            var transition = RoomTransition.Instance;
+            if (transition != null && transition.IsBusy) return;
+
+            var b = cameraBounds.bounds;
+            b.Expand(new Vector3(LostMargin * 2f, LostMargin * 2f, 0f));
+            Vector2 p = player.transform.position;
+            if (p.x < b.min.x || p.x > b.max.x || p.y < b.min.y || p.y > b.max.y)
+            {
+                Debug.LogWarning($"Room '{Id}': the player left the room at {p}. Sent back to where they entered it.", this);
+                player.RespawnAtHazardPoint();
+                var cam = FindFirstObjectByType<CameraFollow2D>();
+                if (cam != null) cam.SnapToTarget();
+            }
+        }
+
         void Reset()
         {
             cameraBounds = GetComponent<Collider2D>();

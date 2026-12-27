@@ -254,7 +254,7 @@ afterimages and screen flashes. They run on game time, so they freeze in hit sto
 | `Absorb/` | `AbsorbTarget` (on every enemy: health, knockback, and for donors stagger, Shift Window, reward) and `AbsorbInteractor` (on the player: hold to absorb) |
 | `Enemies/` | Patrol/chase enemy (for ordinary enemies), Grasshopper (leaps at walls, clings, zig-zags up shafts, kicks off at the player; hops between walls when idle), Charger (telegraph, charge, recover), Bat (figure-eight patrol, dive, retreat) |
 | `World/` | `Bench` (heal, respawn point, save, fast travel), `BreakableWall` (Dash gate), `KillZone` (pits, spikes, dew pools: back to where you entered the room), `ShortcutGate` (one-way shortcut, lever on one side), `HeartUpgrade` (Heart or Essence Vessel pickup) |
-| `Rooms/` | `RoomTransition` (fade, load a room, place the player, camera limits, visited rooms), `RoomDoor` (Touch, Interact, or Arrival: only a place to arrive at, like the start point), `Room` (room id + camera bounds), `PersistentObject` (keeps Player, camera, GameSession and UI alive across rooms) |
+| `Rooms/` | `RoomTransition` (fade, load a room, place the player, camera limits, visited rooms), `RoomDoor` (Touch, Interact, or Arrival: only a place to arrive at, like the start point), `Room` (room id + camera bounds, brings back a player who leaves the room), `PersistentObject` (keeps Player, camera, GameSession and UI alive across rooms) |
 | `Map/` | `WorldMap` (asset with every room's shape), `MapScreen` (the map: zones you have a map of, visited rooms brighter, benches, your position, stolen abilities), `MapSeller` (sells a zone's map for Shards), `MapPiece` (pickup that reveals a zone, for maps found lying around; only the Level1 training area uses one now), `MapCapture` |
 | `Editor/` | `WorldMapBuilder` (menu **Shiftshape > Rebuild World Map**) |
 | `Save/` | `SaveSystem` (JSON in `Application.persistentDataPath`: abilities, last bench and its room, broken walls, visited rooms, found maps, benches rested at) and `GameSession` (load on start, continue in the bench's room, autosave on steal) |
@@ -279,6 +279,9 @@ Each room is its own scene (`Assets/Scenes/`). `Shiftshape-Room02` is a small ex
 1. Create the scene and add a **Global Light 2D** (otherwise the sprites render black). Do not add a Player, camera or GameSession: they come from Level1.
 2. Add an empty object named `Room` on the **Ignore Raycast** layer with a **BoxCollider2D** (Is Trigger) covering the whole room, and the `Room` script. Drag the collider into **Camera Bounds**.
 3. Add doors: an object with a **BoxCollider2D** (Is Trigger) and `RoomDoor`. Give each door an id (`A`, `B`...), the **Target Scene** name and the **Target Door Id** on the other side, and make that door point back. *Touch* = walk into it (room edges), *Interact* = press F (doorways). The orange gizmo shows where the player appears when arriving; for Touch doors keep it outside the trigger.
+   A door ignores the player for 0.3 s after they arrive (no bouncing between two Touch doors), then takes them
+   if they are still standing in it. If the player ever ends up more than 2 units outside the room's bounds, the
+   `Room` puts them back where they entered it (a warning in the Console says where they got out).
 4. Add the scene to **File > Build Profiles > Scene List**, otherwise it can't be loaded.
 5. On the `Room`, set its **Zone Id** (e.g. `dew_fields`) and a **Map Offset** that places it next to its neighbours on the map (each scene has its own coordinates; Room02 uses `-54.5, -5.5`).
 6. Run **Shiftshape > Rebuild World Map**. Do this again whenever you change walls, add a room or change a Map Offset.

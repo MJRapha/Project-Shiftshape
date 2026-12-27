@@ -77,6 +77,10 @@ namespace Shiftshape
             }
 
             if (Time.timeScale == 0f) return;   // map or pause menu open
+            // A Touch door keeps trying while the player stands in it: if they ran into it during the arrival
+            // grace (straight back the way they came), it still takes them once the grace is over, instead of
+            // letting them walk out through the opening and off the edge of the room
+            if (mode == Mode.Touch && playerInside != null) TryGo();
             if (mode == Mode.Interact && playerInside != null && playerInside.ConsumeInteract()) TryGo();
         }
 
