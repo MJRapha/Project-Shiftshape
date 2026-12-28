@@ -57,7 +57,7 @@ Each zone has a **map seller** (a hooded cartographer, next to a bench where the
 
 | Zone | Seller | Price |
 |---|---|---|
-| Dew Fields | Room02, under the middle platform | 25 |
+| Dew Fields | Dewdrop Rest (`Shiftshape-Room02`), under the middle platform | 25 |
 | Twilight Caves | Glowworm Rest, right of the bench | 50 |
 | Porcelain Quarry | Kiln Rest, right of the bench | 75 |
 
@@ -341,12 +341,12 @@ A room's `Room` component now has `Camera Size` (the arena uses 8 to show the wh
 
 The way through the zone, east to west (map coordinates in brackets are the Room's Map Offset):
 
-**Dewfall Glade → Room02 → Dew Meadow → Grasshopper Grove → Mossy Well → Canopy Walk → Dew Mantis**
+**Dewfall Glade → Dewdrop Rest → Dew Meadow → Grasshopper Grove → Mossy Well → Canopy Walk → Dew Mantis**
 
 | Room (scene) | What's there |
 |---|---|
 | Dewfall Glade (`Shiftshape-DewfallGlade`, -21, -5.5) | **Where a new game starts** (the `Start` Arrival door). A Dew Slug to learn the attack on, the Dew Fields **map seller** on a low ledge (25 Shards). Level1's door arrives here too (`Training Arrival`) |
-| Room02 (`Shiftshape-Room02`, -54.5, -5.5) | **Bench**. Links the Glade (east) and the Meadow (west) |
+| Dewdrop Rest (`Shiftshape-Room02`, -54.5, -5.5) | **Bench** (named with the bench's **Bench Name**) and the Dew Fields **map seller**. Links the Glade (east) and the Meadow (west) |
 | Grasshopper Grove (`Shiftshape-GrasshopperGrove`, -128.5, -5.5) | The **Grasshopper**, hopping between two hanging walls (walk under them). Steal **Wall Jump** from it |
 | Dew Meadow (`Shiftshape-DewMeadow`, -102.5, -5.5) | Rolling floor with two **dew pools** (hazards: jump them), a hill, Dew Slugs and a Mist Bat. A mossy ledge high up under a log in the ceiling: the Canopy shortcut |
 | Mossy Well (`Shiftshape-MossyWell`, -148.5, -5.5) | **Bench** at the bottom. A smooth shaft that only **Wall Jump** can climb. At the top: right to the Canopy, left into the **Twilight Caves**. Bottom left: a **cracked wall** (Dash) in front of the Dew Hollow |
