@@ -5,7 +5,8 @@ using UnityEngine.UI;
 namespace Shiftshape
 {
     /// <summary>
-    /// The title screen, shown when the game starts: Continue (only with a save), New Game, Training Area, Settings, Quit.
+    /// The title screen, shown when the game starts: Continue (only with a save), New Game, Training Area (hidden
+    /// unless Show Training Area is ticked), Settings, Quit.
     /// - Continue: back to the last bench, with everything saved.
     /// - New Game: starts in the Dewfall Glade. If there is a save, it asks first, then erases it.
     /// - Training Area: the Level1 test area with all three donor enemies, from scratch. Nothing is saved there.
@@ -20,6 +21,8 @@ namespace Shiftshape
         [SerializeField] string gameTitle = "SHIFTSHAPE";
         [SerializeField] string kicker = "PROJECT";
         [SerializeField] string tagline = "Every power you have, you took from something else.";
+        [Tooltip("Show Training Area (the Level1 test area) in the menu. Hidden for now; tick it to bring it back.")]
+        [SerializeField] bool showTrainingArea = false;
         [SerializeField] Color backColor = new Color(0.02f, 0.04f, 0.05f, 1f);
         [SerializeField] Color accentColor = new Color(0.45f, 0.95f, 0.85f, 1f);
         [SerializeField] Color selectedColor = Color.white;
@@ -62,7 +65,7 @@ namespace Shiftshape
             items.Clear();
             if (session != null && session.HasSave) items.Add(Item.Continue);
             items.Add(Item.NewGame);
-            items.Add(Item.Training);
+            if (showTrainingArea) items.Add(Item.Training);
             items.Add(Item.Settings);
             items.Add(Item.Quit);
 
