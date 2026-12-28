@@ -10,7 +10,7 @@ The full design is in the [Game Design Document](docs/Project_Shiftshape_GDD.doc
 - Unity **6000.2.8f1** (Unity 6), 2D URP
 - Input System package (devices read directly in `PlayerInputReader`)
 - Open `Assets/Scenes/Shiftshape-Level1.unity` and press Play. Always start from this scene: it holds the Player, camera, GameSession and UI, which carry over into every other room
-- The **title screen** comes up first: **Continue** (only when there is a save: back to your last bench), **New Game** (starts in the **Dewfall Glade**, the real start of the game; asks before erasing an existing save), **Training Area** (Level1 itself: all three donor enemies, from scratch, and nothing is saved there) and **Quit**
+- The **title screen** comes up first: **Continue** (only when there is a save: back to your last bench), **New Game** (starts in the **Dewfall Glade**, the real start of the game; asks before erasing an existing save), **Training Area** (Level1 itself: all three donor enemies, from scratch, and nothing is saved there; hidden for now, tick **Show Training Area** on the title screen's `TitleScreen` component to bring it back) and **Quit**
 
 ## Controls
 
@@ -307,7 +307,7 @@ Saves from before fast travel start with an empty list: rest at each bench once 
 ### The title screen
 
 `TitleScreen` sits on `UIForNow` in Level1 next to `PauseMenu` and builds its own Canvas. The game is stopped while it is open, and `GameSession` waits for the choice (`GameSession.Begin`). Keyboard, gamepad and mouse all work (shared with the pause menu through `MenuInput`). The title text, tagline and colors are on the component.
-- **Training Area** reloads Level1 from scratch and turns saving off for the whole run (`GameSession.Training`), so testing never touches your real save. Level1's door still leads into the Dewfall Glade.
+- **Training Area** (hidden for now: **Show Training Area** on `TitleScreen`) reloads Level1 from scratch and turns saving off for the whole run (`GameSession.Training`), so testing never touches your real save. Level1's door still leads into the Dewfall Glade.
 - Without a `TitleScreen` in the scene, the game continues the save straight away.
 - **Settings** (on the title screen and in the pause menu, `SettingsMenu`): Music and Sound Effects volume (bars of 10 steps),
   Fullscreen, and Screen Shake. Changes apply at once and are remembered between runs (PlayerPrefs, not the save file).
@@ -345,7 +345,7 @@ The way through the zone, east to west (map coordinates in brackets are the Room
 
 | Room (scene) | What's there |
 |---|---|
-| Dewfall Glade (`Shiftshape-DewfallGlade`, -21, -5.5) | **Where a new game starts** (the `Start` Arrival door). A Dew Slug to learn the attack on, the Dew Fields **map seller** on a low ledge (25 Shards). Level1's door arrives here too (`Training Arrival`) |
+| Dewfall Glade (`Shiftshape-DewfallGlade`, -21, -5.5) | **Where a new game starts** (the `Start` Arrival door). A Dew Slug to learn the attack on. Level1's door arrives here too (`Training Arrival`) |
 | Dewdrop Rest (`Shiftshape-Room02`, -54.5, -5.5) | **Bench** (named with the bench's **Bench Name**) and the Dew Fields **map seller**. Links the Glade (east) and the Meadow (west) |
 | Grasshopper Grove (`Shiftshape-GrasshopperGrove`, -128.5, -5.5) | The **Grasshopper**, hopping between two hanging walls (walk under them). Steal **Wall Jump** from it |
 | Dew Meadow (`Shiftshape-DewMeadow`, -102.5, -5.5) | Rolling floor with two **dew pools** (hazards: jump them), a hill, Dew Slugs and a Mist Bat. A mossy ledge high up under a log in the ceiling: the Canopy shortcut |
