@@ -19,7 +19,6 @@ namespace Shiftshape
 
         static readonly Color SmallColor = new Color(1f, 0.88f, 0.55f, 1f);
         static readonly Color BigColor = new Color(1f, 0.75f, 0.3f, 1f);
-        static Sprite shape;
         static PlayerWallet wallet;
 
         int value;
@@ -45,17 +44,14 @@ namespace Shiftshape
 
         static void Create(Vector2 position, int value)
         {
-            if (shape == null) shape = UIKit.Diamond;
-
             var go = new GameObject(value > 1 ? "Shard (5)" : "Shard");
             go.layer = 2;   // Ignore Raycast
             go.transform.position = position;
-            float size = value > 1 ? 0.42f : 0.28f;
-            float scale = size / 0.64f;   // the generated shape is 0.64 units wide
-            go.transform.localScale = new Vector3(scale, scale, 1f);
+            float size = value > 1 ? 0.42f : 0.28f;   // about how tall the crystal is
 
+            // a faceted pixel crystal (HudArt), drawn at the game's 32 pixels per unit, so no scaling
             var sr = go.AddComponent<SpriteRenderer>();
-            sr.sprite = shape;
+            sr.sprite = value > 1 ? HudArt.BigShard : HudArt.Shard;
             sr.color = value > 1 ? BigColor : SmallColor;
             sr.sortingOrder = 7;
 

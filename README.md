@@ -49,6 +49,7 @@ A donor you already stole from just dies normally.
 and fly to you when you get close. The HUD shows your total under the Essence orbs (it appears once you have some), with "+N" as you pick them up.
 You keep them when you die. They are saved with the game (benches, new abilities, boss wins and purchases save).
 
+- Shards are small gold crystals (`HudArt.Shard`); a big orange one is worth 5.
 - Drop: half the enemy's health, rounded up (a 4-health Dew Slug drops 2), twice its health for a boss (the Dew Mantis drops 96).
   Set **Shard Drop** on an enemy's `AbsorbTarget` to choose a number (-1 = automatic).
 - Enemies come back when you re-enter a room, so you can always earn more.
@@ -259,7 +260,7 @@ afterimages and screen flashes. They run on game time, so they freeze in hit sto
 | `Editor/` | `WorldMapBuilder` (menu **Shiftshape > Rebuild World Map**) |
 | `Save/` | `SaveSystem` (JSON in `Application.persistentDataPath`: abilities, last bench and its room, broken walls, visited rooms, found maps, benches rested at) and `GameSession` (load on start, continue in the bench's room, autosave on steal) |
 | `Audio/` | `Sfx` (plays the sound effects by name, a small pool of AudioSources, volume), `Music` (one looping track per zone, boss and title, cross-fades) |
-| `Art/` | `ZoneArt` (dresses rooms when they load), `ArtLayers` (parallax building blocks), `DewFieldsStyle`, `TwilightCavesStyle`, `PorcelainQuarryStyle`, `ObjectArt` (hearts, vessels, benches, map sellers, map pieces), `AttackArt` (boss shockwaves, orbs, falling shards), `HudArt` (HUD hearts, Essence orbs, heal ring) |
+| `Art/` | `ZoneArt` (dresses rooms when they load), `ArtLayers` (parallax building blocks), `DewFieldsStyle`, `TwilightCavesStyle`, `PorcelainQuarryStyle`, `ObjectArt` (hearts, vessels, benches, map sellers, map pieces), `AttackArt` (boss shockwaves, orbs, falling shards), `HudArt` (HUD hearts, Essence orbs, heal ring, Shards) |
 | `Effects/` | `Fx` (particles, afterimages, screen flashes) |
 | `Camera/` | `CameraFollow2D` (smooth follow, look-ahead, level bounds) |
 | `UI/` | `GameHUD` (hearts, Essence orbs, stolen abilities, Absorb bar, prompts, messages, new-ability banner), `PauseMenu`, `TravelMenu` (fast travel), `UIKit` (builds UI from code, the game's font, generated shapes). `AbilityPopup` sends to the HUD banner. `DebugHUD` is the old text HUD, no longer in the scene |
@@ -483,7 +484,7 @@ art (ground, shard spikes, hatches and gate, lever, cracked walls, pit props, em
 hearts, Essence Vessels, benches, map sellers and map pieces, and for the bosses' shockwaves, orbs and falling shards.
 Map sellers moved next to the benches.
 
-Done (Alpha, font): the Jersey 10 pixel font for all text. Pixel art for the HUD's hearts and Essence orbs.
+Done (Alpha, font): the Jersey 10 pixel font for all text. Pixel art for the HUD's hearts and Essence orbs, and for the Shards (pickups and the HUD icon).
 
 Not yet: art for the Firefly Marsh and Broken Sky, other things to buy, more bosses.
 
