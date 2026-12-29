@@ -18,14 +18,15 @@ namespace Shiftshape
     {
         public static GameHUD Instance { get; private set; }
 
-        [Header("Art (optional, generated shapes are used when empty)")]
+        [Header("Art (optional: the pixel art in HudArt is used when empty)")]
         [SerializeField] Sprite heartSprite;
         [SerializeField] Sprite heartSlotSprite;
         [SerializeField] Sprite orbSprite;
         [SerializeField] Sprite orbRingSprite;
 
         [Header("Colors")]
-        [SerializeField] Color heartColor = new Color(0.96f, 0.93f, 0.86f, 1f);
+        [Tooltip("Tints the hearts. White = the pixel art's own red.")]
+        [SerializeField] Color heartColor = Color.white;
         [SerializeField] Color heartSlotColor = new Color(0.55f, 0.55f, 0.6f, 0.9f);
         [SerializeField] Color essenceColor = new Color(0.45f, 0.95f, 0.85f, 1f);
         [SerializeField] Color orbBackColor = new Color(0.05f, 0.08f, 0.1f, 0.75f);
@@ -33,7 +34,7 @@ namespace Shiftshape
         [Header("Layout (pixels at 1920x1080)")]
         [SerializeField] float heartSize = 60f;
         [SerializeField] float heartSpacing = 68f;
-        [SerializeField] float orbSize = 46f;
+        [SerializeField] float orbSize = 52f;   // 13-pixel orbs at 4 screen pixels each
 
         [Tooltip("Show 'Hold K to heal' next to the orbs until the player has healed once.")]
         [SerializeField] bool healHint = true;
@@ -312,8 +313,8 @@ namespace Shiftshape
                 var slot = new HeartSlot();
                 slot.root = UIKit.Node(heartRow, "Heart " + (i + 1), new Vector2(0f, 0.5f), new Vector2(i * heartSpacing, 0f),
                                        new Vector2(heartSize, heartSize));
-                UIKit.AddImage(UIKit.Stretch(slot.root, "Slot"), heartSlotSprite != null ? heartSlotSprite : UIKit.HeartOutline, heartSlotColor);
-                slot.fill = UIKit.AddImage(UIKit.Stretch(slot.root, "Fill"), heartSprite != null ? heartSprite : UIKit.Heart, heartColor);
+                UIKit.AddImage(UIKit.Stretch(slot.root, "Slot"), heartSlotSprite != null ? heartSlotSprite : HudArt.HeartSlot, heartSlotColor);
+                slot.fill = UIKit.AddImage(UIKit.Stretch(slot.root, "Fill"), heartSprite != null ? heartSprite : HudArt.Heart, heartColor);
                 hearts.Add(slot);
             }
         }
@@ -323,29 +324,36 @@ namespace Shiftshape
             foreach (var o in orbs) Destroy(o.root.gameObject);
             orbs.Clear();
 
-            Sprite disc = orbSprite != null ? orbSprite : UIKit.Circle;
-            Sprite ring = orbRingSprite != null ? orbRingSprite : UIKit.Ring;
+            // Pixel art (HudArt) unless sprites are set in the Inspector: back, liquid and rim share one pixel grid
+            bool custom = orbSprite != null;
+            Sprite back = custom ? orbSprite : HudArt.OrbBack;
+            Sprite liquid = custom ? orbSprite : HudArt.OrbFill;
+            Sprite rim = orbRingSprite != null ? orbRingSprite : custom ? UIKit.Ring : HudArt.OrbRim;
+            Sprite ring = orbRingSprite != null ? orbRingSprite : HudArt.HealRing;
             for (int i = 0; i < count; i++)
             {
                 var orb = new Orb();
                 orb.root = UIKit.Node(orbRow, "Orb " + (i + 1), new Vector2(0f, 0.5f), new Vector2(i * (orbSize + 12f), 0f),
                                       new Vector2(orbSize, orbSize));
-                UIKit.AddImage(UIKit.Stretch(orb.root, "Back"), disc, orbBackColor);
+                UIKit.AddImage(UIKit.Stretch(orb.root, "Back"), back, orbBackColor);
 
                 var fillRt = UIKit.Stretch(orb.root, "Fill");
-                fillRt.offsetMin = new Vector2(5f, 5f);
-                fillRt.offsetMax = new Vector2(-5f, -5f);
-                orb.fill = UIKit.AddImage(fillRt, disc, essenceColor);
+                if (custom)
+                {
+                    fillRt.offsetMin = new Vector2(5f, 5f);
+                    fillRt.offsetMax = new Vector2(-5f, -5f);
+                }
+                orb.fill = UIKit.AddImage(fillRt, liquid, essenceColor);
                 orb.fill.type = Image.Type.Filled;
                 orb.fill.fillMethod = Image.FillMethod.Vertical;
                 orb.fill.fillOrigin = 0;   // bottom
                 orb.fill.fillAmount = 0f;
 
-                UIKit.AddImage(UIKit.Stretch(orb.root, "Edge"), ring, new Color(0.7f, 0.75f, 0.8f, 0.9f));
+                UIKit.AddImage(UIKit.Stretch(orb.root, "Edge"), rim, new Color(0.7f, 0.75f, 0.8f, 0.9f));
 
                 var progressRt = UIKit.Stretch(orb.root, "Heal Ring");
-                progressRt.offsetMin = new Vector2(-7f, -7f);
-                progressRt.offsetMax = new Vector2(7f, 7f);
+                progressRt.offsetMin = new Vector2(-8f, -8f);   // 17-pixel ring round a 13-pixel orb, 4 screen pixels each
+                progressRt.offsetMax = new Vector2(8f, 8f);
                 orb.ring = UIKit.AddImage(progressRt, ring, Color.white);
                 orb.ring.type = Image.Type.Filled;
                 orb.ring.fillMethod = Image.FillMethod.Radial360;
