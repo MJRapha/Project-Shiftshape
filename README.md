@@ -259,7 +259,7 @@ afterimages and screen flashes. They run on game time, so they freeze in hit sto
 | `Editor/` | `WorldMapBuilder` (menu **Shiftshape > Rebuild World Map**) |
 | `Save/` | `SaveSystem` (JSON in `Application.persistentDataPath`: abilities, last bench and its room, broken walls, visited rooms, found maps, benches rested at) and `GameSession` (load on start, continue in the bench's room, autosave on steal) |
 | `Audio/` | `Sfx` (plays the sound effects by name, a small pool of AudioSources, volume), `Music` (one looping track per zone, boss and title, cross-fades) |
-| `Art/` | `ZoneArt` (dresses rooms when they load), `ArtLayers` (parallax building blocks), `DewFieldsStyle`, `TwilightCavesStyle`, `PorcelainQuarryStyle`, `ObjectArt` (hearts, vessels, benches, map sellers, map pieces), `AttackArt` (boss shockwaves, orbs, falling shards) |
+| `Art/` | `ZoneArt` (dresses rooms when they load), `ArtLayers` (parallax building blocks), `DewFieldsStyle`, `TwilightCavesStyle`, `PorcelainQuarryStyle`, `ObjectArt` (hearts, vessels, benches, map sellers, map pieces), `AttackArt` (boss shockwaves, orbs, falling shards), `HudArt` (HUD hearts, Essence orbs, heal ring) |
 | `Effects/` | `Fx` (particles, afterimages, screen flashes) |
 | `Camera/` | `CameraFollow2D` (smooth follow, look-ahead, level bounds) |
 | `UI/` | `GameHUD` (hearts, Essence orbs, stolen abilities, Absorb bar, prompts, messages, new-ability banner), `PauseMenu`, `TravelMenu` (fast travel), `UIKit` (builds UI from code, the game's font, generated shapes). `AbilityPopup` sends to the HUD banner. `DebugHUD` is the old text HUD, no longer in the scene |
@@ -320,7 +320,7 @@ Saves from before fast travel start with an empty list: rest at each bench once 
 `GameHUD` and `PauseMenu` sit on the `UIForNow` object in Level1 and build their own Canvas when the game starts, so there is nothing to lay out in the scene.
 - Hearts at the top left. Under them, Essence orbs: each orb holds 3 Essence, one heal. While you heal, a ring fills around the orb being spent.
 - Stolen abilities at the bottom left (the ability asset's `Icon`, or its first letter).
-- To use your own art, fill the Sprite fields on `GameHUD` (heart, empty heart slot, orb, orb ring). Colors and sizes are there too.
+- Hearts, empty heart slots, Essence orbs and the heal ring are pixel art (`HudArt`, 4 screen pixels per art pixel), the hearts red like the heart pickups (Heart Color stays white), the rest drawn in greys and tinted by the colours on `GameHUD`. To use your own art, fill the Sprite fields on `GameHUD` (heart, empty heart slot, orb, orb ring). Colors and sizes are there too.
 - Prompts ("Press F to rest") go through `GameHUD.Prompt(text)`, called every frame while it applies; short messages through `GameHUD.Instance.Message(text)`.
 
 ### The boss: Dew Mantis
@@ -483,7 +483,7 @@ art (ground, shard spikes, hatches and gate, lever, cracked walls, pit props, em
 hearts, Essence Vessels, benches, map sellers and map pieces, and for the bosses' shockwaves, orbs and falling shards.
 Map sellers moved next to the benches.
 
-Done (Alpha, font): the Jersey 10 pixel font for all text.
+Done (Alpha, font): the Jersey 10 pixel font for all text. Pixel art for the HUD's hearts and Essence orbs.
 
 Not yet: art for the Firefly Marsh and Broken Sky, other things to buy, more bosses.
 
