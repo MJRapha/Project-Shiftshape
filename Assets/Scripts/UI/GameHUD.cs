@@ -231,7 +231,7 @@ namespace Shiftshape
 
             // Shards (money), under the Essence orbs: a diamond, the total, and "+N" for a moment after picking some up
             shardRow = UIKit.Node(canvas.transform, "Shards", topLeft, new Vector2(62f, -44f - heartSize - 16f - orbSize - 16f), new Vector2(400f, 34f));
-            UIKit.AddImage(shardRow, "Icon", new Vector2(0f, 0.5f), new Vector2(2f, 0f), new Vector2(28f, 28f), UIKit.Diamond,
+            UIKit.AddImage(shardRow, "Icon", new Vector2(0f, 0.5f), new Vector2(2f, 0f), new Vector2(HudArt.ShardW * 4f, HudArt.ShardH * 4f), HudArt.ShardIcon,
                            new Color(1f, 0.85f, 0.5f, 1f));
             shardText = UIKit.AddText(shardRow, "Total", new Vector2(0f, 0.5f), new Vector2(42f, 0f), new Vector2(70f, 34f),
                                       "0", 26, TextAnchor.MiddleLeft, Color.white);

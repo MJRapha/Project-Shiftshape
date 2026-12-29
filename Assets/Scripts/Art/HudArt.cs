@@ -4,6 +4,7 @@ namespace Shiftshape
 {
     /// <summary>
     /// Pixel art for the HUD: hearts, empty heart slots, Essence orbs (back, liquid, rim) and the heal ring.
+    /// Also the Shards (money): the pickups in the world (ShardPickup) and the HUD counter's icon, in greys for the gold tints.
     /// The full heart is painted red (GameHUD's Heart Color stays white so it isn't tinted); the rest are drawn in
     /// greys so GameHUD's colours (Heart Slot Color, Essence Color...) tint them. The animations (flash, break,
     /// pop, fill) keep working. Point-filtered, made once. A Sprite set on GameHUD replaces each one.
@@ -21,12 +22,19 @@ namespace Shiftshape
 
         public const int HeartSize = 15, OrbSize = 13, RingSize = 17;
 
-        static Sprite Make(string name, int w, int h, Color[] topDown)
+        // Shards: small (worth 1) and big (worth 5) pickups at the game's 32 pixels per unit, and the HUD icon
+        public const int ShardW = 7, ShardH = 9, BigShardW = 9, BigShardH = 13;
+        static Sprite shard, bigShard, shardIcon;
+        public static Sprite Shard => shard != null ? shard : shard = Make("Shard", ShardW, ShardH, PaintShard(ShardW, ShardH), ZoneArt.PPU);
+        public static Sprite BigShard => bigShard != null ? bigShard : bigShard = Make("Big Shard", BigShardW, BigShardH, PaintShard(BigShardW, BigShardH), ZoneArt.PPU);
+        public static Sprite ShardIcon => shardIcon != null ? shardIcon : shardIcon = Make("HUD Shard", ShardW, ShardH, PaintShard(ShardW, ShardH));
+
+        static Sprite Make(string name, int w, int h, Color[] topDown, float ppu = 100f)
         {
             var tex = ZoneArt.MakeTexture(w, h, topDown);
             tex.name = name;
             tex.hideFlags = HideFlags.DontUnloadUnusedAsset;
-            var s = Sprite.Create(tex, new Rect(0, 0, w, h), new Vector2(0.5f, 0.5f), 100f);
+            var s = Sprite.Create(tex, new Rect(0, 0, w, h), new Vector2(0.5f, 0.5f), ppu);
             s.name = name;
             s.hideFlags = HideFlags.DontUnloadUnusedAsset;
             return s;
@@ -156,6 +164,68 @@ namespace Shiftshape
                     if (d > outer || d <= inner) continue;
                     c[x + y * n] = Grey(d > outer - 1f ? 0.8f : 1f);
                 }
+            return c;
+        }
+
+        // ================================================================ Shards
+
+        // Crystal outlines, rows top to bottom: a six-sided gem standing up
+        static readonly string[] ShardMask =
+        {
+            "...#...",
+            "..###..",
+            ".#####.",
+            ".#####.",
+            ".#####.",
+            ".#####.",
+            ".#####.",
+            "..###..",
+            "...#...",
+        };
+        static readonly string[] BigShardMask =
+        {
+            "....#....",
+            "...###...",
+            "..#####..",
+            ".#######.",
+            ".#######.",
+            ".#######.",
+            ".#######.",
+            ".#######.",
+            ".#######.",
+            ".#######.",
+            "..#####..",
+            "...###...",
+            "....#....",
+        };
+
+        /// <summary>
+        /// A faceted crystal: a lit left face, a shaded right face, a bright top facet, a dark outline and a glint.
+        /// Greys, so ShardPickup's and GameHUD's golds tint it.
+        /// </summary>
+        public static Color[] PaintShard(int w, int h)
+        {
+            var mask = w == BigShardW && h == BigShardH ? BigShardMask : ShardMask;
+            w = mask[0].Length; h = mask.Length;
+            var c = new Color[w * h];
+            bool In(int x, int y) => x >= 0 && y >= 0 && x < w && y < h && mask[y][x] == '#';
+            int mid = w / 2;
+            for (int y = 0; y < h; y++)
+                for (int x = 0; x < w; x++)
+                {
+                    if (!In(x, y)) continue;
+                    bool edge = !In(x - 1, y) || !In(x + 1, y) || !In(x, y - 1) || !In(x, y + 1);
+                    float v;
+                    if (edge) v = 0.3f;
+                    else if (y <= 2) v = 1f;                         // the top facet catches the light
+                    else if (x < mid) v = 0.92f;                     // lit left face
+                    else if (x == mid) v = 0.8f;                     // the edge between the faces
+                    else v = 0.62f;                                  // shaded right face
+                    c[x + y * w] = Grey(v);
+                }
+            // a glint on the lit face
+            c[(mid - 1) + 3 * w] = Color.white;
+            if (h > 9) c[(mid - 2) + 4 * w] = Color.white;
             return c;
         }
     }
